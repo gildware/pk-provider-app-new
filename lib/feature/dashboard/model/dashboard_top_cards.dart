@@ -19,7 +19,9 @@ class DashboardTopCards {
   int? totalBookingServed;
 
   factory DashboardTopCards.fromJson(Map<String, dynamic> json) => DashboardTopCards(
-    totalEarning: json["total_earning"].toDouble(),
+    totalEarning: json["total_earning"] != null
+        ? double.tryParse(json["total_earning"].toString())
+        : null,
     totalSubscribedServices: json["total_subscribed_services"],
     totalServiceMan: json["total_service_man"],
     totalBookingServed: json["total_booking_served"],
