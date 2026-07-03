@@ -2,6 +2,7 @@ import 'package:demandium_provider/feature/reporting/widgets/business_report/bus
 import 'package:demandium_provider/feature/reporting/widgets/business_report/business_report_line_chart.dart';
 import 'package:demandium_provider/feature/reporting/widgets/business_report/business_report_shimmer.dart';
 import 'package:demandium_provider/feature/reporting/widgets/business_report/earning_report_net_card.dart';
+import 'package:demandium_provider/helper/get_di.dart' as di;
 import 'package:demandium_provider/util/core_export.dart';
 import 'package:get/get.dart';
 
@@ -17,10 +18,18 @@ class _BusinessReportViewState extends State<BusinessReportView> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      di.ensureReportDependencies();
       final controller = Get.find<BusinessReportController>();
+      controller.resetValue();
       controller.prepareEarningReportFilterOptions();
       controller.getBusinessReportEarningData(1);
     });
+  }
+
+  @override
+  void dispose() {
+    closeCustomDialogIfOpen();
+    super.dispose();
   }
 
   String? _dateRangeLabel(BusinessReportController controller) {

@@ -16,6 +16,14 @@ class NotificationHelper {
 
   static bool _foregroundMessagingRegistered = false;
 
+  /// Chat banners are only suppressed while the app is in the foreground on the
+  /// active thread. When the user switches to the other app on the same device,
+  /// the route may still be the chat screen but the app is backgrounded.
+  static bool _isAppForeground() {
+    final state = WidgetsBinding.instance.lifecycleState;
+    return state == null || state == AppLifecycleState.resumed;
+  }
+
   /// iOS foreground: when true, FCM/APNS shows the system banner (used off chat).
   /// When false, banners are suppressed while viewing a chat thread.
   static Future<void> setIosForegroundBannerEnabled(bool enabled) async {
@@ -323,7 +331,7 @@ class NotificationHelper {
     RemoteMessage message,
     FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin,
   ) async {
-    if (_isOnChatScreen()) {
+    if (_isOnChatScreen() && _isAppForeground()) {
       await _showCrossThreadChatHeadsUp(message);
       await _playForegroundNotificationSound(
         message.data['type']?.toString(),
@@ -381,6 +389,7 @@ class NotificationHelper {
         : null;
 
     final onActiveChat = channelId.isNotEmpty &&
+        _isAppForeground() &&
         Get.currentRoute.contains(RouteHelper.chatScreen) &&
         conversationController != null &&
         conversationController.isViewingChannel(channelId);
@@ -773,5 +782,16 @@ Future<dynamic> myBackgroundMessageHandler(RemoteMessage message) async {
     ),
   );
   await NotificationHelper.createAndroidNotificationChannels(fln);
+
+  if (message.data['type'] == 'chatting') {
+    await NotificationHelper.showNotification(
+      message,
+      false,
+      fln,
+      fromBackgroundHandler: true,
+    );
+    return;
+  }
+
   await NotificationHelper.showBackgroundNotification(message, fln);
 }

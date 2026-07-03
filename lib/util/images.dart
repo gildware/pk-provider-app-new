@@ -238,6 +238,9 @@ class Images {
   static String get otp => 'otp'.png;
   static String get helpIcon => 'help_icon'.png;
   static String get helpSupportImage => 'help_and_support'.png;
+  static String get supportPhoneIcon => 'support_phone_icon'.png;
+  static String get supportWhatsappIcon => 'support_whatsapp_icon'.png;
+  static String get supportEmailIcon => 'support_email_icon'.png;
   static String get phoneIconBlue => 'phone_icon_blue'.png;
   static String get phoneIconWhite => 'phone_icon_white'.png;
   static String get mailIconWhite => 'mail_icon_white'.png;

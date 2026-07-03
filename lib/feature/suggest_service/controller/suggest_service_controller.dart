@@ -1,5 +1,6 @@
 import 'package:demandium_provider/util/core_export.dart';
 import 'package:demandium_provider/feature/suggest_service/model/suggest_service_model.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:get/get.dart';
 
 class SuggestServiceController extends GetxController implements GetxService{
@@ -7,11 +8,29 @@ class SuggestServiceController extends GetxController implements GetxService{
   final SuggestServiceRepo suggestServiceRepo;
   SuggestServiceController({required this.suggestServiceRepo});
 
+  void _scheduleUpdate() {
+    final phase = SchedulerBinding.instance.schedulerPhase;
+    if (phase == SchedulerPhase.idle || phase == SchedulerPhase.postFrameCallbacks) {
+      update();
+    } else {
+      SchedulerBinding.instance.addPostFrameCallback((_) {
+        if (!isClosed) {
+          update();
+        }
+      });
+    }
+  }
+
   bool _isLoading= false;
   bool get isLoading => _isLoading;
 
   bool _isShowInputField = false;
   bool get isShowInputField => _isShowInputField;
+
+  bool _isAddMode = false;
+  bool get isAddMode => _isAddMode;
+
+  bool _openedViaNavigation = false;
 
   bool _isCategoryValidate = true;
   bool get isCategoryValidate => _isCategoryValidate;
@@ -32,7 +51,11 @@ class SuggestServiceController extends GetxController implements GetxService{
   @override
   void onInit(){
     super.onInit();
-    getCategoryList();
+    SchedulerBinding.instance.addPostFrameCallback((_) {
+      if (!isClosed) {
+        getCategoryList();
+      }
+    });
   }
   Future<void> getCategoryList() async {
     Response response = await suggestServiceRepo.getCategoryList();
@@ -51,7 +74,7 @@ class SuggestServiceController extends GetxController implements GetxService{
     else {
       ApiChecker.checkApi(response);
     }
-    update();
+    _scheduleUpdate();
   }
 
 
@@ -72,13 +95,13 @@ class SuggestServiceController extends GetxController implements GetxService{
     else {
       ApiChecker.checkApi(response);
     }
-    update();
+    _scheduleUpdate();
   }
 
 
-  Future<void> submitNewServiceRequest() async {
+  Future<void> submitNewServiceRequest({bool navigateBackOnSuccess = false}) async {
     _isLoading = true;
-    update();
+    _scheduleUpdate();
 
     Map<String,String> body={
       "category_id":selectedCategoryId,
@@ -87,37 +110,59 @@ class SuggestServiceController extends GetxController implements GetxService{
     };
     Response response = await suggestServiceRepo.submitNewServiceRequest(body);
     if(response.statusCode == 200){
-      clearData();
+      resetAddFormState();
+      await getSuggestedServiceList(1, reload: true);
+      if (_openedViaNavigation && Get.key.currentState?.canPop() == true) {
+        closeAddForm();
+        Get.back();
+      } else {
+        closeAddForm();
+      }
       showCustomBottomSheet(child: const WelcomeBottomSheet(fromSignup: false,));
-      updateShowInputField(
-        shouldUpdate: false,
-        showInputField: false,
-        buttonPadding: 230,
-        opacity: 0.0,
-        imageSize: 100,
-      );
     }
     else {
       ApiChecker.checkApi(response);
     }
     _isLoading = false;
-    update();
+    _scheduleUpdate();
   }
 
+  void resetAddFormState() {
+    clearData();
+    updateShowInputField(
+      shouldUpdate: false,
+      showInputField: false,
+      buttonPadding: 230,
+      opacity: 0.0,
+      imageSize: 100,
+    );
+    updateCategoryValidateValue(shouldUpdate: false, isInitial: true);
+  }
+
+  void openAddForm({bool viaNavigation = false}) {
+    _openedViaNavigation = viaNavigation;
+    clearData();
+    _isAddMode = true;
+    updateShowInputField(shouldUpdate: false);
+    updateCategoryValidateValue(shouldUpdate: false, isInitial: true);
+    _scheduleUpdate();
+  }
+
+  void closeAddForm() {
+    _isAddMode = false;
+    _openedViaNavigation = false;
+    _scheduleUpdate();
+  }
 
 
   void updateShowInputField({bool showInputField = true, double buttonPadding = 570, double imageSize = 70, double opacity = 1.0, bool shouldUpdate = true}){
     _isShowInputField = showInputField;
-    if(shouldUpdate){
-      update();
-    }
-
     initialButtonPadding = buttonPadding;
     initialImageSize = imageSize;
     initialContainerOpacity = opacity;
 
     if(shouldUpdate){
-      update();
+      _scheduleUpdate();
     }
   }
   void updateSelectedCategory(ServiceCategoryModel? serviceCategoryModel){
@@ -131,7 +176,7 @@ class SuggestServiceController extends GetxController implements GetxService{
         selectedCategoryId =element.id ?? "";
       }
     }
-    update();
+    _scheduleUpdate();
   }
 
   void clearData(){
@@ -148,7 +193,7 @@ class SuggestServiceController extends GetxController implements GetxService{
       _isCategoryValidate = false;
     }
     if(shouldUpdate){
-      update();
+      _scheduleUpdate();
     }
   }
 }

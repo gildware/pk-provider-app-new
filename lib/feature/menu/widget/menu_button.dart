@@ -36,9 +36,6 @@ class MenuButton extends StatelessWidget {
           if(await canLaunchUrl(Uri.parse(menu!.route!))) {
             launchUrl(Uri.parse(menu!.route!));
           }
-        }else if(menu!.route!.contains('language')) {
-          Get.back();
-          showCustomBottomSheet(child: const SettingBottomSheet());
         }
         else if (menu?.route == RouteHelper.allServices) {
           Get.back();

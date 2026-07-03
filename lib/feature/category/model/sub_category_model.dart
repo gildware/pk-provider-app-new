@@ -12,6 +12,8 @@ class ServiceSubCategoryModel {
   String? createdAt;
   String? updatedAt;
   int? isSubscribed;
+  int? subscriptionPending;
+  String? pendingSubscriptionAction;
   List<ServiceModel>? services;
   int? servicesCount;
 
@@ -27,6 +29,8 @@ class ServiceSubCategoryModel {
         String? createdAt,
         String? updatedAt,
         int? isSubscribed,
+        int? subscriptionPending,
+        String? pendingSubscriptionAction,
         List<ServiceModel>? services,
         int? servicesCount,
       }) {
@@ -63,6 +67,12 @@ class ServiceSubCategoryModel {
     if (isSubscribed != null) {
       isSubscribed = isSubscribed;
     }
+    if (subscriptionPending != null) {
+      subscriptionPending = subscriptionPending;
+    }
+    if (pendingSubscriptionAction != null) {
+      pendingSubscriptionAction = pendingSubscriptionAction;
+    }
     if (services != null) {
       services = services;
     }
@@ -83,6 +93,8 @@ class ServiceSubCategoryModel {
     createdAt = json['created_at'];
     updatedAt = json['updated_at'];
     isSubscribed = json['is_subscribed'];
+    subscriptionPending = int.tryParse(json['subscription_pending']?.toString() ?? '0');
+    pendingSubscriptionAction = json['pending_subscription_action']?.toString();
     if (json['services'] != null) {
       services = <ServiceModel>[];
       json['services'].forEach((v) {
@@ -105,6 +117,8 @@ class ServiceSubCategoryModel {
     data['created_at'] = createdAt;
     data['updated_at'] = updatedAt;
     data['is_subscribed'] = isSubscribed;
+    data['subscription_pending'] = subscriptionPending;
+    data['pending_subscription_action'] = pendingSubscriptionAction;
     if (services != null) {
       data['services'] = services!.map((v) => v.toJson()).toList();
     }

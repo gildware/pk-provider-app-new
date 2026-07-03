@@ -1,6 +1,7 @@
 import 'package:demandium_provider/util/core_export.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:get/get.dart';
+import 'dart:async';
 
 class PickMapScreen extends StatefulWidget {
   final LatLng? initialPosition;
@@ -23,6 +24,13 @@ class _PickMapScreenState extends State<PickMapScreen> {
   late LatLng _initialPosition;
   bool _isMapReady = false;
   bool _mapInitializing = true;
+  Timer? _cameraIdleDebounce;
+
+  @override
+  void dispose() {
+    _cameraIdleDebounce?.cancel();
+    super.dispose();
+  }
 
   @override
   void initState() {
@@ -94,7 +102,12 @@ class _PickMapScreenState extends State<PickMapScreen> {
                           },
                           onCameraIdle: () {
                             if (!_isMapReady || _mapInitializing || _cameraPosition == null) return;
-                            Get.find<LocationController>().updatePosition(_cameraPosition!);
+
+                            _cameraIdleDebounce?.cancel();
+                            _cameraIdleDebounce = Timer(const Duration(milliseconds: 300), () {
+                              if (!mounted || _cameraPosition == null) return;
+                              Get.find<LocationController>().updatePosition(_cameraPosition!);
+                            });
                           },
                         ),
                       ),

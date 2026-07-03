@@ -21,7 +21,6 @@ class MenuScreen extends StatelessWidget {
       MenuModel(iconKey: 'subscription', icon: Images.mySubscriptions, title: 'mySubscription'.tr, route: RouteHelper.getMySubscriptionRoute()),
       MenuModel(iconKey: 'services', icon: Images.service, title: 'services'.tr, route: RouteHelper.allServices),
       MenuModel(iconKey: 'chat', icon: Images.chatImage, title: 'chat'.tr, routeValidation: "chat",route: RouteHelper.getInboxScreenRoute()),
-      MenuModel(iconKey: 'settings', icon: Images.settings, title: 'settings'.tr, route: RouteHelper.getLanguageBottomSheet('menu')),
       MenuModel(iconKey: 'payment_info', icon: Images.paymentInfoIcon, title: 'payment_information'.tr, route: RouteHelper.getPaymentInformationRoute()),
       MenuModel(iconKey: 'notification_channel', icon: Images.notificationSetup, title: 'notification_channel'.tr, route: RouteHelper.getNotificationScreen()),
       MenuModel(iconKey: 'withdraw_list', icon: Images.transaction, title: 'withdraw_list'.tr, route: RouteHelper.transactions),

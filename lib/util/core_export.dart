@@ -125,6 +125,7 @@ export 'package:demandium_provider/feature/transaction/controller/transaction_co
 export 'package:demandium_provider/common/widgets/no_data_screen.dart';
 export 'package:demandium_provider/feature/transaction/repo/transaction_repo.dart';
 export 'package:demandium_provider/feature/category/model/sub_category_model.dart';
+export 'package:demandium_provider/feature/category/helper/subscription_status_helper.dart';
 export 'package:demandium_provider/feature/subscriptions/model/subcategory_subscription_model.dart';
 export 'package:demandium_provider/feature/profile/view/bank_information/repo/bank_info_repo.dart';
 export 'package:demandium_provider/feature/profile/repository/user_repo.dart';

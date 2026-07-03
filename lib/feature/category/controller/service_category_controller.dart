@@ -127,10 +127,17 @@ class ServiceCategoryController extends GetxController implements GetxService{
   }
 
 
-  Future<ResponseModel> changeSubscriptionStatus(String id, int index,{String fromPage = ""}) async {
-      final confirmed = await Get.find<UserProfileController>().confirmProfileReviewSubmission();
-      if (!confirmed) {
-        return ResponseModel(false, '');
+  Future<ResponseModel> changeSubscriptionStatus(
+    String id,
+    int index, {
+    String fromPage = '',
+    bool skipConfirmation = false,
+  }) async {
+      if (!skipConfirmation) {
+        final confirmed = await Get.find<UserProfileController>().confirmProfileReviewSubmission();
+        if (!confirmed) {
+          return ResponseModel(false, '');
+        }
       }
 
       _isSubscriptionLoading = true;
@@ -140,9 +147,23 @@ class ServiceCategoryController extends GetxController implements GetxService{
       if(response.statusCode==200){
         final content = response.body['content'];
         if (content is Map && content['submitted_for_review'] == true) {
+          _markSubcategorySubscriptionPending(id, index, fromPage: fromPage);
+          if (fromPage == 'category' &&
+              serviceCategoryList != null &&
+              serviceCategoryList!.isNotEmpty) {
+            getSubCategoryList(offset: 1, isFromPagination: false);
+          }
+          if (fromPage == 'subscription_list' ||
+              fromPage == 'subscription_details' ||
+              fromPage == 'dashboard') {
+            Get.find<SubcategorySubscriptionController>().getMySubscriptionData(1, false);
+            if (fromPage == 'dashboard') {
+              Get.find<DashboardController>().getDashboardData();
+            }
+          }
           _isSubscriptionLoading = false;
           update();
-          await Get.find<UserProfileController>().getProviderInfo(reload: true);
+          Get.find<UserProfileController>().getProviderInfo(reload: true);
           return ResponseModel(
             true,
             content['message']?.toString() ?? 'profile_changes_submitted_for_review'.tr,
@@ -289,6 +310,58 @@ class ServiceCategoryController extends GetxController implements GetxService{
     _isActiveSuffixIcon = false;
     if(shouldUpdate){
       update();
+    }
+  }
+
+  void _markSubcategorySubscriptionPending(String id, int index, {required String fromPage}) {
+    if (fromPage == 'category' && index >= 0 && index < serviceSubCategoryList.length) {
+      final sub = serviceSubCategoryList[index];
+      SubscriptionStatusHelper.applyPendingState(
+        isSubscribed: sub.isSubscribed,
+        onApply: (pending, action) {
+          sub.subscriptionPending = pending;
+          sub.pendingSubscriptionAction = action;
+        },
+      );
+      return;
+    }
+
+    if (fromPage == 'subscription_list' || fromPage == 'subscription_details' || fromPage == 'dashboard') {
+      if (fromPage == 'dashboard') {
+        final dashboardController = Get.find<DashboardController>();
+        for (final item in dashboardController.dashboardSubscriptionList) {
+          if (item.subCategoryId == id) {
+            SubscriptionStatusHelper.applyPendingState(
+              isSubscribed: item.isSubscribed,
+              onApply: (pending, action) {
+                item.subscriptionPending = pending;
+                item.pendingSubscriptionAction = action;
+                item.subCategory?.subscriptionPending = pending;
+                item.subCategory?.pendingSubscriptionAction = action;
+              },
+            );
+            dashboardController.update();
+            break;
+          }
+        }
+      }
+
+      final subscriptionController = Get.find<SubcategorySubscriptionController>();
+      for (final item in subscriptionController.subscriptionList) {
+        if (item.subCategoryId == id) {
+          SubscriptionStatusHelper.applyPendingState(
+            isSubscribed: item.isSubscribed,
+            onApply: (pending, action) {
+              item.subscriptionPending = pending;
+              item.pendingSubscriptionAction = action;
+              item.subCategory?.subscriptionPending = pending;
+              item.subCategory?.pendingSubscriptionAction = action;
+            },
+          );
+          subscriptionController.update();
+          break;
+        }
+      }
     }
   }
 

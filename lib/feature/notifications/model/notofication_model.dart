@@ -159,6 +159,8 @@ class Data{
   String? bookingId;
   String? bookingType;
   String? repeatType;
+  String? senderType;
+  String? senderImageFullPath;
 
   Data(
       {this.id,
@@ -175,7 +177,9 @@ class Data{
         this.notificationType,
         this.bookingId,
         this.bookingType,
-        this.repeatType});
+        this.repeatType,
+        this.senderType,
+        this.senderImageFullPath});
 
   Data.fromJson(Map<String, dynamic> json) {
     id = json['id'];
@@ -192,6 +196,8 @@ class Data{
     bookingId = json['booking_id']?.toString();
     bookingType = json['booking_type']?.toString();
     repeatType = json['repeat_type']?.toString();
+    senderType = json['sender_type']?.toString();
+    senderImageFullPath = json['sender_image_full_path']?.toString();
   }
 
   Map<String, dynamic> toJson() {
@@ -211,6 +217,8 @@ class Data{
     data['booking_id'] = bookingId;
     data['booking_type'] = bookingType;
     data['repeat_type'] = repeatType;
+    data['sender_type'] = senderType;
+    data['sender_image_full_path'] = senderImageFullPath;
     return data;
   }
 }

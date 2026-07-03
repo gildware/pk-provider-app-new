@@ -92,6 +92,7 @@ class BookingReportController extends GetxController implements GetxService {
   ScrollController scrollController = ScrollController();
 
   List<Map<String,dynamic>> barChartData =[];
+  List<String> barChartStatusKeys = [];
 
   bool _isFiltered = false;
   bool get isFiltered => _isFiltered;
@@ -293,12 +294,10 @@ class BookingReportController extends GetxController implements GetxService {
     final requestSeq = ++_requestSeq;
     _offset = offset;
     if(reload || offset == 1){
-      if (offset == 1) {
-        if (_bookingReportModel == null) {
-          _reportLoadFinished = false;
-        }
-        _loadError = null;
+      if (offset == 1 && _bookingReportModel == null) {
+        _reportLoadFinished = false;
       }
+      _loadError = null;
       _isLoading = true;
       update();
     }
@@ -336,30 +335,39 @@ class BookingReportController extends GetxController implements GetxService {
           }
 
           barChartData = [];
+          barChartStatusKeys = [];
           try {
             final chartData = content.chartData;
             final timeline = chartData?.timeline;
             if (chartData != null && timeline != null && timeline.isNotEmpty) {
+              final breakdown = chartData.statusBreakdown ?? {};
+              final statusOrder = chartData.chartStatusOrder ??
+                  breakdown.keys.toList();
+              barChartStatusKeys = statusOrder
+                  .where((status) =>
+                      (breakdown[status] ?? []).any((count) => count > 0))
+                  .toList();
+
               for (int i = 0; i < timeline.length; i++) {
-                final bookingAmount = (i < (chartData.bookingAmount?.length ?? 0))
-                    ? chartData.bookingAmount![i]
-                    : 0.0;
-                final taxAmount = (i < (chartData.taxAmount?.length ?? 0))
-                    ? chartData.taxAmount![i].toString()
-                    : '0';
-                final adminCommission = (i < (chartData.adminCommission?.length ?? 0))
-                    ? chartData.adminCommission![i].toString()
-                    : '0';
-                barChartData.add({
-                  'timeline': timeline[i].toString(),
-                  'Amount': bookingAmount,
-                  'tax': PriceConverter.convertPrice(double.tryParse(taxAmount)),
-                  'commission': PriceConverter.convertPrice(double.tryParse(adminCommission)),
-                });
+                final timelineLabel = _formatChartTimelineLabel(
+                  timeline[i],
+                  _dateRange,
+                );
+                final point = <String, dynamic>{
+                  'timeline': timelineLabel,
+                };
+                for (final status in statusOrder) {
+                  final counts = breakdown[status];
+                  point[status] = (counts != null && i < counts.length)
+                      ? counts[i]
+                      : 0;
+                }
+                barChartData.add(point);
               }
             }
           } catch (_) {
             barChartData = [];
+            barChartStatusKeys = [];
           }
         } else {
           _loadError = 'no_data_found';
@@ -368,6 +376,7 @@ class BookingReportController extends GetxController implements GetxService {
         _bookingReportModel = null;
         _bookingReportFilterData = [];
         barChartData = [];
+        barChartStatusKeys = [];
         _loadError = response.statusText?.isNotEmpty == true
             ? response.statusText
             : 'no_data_found';
@@ -377,6 +386,7 @@ class BookingReportController extends GetxController implements GetxService {
         _bookingReportModel = null;
         _bookingReportFilterData = [];
         barChartData = [];
+        barChartStatusKeys = [];
         _loadError = 'no_data_found';
       }
     } finally {
@@ -457,6 +467,7 @@ class BookingReportController extends GetxController implements GetxService {
   void resetValue(){
     _requestSeq++;
     _filterOptionsPrepared = false;
+    _isFilterOptionsLoading = false;
     _reportLoadFinished = false;
     _loadError = null;
     _pageSize = null;
@@ -464,6 +475,7 @@ class BookingReportController extends GetxController implements GetxService {
     _bookingReportModel = null;
     _bookingReportFilterData = [];
     barChartData = [];
+    barChartStatusKeys = [];
     _toDate= null;
     _fromDate= null;
     _startDate= null;
@@ -520,6 +532,24 @@ class BookingReportController extends GetxController implements GetxService {
     if(shouldUpdate){
       update();
     }
+  }
+
+  static const List<String> _monthLabels = [
+    'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+  ];
+
+  String _formatChartTimelineLabel(int value, String? dateRange) {
+    final isMonthView = dateRange == null ||
+        dateRange == 'all_time' ||
+        dateRange == 'this_year' ||
+        dateRange == 'last_year' ||
+        dateRange == 'last_6_month' ||
+        dateRange.startsWith('this_year_');
+    if (isMonthView && value >= 1 && value <= 12) {
+      return _monthLabels[value - 1];
+    }
+    return value.toString();
   }
 
 

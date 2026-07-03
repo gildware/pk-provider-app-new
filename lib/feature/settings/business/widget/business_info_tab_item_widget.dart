@@ -486,7 +486,7 @@ class BasicInfoWidget extends StatelessWidget {
                 await Get.to(()=> PickMapScreen(
                   initialPosition: LatLng(
                     userProfileController.providerModel?.content?.providerInfo?.coordinates?.latitude ?? 23.777176,
-                    userProfileController.providerModel?.content?.providerInfo?.coordinates?.longitude ?? -90.399452,
+                    userProfileController.providerModel?.content?.providerInfo?.coordinates?.longitude ?? 90.399452,
                   ),
                   initialAddress:  userProfileController.providerModel?.content?.providerInfo?.companyAddress,
                 ));

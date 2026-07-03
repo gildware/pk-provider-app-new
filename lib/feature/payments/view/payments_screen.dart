@@ -209,7 +209,44 @@ class _TotalsFooter extends StatelessWidget {
     );
   }
 
-  String _labelForKey(String key) => key.replaceAll('_', ' ');
+  String _labelForKey(String key) {
+    const keyToTranslation = <String, String>{
+      'total_amount': 'total_amount',
+      'service_charges': 'service_charges',
+      'extra_service_charges': 'extra_service_charges',
+      'parts_charges': 'parts_charges',
+      'provider_earning': 'provider_earning',
+      'admin_commission': 'admin_commission',
+      'amount_received_by_company': 'earning_report_received_by_company',
+      'amount_received_by_provider': 'earning_report_received_by_provider',
+      'provider_owes_company': 'earning_report_provider_owes_company',
+      'company_owes_provider': 'earning_report_company_owes_provider',
+      'visiting_charges': 'visiting_charges',
+      'closing_amount': 'closing_amount',
+      'scaled_company_loss_line': 'company_loss_absorbed_line',
+      'scaled_provider_loss_line': 'provider_loss_absorbed_line',
+      'scaled_writeoff_line': 'scaled_loss_writeoff_line',
+      'scaled_writeoff_company_line': 'scaled_loss_writeoff_company_line',
+      'scaled_writeoff_provider_line': 'scaled_loss_writeoff_provider_line',
+      'total_booking_amount': 'total_booking_amount',
+      'refund_company_amount': 'refund_paid_from_company_pool',
+      'refund_provider_amount': 'refund_paid_from_provider_pool',
+      'retained_from_customer': 'final_amount_retained_from_customer_after_refunds',
+      'final_admin_commission': 'final_admin_commission_net_basis',
+      'final_provider_earning': 'final_provider_earning_net_basis',
+    };
+
+    final translationKey = keyToTranslation[key];
+    if (translationKey != null) {
+      return translationKey.tr;
+    }
+
+    return key
+        .split('_')
+        .where((part) => part.isNotEmpty)
+        .map((part) => '${part[0].toUpperCase()}${part.substring(1)}')
+        .join(' ');
+  }
 
   double _toDouble(dynamic value) {
     if (value is num) return value.toDouble();

@@ -131,7 +131,7 @@ class _ProfileAddressFormState extends State<ProfileAddressForm> {
                 23.777176,
             userProfileController.providerModel?.content?.providerInfo?.coordinates?.longitude ??
                 defaultLatLng?.lon ??
-                -90.399452,
+                90.399452,
           ),
           initialAddress:
               userProfileController.providerModel?.content?.providerInfo?.companyAddress,

@@ -1,3 +1,4 @@
+import 'package:demandium_provider/common/widgets/custom_loader.dart';
 import 'package:demandium_provider/helper/route_helper.dart';
 import 'package:demandium_provider/feature/profile/controller/user_controller.dart';
 import 'package:flutter/material.dart';
@@ -12,4 +13,19 @@ void showCustomDialog({required Widget child, bool barrierDismissible = false, u
   Get.dialog(child, barrierDismissible: barrierDismissible, useSafeArea: useSafeArea).then((value){
     Get.find<UserProfileController>().trialWidgetShow(route: Get.currentRoute.contains(RouteHelper.businessPlan) ? "show-dialog" :"");
   });
+}
+
+void closeCustomDialogIfOpen() {
+  if (Get.isDialogOpen ?? false) {
+    Get.back();
+  }
+}
+
+Future<void> withLoaderDialog(Future<void> Function() action) async {
+  showCustomDialog(child: const CustomLoader());
+  try {
+    await action();
+  } finally {
+    closeCustomDialogIfOpen();
+  }
 }

@@ -13,27 +13,21 @@ class BusinessReportFilteredWidget extends StatelessWidget {
           title: "${businessReportController.selectedZoneName}".tr,
           onTap: () async {
             businessReportController.removeFilteredItem(removeItem: "zone");
-            showCustomDialog(child: const CustomLoader());
-            await loadData(businessReportController);
-            Get.back();
+            await withLoaderDialog(() => loadData(businessReportController));
           },),
 
         if(businessReportController.selectedCategoryName !=null) FilterRemoveItem(
           title: "${businessReportController.selectedCategoryName}".tr,
           onTap: ()async {
             businessReportController.removeFilteredItem(removeItem: "category");
-            showCustomDialog(child: const CustomLoader());
-            await loadData(businessReportController);
-            Get.back();
+            await withLoaderDialog(() => loadData(businessReportController));
           },),
 
         if(businessReportController.selectedSubcategoryName !=null) FilterRemoveItem(
           title: "${businessReportController.selectedSubcategoryName}".tr,
           onTap: ()async {
             businessReportController.removeFilteredItem(removeItem: "subCategory");
-            showCustomDialog(child: const CustomLoader());
-            await loadData(businessReportController);
-            Get.back();
+            await withLoaderDialog(() => loadData(businessReportController));
           },),
 
 
@@ -41,9 +35,7 @@ class BusinessReportFilteredWidget extends StatelessWidget {
           title: "${businessReportController.dateRange}".tr,
           onTap: ()async{
             businessReportController.removeFilteredItem(removeItem: "date_range");
-            showCustomDialog(child: const CustomLoader());
-            await loadData(businessReportController);
-            Get.back();
+            await withLoaderDialog(() => loadData(businessReportController));
           },),
 
         if(businessReportController.dateRange == "custom_date" && businessReportController.endDate !=null && businessReportController.startDate !=null)
@@ -52,9 +44,7 @@ class BusinessReportFilteredWidget extends StatelessWidget {
                 "- ${businessReportController.dateFormat.format(businessReportController.endDate!).toString()}",
             onTap: ()async {
               businessReportController.removeFilteredItem(removeItem: "date_range");
-              showCustomDialog(child: const CustomLoader());
-              await loadData(businessReportController);
-              Get.back();
+              await withLoaderDialog(() => loadData(businessReportController));
             },),
 
       ]);
@@ -66,7 +56,6 @@ class BusinessReportFilteredWidget extends StatelessWidget {
 Future<void> loadData(BusinessReportController controller) async {
   await controller.getBusinessReportEarningData(1, reload: true);
 }
-
 
 
 

@@ -1,4 +1,5 @@
 import 'package:demandium_provider/feature/reporting/widgets/transation_report/booking_report_view.dart';
+import 'package:demandium_provider/helper/get_di.dart' as di;
 import 'package:demandium_provider/util/core_export.dart';
 import 'package:get/get.dart';
 
@@ -7,6 +8,7 @@ class BookingReport extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    di.ensureReportDependencies();
     return GetBuilder<BookingReportController>(
       builder: (bookingReportController) {
         return Scaffold(

@@ -1,6 +1,7 @@
 import 'package:demandium_provider/helper/extension_helper.dart';
 import 'package:get/get.dart';
 import 'package:demandium_provider/util/core_export.dart';
+import 'package:demandium_provider/feature/category/helper/subscription_status_helper.dart';
 
 class SubscriptionItem extends StatelessWidget {
    final int index;
@@ -18,6 +19,13 @@ class SubscriptionItem extends StatelessWidget {
         }
       }
     }
+
+    final isPending = SubscriptionStatusHelper.isPending(
+      subscriptionPending: subscriptionModelData.subscriptionPending,
+    );
+    final canUnsubscribe = SubscriptionStatusHelper.canChange(
+      subscriptionPending: subscriptionModelData.subscriptionPending,
+    );
 
     return Container(
       margin: const EdgeInsets.symmetric(vertical: 6,horizontal: Dimensions.paddingSizeDefault),
@@ -68,6 +76,20 @@ class SubscriptionItem extends StatelessWidget {
 
                       ],
                     ),
+                    if (isPending) ...[
+                      const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+                      Text(
+                        SubscriptionStatusHelper.cardButtonLabel(
+                          isSubscribed: subscriptionModelData.isSubscribed,
+                          subscriptionPending: subscriptionModelData.subscriptionPending,
+                          pendingSubscriptionAction: subscriptionModelData.pendingSubscriptionAction,
+                        ),
+                        style: robotoMedium.copyWith(
+                          fontSize: Dimensions.fontSizeSmall,
+                          color: context.customThemeColors.warning,
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               ) : const SizedBox(),
@@ -93,8 +115,14 @@ class SubscriptionItem extends StatelessWidget {
                       index: index,
                     ));
                   } else if (value == 2) {
+                    if (!canUnsubscribe || Get.find<ServiceCategoryController>().isSubscriptionLoading) {
+                      return;
+                    }
                     int? isSubscribe = subscriptionModelData.isSubscribed;
-                    showCustomBottomSheet(child:  SubscribeUnsubscribeBottomSheet(
+                    showCustomBottomSheet(
+                      isDismissible: false,
+                      enableDrag: false,
+                      child: SubscribeUnsubscribeBottomSheet(
                       isSubscribe: isSubscribe == 1 ? false : true,
                       subscriptionModelData : subscriptionModelData,
                       index: index, fromPage: 'subscription_list',
@@ -118,11 +146,25 @@ class SubscriptionItem extends StatelessWidget {
                   ),
                   PopupMenuItem(
                     value: 2,
+                    enabled: canUnsubscribe,
                     child: Row(
                       children: [
                         const SizedBox(width: 5),
-                        Text('Unsubscribe',
-                          style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault), maxLines: 2,
+                        Text(
+                          isPending
+                              ? SubscriptionStatusHelper.cardButtonLabel(
+                                  isSubscribed: subscriptionModelData.isSubscribed,
+                                  subscriptionPending: subscriptionModelData.subscriptionPending,
+                                  pendingSubscriptionAction: subscriptionModelData.pendingSubscriptionAction,
+                                )
+                              : 'Unsubscribe',
+                          style: robotoRegular.copyWith(
+                            fontSize: Dimensions.fontSizeDefault,
+                            color: canUnsubscribe
+                                ? null
+                                : Theme.of(context).disabledColor,
+                          ),
+                          maxLines: 2,
                         ),
                         const SizedBox(width: 10),
                       ],

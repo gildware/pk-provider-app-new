@@ -1,3 +1,5 @@
+import 'package:demandium_provider/helper/booking_status_variant_colors.dart';
+import 'package:demandium_provider/helper/extension_helper.dart';
 import 'package:demandium_provider/util/core_export.dart';
 import 'package:get/get.dart';
 import 'package:syncfusion_flutter_charts/charts.dart';
@@ -5,25 +7,49 @@ import 'package:syncfusion_flutter_charts/charts.dart';
 class BookingReportBarChart extends StatelessWidget {
   const BookingReportBarChart({super.key});
 
-  List<_BookingChartPoint> _chartPoints(BookingReportController controller) {
+  static const List<String> _stackOrder = [
+    'pending',
+    'accepted',
+    'pending_cancellation',
+    'ongoing',
+    'on_hold',
+    'completed',
+    'canceled',
+    'refunded',
+  ];
+
+  List<Map<String, dynamic>> _chartPoints(BookingReportController controller) {
     if (controller.barChartData.isEmpty) {
       return const [
-        _BookingChartPoint('0', 0),
-        _BookingChartPoint('1', 0),
-        _BookingChartPoint('2', 0),
+        {'timeline': '0'},
+        {'timeline': '1'},
+        {'timeline': '2'},
       ];
     }
+    return controller.barChartData;
+  }
 
-    return controller.barChartData.map((item) {
-      final amount = item['Amount'];
-      final parsedAmount = amount is num
-          ? amount.toDouble()
-          : double.tryParse(amount?.toString() ?? '') ?? 0;
-      return _BookingChartPoint(
-        item['timeline']?.toString() ?? '',
-        parsedAmount,
+  List<String> _statusKeys(BookingReportController controller) {
+    if (controller.barChartStatusKeys.isNotEmpty) {
+      return controller.barChartStatusKeys;
+    }
+    final keys = <String>[];
+    for (final status in _stackOrder) {
+      final hasData = controller.barChartData.any(
+        (point) => (point[status] as num? ?? 0) > 0,
       );
-    }).toList();
+      if (hasData) {
+        keys.add(status);
+      }
+    }
+    return keys;
+  }
+
+  Color _statusColor(BuildContext context, String status) {
+    return context.customThemeColors.buttonTextColorMap[status] ??
+        BookingStatusVariantColors.solidTagBackground(
+          BookingStatusVariantColors.variantForRawStatus(status),
+        );
   }
 
   @override
@@ -31,10 +57,10 @@ class BookingReportBarChart extends StatelessWidget {
     return GetBuilder<BookingReportController>(
       builder: (controller) {
         final points = _chartPoints(controller);
+        final statusKeys = _statusKeys(controller);
 
         return Container(
           padding: const EdgeInsets.symmetric(horizontal: 15),
-          height: 250,
           color: Theme.of(context).cardColor,
           child: Column(
             children: [
@@ -57,21 +83,69 @@ class BookingReportBarChart extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: Dimensions.paddingSizeSmall),
-              Expanded(
+              SizedBox(
+                height: 220,
                 child: SfCartesianChart(
-                  primaryXAxis: const CategoryAxis(),
-                  tooltipBehavior: TooltipBehavior(enable: true),
-                  series: <CartesianSeries<_BookingChartPoint, String>>[
-                    ColumnSeries<_BookingChartPoint, String>(
-                      dataSource: points,
-                      xValueMapper: (point, _) => point.label,
-                      yValueMapper: (point, _) => point.amount,
-                      color: context.adaptivePrimaryColor,
-                      borderRadius: const BorderRadius.vertical(
-                        top: Radius.circular(4),
-                      ),
+                  primaryXAxis: const CategoryAxis(
+                    labelRotation: -45,
+                    labelIntersectAction: AxisLabelIntersectAction.multipleRows,
+                  ),
+                  primaryYAxis: NumericAxis(
+                    minimum: 0,
+                    interval: 1,
+                    decimalPlaces: 0,
+                    title: AxisTitle(text: 'bookings'.tr),
+                  ),
+                  legend: Legend(
+                    isVisible: statusKeys.isNotEmpty,
+                    position: LegendPosition.bottom,
+                    overflowMode: LegendItemOverflowMode.wrap,
+                    textStyle: robotoRegular.copyWith(
+                      fontSize: Dimensions.fontSizeExtraSmall,
                     ),
-                  ],
+                  ),
+                  tooltipBehavior: TooltipBehavior(
+                    enable: true,
+                    shared: true,
+                  ),
+                  series: statusKeys.isEmpty
+                      ? <CartesianSeries<Map<String, dynamic>, String>>[
+                          ColumnSeries<Map<String, dynamic>, String>(
+                            dataSource: points,
+                            xValueMapper: (point, _) =>
+                                point['timeline']?.toString() ?? '',
+                            yValueMapper: (_, __) => 0,
+                            color: context.adaptivePrimaryColor
+                                .withValues(alpha: 0.2),
+                          ),
+                        ]
+                      : statusKeys
+                          .map(
+                            (status) => StackedColumnSeries<
+                                Map<String, dynamic>, String>(
+                              name: status.tr,
+                              dataSource: points,
+                              xValueMapper: (point, _) =>
+                                  point['timeline']?.toString() ?? '',
+                              yValueMapper: (point, _) {
+                                final value = point[status];
+                                if (value is num) {
+                                  return value.toDouble();
+                                }
+                                return double.tryParse(
+                                      value?.toString() ?? '',
+                                    ) ??
+                                    0;
+                              },
+                              color: _statusColor(context, status),
+                              borderRadius: status == statusKeys.last
+                                  ? const BorderRadius.vertical(
+                                      top: Radius.circular(3),
+                                    )
+                                  : BorderRadius.zero,
+                            ),
+                          )
+                          .toList(),
                 ),
               ),
               const SizedBox(height: Dimensions.paddingSizeSmall),
@@ -81,11 +155,4 @@ class BookingReportBarChart extends StatelessWidget {
       },
     );
   }
-}
-
-class _BookingChartPoint {
-  final String label;
-  final double amount;
-
-  const _BookingChartPoint(this.label, this.amount);
 }

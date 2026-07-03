@@ -28,7 +28,12 @@ class SupportScreen extends StatelessWidget {
           ),
           child: Column(
             children: [
-              Image.asset(Images.helpSupportImage, width: 160, height: 140),
+              Image.asset(
+                Images.helpSupportImage,
+                width: 220,
+                height: 200,
+                fit: BoxFit.contain,
+              ),
               const SizedBox(height: Dimensions.paddingSizeExtraLarge),
               Text(
                 'contact_for_support'.tr,
@@ -51,7 +56,8 @@ class SupportScreen extends StatelessWidget {
                 title: 'call_our_customer_support'.tr,
                 subtitle: 'contact_us_through_our_customer_care_number'.tr,
                 contactInfo: phone,
-                icon: Icons.phone,
+                iconAsset: Images.supportPhoneIcon,
+                actionIcon: Icons.phone_rounded,
                 onTap: phone.isNotEmpty
                     ? () async => await launchUrl(Uri(scheme: 'tel', path: phone))
                     : null,
@@ -61,7 +67,8 @@ class SupportScreen extends StatelessWidget {
                 title: 'whatsapp_us'.tr,
                 subtitle: 'whatsapp_support_subtitle'.tr,
                 contactInfo: phone,
-                icon: Icons.chat_rounded,
+                iconAsset: Images.supportWhatsappIcon,
+                actionIcon: Icons.chat_rounded,
                 accentColor: const Color(0xFF25D366),
                 onTap: phone.isNotEmpty ? () => _openWhatsApp(phone) : null,
               ),
@@ -70,7 +77,8 @@ class SupportScreen extends StatelessWidget {
                 title: 'send_us_email_through'.tr,
                 subtitle: 'typically_the_support_team_send_you_any_feedback'.tr,
                 contactInfo: emailAddress,
-                icon: Icons.email_outlined,
+                iconAsset: Images.supportEmailIcon,
+                actionIcon: Icons.email_rounded,
                 onTap: emailAddress.isNotEmpty
                     ? () async => await launchUrl(Uri(scheme: 'mailto', path: emailAddress))
                     : null,
@@ -97,7 +105,8 @@ class SupportContactCard extends StatelessWidget {
   final String title;
   final String subtitle;
   final String contactInfo;
-  final IconData icon;
+  final String iconAsset;
+  final IconData actionIcon;
   final Color? accentColor;
   final VoidCallback? onTap;
 
@@ -106,7 +115,8 @@ class SupportContactCard extends StatelessWidget {
     required this.title,
     required this.subtitle,
     required this.contactInfo,
-    required this.icon,
+    required this.iconAsset,
+    required this.actionIcon,
     this.accentColor,
     this.onTap,
   });
@@ -135,14 +145,11 @@ class SupportContactCard extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(
-              color: accent.withValues(alpha: .08),
-              shape: BoxShape.circle,
-            ),
-            child: Icon(icon, color: accent, size: 20),
+          Image.asset(
+            iconAsset,
+            width: 44,
+            height: 44,
+            fit: BoxFit.contain,
           ),
           const SizedBox(width: Dimensions.paddingSizeSmall),
           Expanded(
@@ -179,13 +186,13 @@ class SupportContactCard extends StatelessWidget {
                       onTap: onTap,
                       borderRadius: BorderRadius.circular(50),
                       child: Container(
-                        width: 25,
-                        height: 25,
+                        width: 28,
+                        height: 28,
                         decoration: BoxDecoration(
                           color: accent,
                           shape: BoxShape.circle,
                         ),
-                        child: Icon(icon, color: Theme.of(context).cardColor, size: 14),
+                        child: Icon(actionIcon, color: Theme.of(context).cardColor, size: 15),
                       ),
                     ),
                   ],

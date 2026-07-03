@@ -89,7 +89,8 @@ class ConfirmationDialog extends StatelessWidget {
                 color: yesButtonColor,
                 textColor: yesTextColor,
                 btnTxt: trLabel(yesButtonText, fallback: 'Yes'),
-                onPressed: () =>  onYesPressed != null ? onYesPressed!() : Get.back(),
+                isLoading: isLoading,
+                onPressed: isLoading ? null : () =>  onYesPressed != null ? onYesPressed!() : Get.back(),
                 radius: Dimensions.radiusSmall, height: 40,
 
               ),

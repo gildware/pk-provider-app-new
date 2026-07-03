@@ -1,5 +1,5 @@
-import 'package:demandium_provider/feature/reporting/widgets/booking_report/booking_amount_widget.dart';
 import 'package:demandium_provider/feature/reporting/widgets/booking_report/booking_count_widget.dart';
+import 'package:demandium_provider/helper/get_di.dart' as di;
 import 'package:demandium_provider/util/core_export.dart';
 import 'package:get/get.dart';
 
@@ -11,24 +11,26 @@ class BookingReportView extends StatefulWidget {
 }
 
 class _BookingReportViewState extends State<BookingReportView> {
-  final JustTheController _dueTooltipController = JustTheController();
-  final JustTheController _settledTooltipController = JustTheController();
   final ScrollController _scrollController = ScrollController();
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      di.ensureReportDependencies();
       final controller = Get.find<BookingReportController>();
-      controller.prepareBookingReportFilterOptions();
-      controller.getBookingReportData(1);
+      final hasCachedData = controller.hasBookingData;
+      if (!hasCachedData) {
+        controller.getBookingReportData(1);
+      } else {
+        controller.getBookingReportData(1, reload: true);
+      }
     });
   }
 
   @override
   void dispose() {
-    _dueTooltipController.dispose();
-    _settledTooltipController.dispose();
+    closeCustomDialogIfOpen();
     _scrollController.dispose();
     super.dispose();
   }
@@ -37,7 +39,8 @@ class _BookingReportViewState extends State<BookingReportView> {
   Widget build(BuildContext context) {
     return GetBuilder<BookingReportController>(
       builder: (reportController) {
-        if (!reportController.reportLoadFinished) {
+        if (!reportController.reportLoadFinished &&
+            !reportController.hasBookingData) {
           return const Center(child: CustomLoader());
         }
 
@@ -64,18 +67,6 @@ class _BookingReportViewState extends State<BookingReportView> {
                 ongoing: content?.bookingsCount?.ongoing?.toString() ?? '0',
                 completed: content?.bookingsCount?.completed?.toString() ?? '0',
                 canceled: content?.bookingsCount?.canceled?.toString() ?? '0',
-              ),
-              BookingAmountWidget(
-                totalBookingAmount:
-                    content?.bookingAmount?.totalBookingAmount?.toString() ?? '0',
-                dueAmount:
-                    content?.bookingAmount?.totalUnpaidBookingAmount?.toString() ??
-                        '0',
-                settledAmount:
-                    content?.bookingAmount?.totalPaidBookingAmount?.toString() ??
-                        '0',
-                dueTooltipController: _dueTooltipController,
-                settledTooltipController: _settledTooltipController,
               ),
               const BookingReportBarChart(),
               BookingReportListView(

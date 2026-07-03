@@ -1,6 +1,7 @@
 import 'package:demandium_provider/helper/extension_helper.dart';
 import 'package:get/get.dart';
 import 'package:demandium_provider/util/core_export.dart';
+import 'package:demandium_provider/feature/category/helper/subscription_status_helper.dart';
 import 'package:showcaseview/showcaseview.dart';
 
 class SubCategoryView extends StatelessWidget {
@@ -154,6 +155,14 @@ class SubCategoryView extends StatelessWidget {
                                   isActive: index == 0,
                                   child: GetBuilder<ServiceCategoryController>(
                                     builder: (allService) {
+                                      final sub = subCategoryList[index];
+                                      final isPending = SubscriptionStatusHelper.isPending(
+                                        subscriptionPending: sub.subscriptionPending,
+                                      );
+                                      final isSubscribed = sub.isSubscribed == 1;
+                                      final canChange = SubscriptionStatusHelper.canChange(
+                                        subscriptionPending: sub.subscriptionPending,
+                                      );
                                       return Padding(
                                         padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
                                         child: ElevatedButton(
@@ -165,19 +174,26 @@ class SubCategoryView extends StatelessWidget {
                                             minimumSize: Size.zero,
                                             elevation: 0,
                                             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-                                            disabledBackgroundColor: Theme.of(context).colorScheme.onSecondaryContainer.withValues(alpha:0.3),
-                                            backgroundColor: subCategoryList[index].isSubscribed == 1
+                                            disabledBackgroundColor: isPending
+                                                ? context.customThemeColors.warning.withValues(alpha: 0.25)
+                                                : Theme.of(context).colorScheme.onSecondaryContainer.withValues(alpha:0.3),
+                                            backgroundColor: isPending
+                                                ? context.customThemeColors.warning.withValues(alpha: 0.25)
+                                                : isSubscribed
                                                 ? Theme.of(context).colorScheme.onSecondaryContainer.withValues(alpha:0.3)
                                                 : context.tabSelectedColor,
                                           ),
-                                          onPressed: subCategoryList[index].isSubscribed == 1 ? null : () {
+                                          onPressed: !canChange || allService.isSubscriptionLoading ? null : isSubscribed ? null : () {
 
                                             Get.find<BusinessSubscriptionController>().openTrialEndBottomSheet().then((isTrail){
                                               if(isTrail){
-                                                int? isSubscribe = subCategoryList[index].isSubscribed;
-                                                showCustomBottomSheet(child: SubscribeUnsubscribeBottomSheet(
+                                                int? isSubscribe = sub.isSubscribed;
+                                                showCustomBottomSheet(
+                                                  isDismissible: false,
+                                                  enableDrag: false,
+                                                  child: SubscribeUnsubscribeBottomSheet(
                                                   isSubscribe: isSubscribe == 1 ? false : true,
-                                                  subCategoryModel : subCategoryList[index],
+                                                  subCategoryModel : sub,
                                                   index: index, fromPage: 'category',
                                                 ),);
                                               }
@@ -185,12 +201,20 @@ class SubCategoryView extends StatelessWidget {
 
                                             },
                                             child: Text(
-                                              subCategoryList[index].isSubscribed == 1 ? "already_subscribed".tr : "subscribe".tr,
+                                              SubscriptionStatusHelper.cardButtonLabel(
+                                                isSubscribed: sub.isSubscribed,
+                                                subscriptionPending: sub.subscriptionPending,
+                                                pendingSubscriptionAction: sub.pendingSubscriptionAction,
+                                              ),
                                               style: robotoRegular.copyWith(
-                                                color:  subCategoryList[index].isSubscribed == 1 ? Theme.of(context).colorScheme.onSecondaryContainer : Colors.white,
+                                                color: isPending
+                                                    ? context.customThemeColors.warning
+                                                    : isSubscribed
+                                                    ? Theme.of(context).colorScheme.onSecondaryContainer
+                                                    : Colors.white,
                                                 fontSize: Get.width < 350 ? Dimensions.fontSizeSmall - 2 : Dimensions.fontSizeSmall,
                                               ),
-                                              maxLines: 1, overflow: TextOverflow.ellipsis,
+                                              maxLines: 2, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center,
                                             ),
                                           ),
                                         );

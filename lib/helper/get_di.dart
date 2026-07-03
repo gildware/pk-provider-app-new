@@ -35,6 +35,25 @@ void ensureBookingRequestDependencies() {
   }
 }
 
+/// Re-registers reporting dependencies after hot reload (init() does not re-run).
+void ensureReportDependencies() {
+  if (!Get.isRegistered<ReportRepo>()) {
+    Get.lazyPut(() => ReportRepo(apiClient: Get.find()), fenix: true);
+  }
+  if (!Get.isRegistered<BusinessReportController>()) {
+    Get.lazyPut(
+      () => BusinessReportController(reportRepo: Get.find<ReportRepo>()),
+      fenix: true,
+    );
+  }
+  if (!Get.isRegistered<BookingReportController>()) {
+    Get.lazyPut(
+      () => BookingReportController(reportRepo: Get.find<ReportRepo>()),
+      fenix: true,
+    );
+  }
+}
+
 Future<Map<String, Map<String, String>>> init() async{
 
   /// Core
@@ -59,7 +78,7 @@ Future<Map<String, Map<String, String>>> init() async{
   Get.lazyPut(() => DashBoardRepo(apiClient: Get.find(),sharedPreferences: Get.find()));
   Get.lazyPut(() => ServicemanRepo(apiClient: Get.find()));
   Get.lazyPut(() => BookingDetailsRepo(apiClient: Get.find()));
-  Get.lazyPut(() => ReportRepo(apiClient: Get.find()));
+  Get.lazyPut(() => ReportRepo(apiClient: Get.find()), fenix: true);
   Get.lazyPut(() => UserRepo(Get.find(), apiClient: Get.find()));
   Get.lazyPut(() => BookingRequestRepo(apiClient: Get.find()), fenix: true);
   Get.lazyPut(() => AdvertisementRepo(apiClient: Get.find()));
@@ -89,8 +108,8 @@ Future<Map<String, Map<String, String>>> init() async{
   Get.lazyPut(() => LocationController(locationRepo: Get.find()));
   Get.lazyPut(() => UserProfileController( userRepo: Get.find()));
   Get.lazyPut(() => DashboardController(dashBoardRepo: Get.find()));
-  Get.lazyPut(() => BookingReportController(reportRepo: Get.find()));
-  Get.lazyPut(() => BusinessReportController(reportRepo: Get.find()));
+  Get.lazyPut(() => BookingReportController(reportRepo: Get.find()), fenix: true);
+  Get.lazyPut(() => BusinessReportController(reportRepo: Get.find()), fenix: true);
   Get.lazyPut(() => ServiceCategoryController(serviceRepo:ServiceRepo(apiClient: Get.find())));
   Get.lazyPut(() => TransactionController(transactionRepo: Get.find()));
   Get.lazyPut(() => BookingDetailsController(bookingDetailsRepo: BookingDetailsRepo(apiClient: Get.find())));

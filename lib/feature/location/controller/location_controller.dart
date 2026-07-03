@@ -31,6 +31,7 @@ class LocationController extends GetxController  implements GetxService{
   GoogleMapController? _mapController;
   List<PredictionModel> _predictionList = [];
   int _positionUpdateSequence = 0;
+  bool _skipNextPositionUpdate = false;
 
   bool get buttonDisabled => _buttonDisabled;
   List<PredictionModel> get predictionList => _predictionList;
@@ -103,6 +104,7 @@ class LocationController extends GetxController  implements GetxService{
       _pickPosition = myPosition;
     }
     if (mapController != null) {
+      _skipNextPositionUpdate = true;
       await mapController.animateCamera(CameraUpdate.newCameraPosition(
         CameraPosition(target: LatLng(myPosition.latitude, myPosition.longitude), zoom: 16),
       ));
@@ -129,6 +131,10 @@ class LocationController extends GetxController  implements GetxService{
 
 
   Future<void> updatePosition(CameraPosition position, {bool fromAddress = false}) async {
+    if (_skipNextPositionUpdate) {
+      _skipNextPositionUpdate = false;
+      return;
+    }
     final int sequence = ++_positionUpdateSequence;
     _loading = true;
     update();
@@ -190,7 +196,11 @@ class LocationController extends GetxController  implements GetxService{
 
     if(response.statusCode == 200) {
       PlaceDetailsModel placeDetails = PlaceDetailsModel.fromJson(response.body);
-      latLng = LatLng(placeDetails.content?.location?.latitude ?? 0, placeDetails.content?.location?.longitude  ?? 0);
+      final lat = placeDetails.content?.location?.latitude ?? 0;
+      final lng = placeDetails.content?.location?.longitude ?? 0;
+      if (lat != 0 || lng != 0) {
+        latLng = LatLng(lat, lng);
+      }
 
       addressModel.lat = latLng.latitude;
       addressModel.lon= latLng.longitude;
@@ -203,6 +213,13 @@ class LocationController extends GetxController  implements GetxService{
               ))
           .toList();
       AddressParseHelper.applyComponents(addressModel, components);
+    }
+
+    if (latLng.latitude == 0 && latLng.longitude == 0) {
+      _loading = false;
+      refreshUi();
+      showCustomSnackBar('address_not_found'.tr, type: ToasterMessageType.error);
+      return addressModel;
     }
 
     _pickPosition = Position(
@@ -218,7 +235,10 @@ class LocationController extends GetxController  implements GetxService{
     }
 
     if(mapController != null){
-      mapController.animateCamera(CameraUpdate.newCameraPosition(CameraPosition(target: latLng, zoom: 17)));
+      _skipNextPositionUpdate = true;
+      await mapController.animateCamera(
+        CameraUpdate.newCameraPosition(CameraPosition(target: latLng, zoom: 17)),
+      );
     }
     _loading = false;
     refreshUi();
@@ -327,6 +347,7 @@ class LocationController extends GetxController  implements GetxService{
     refreshUi();
 
     if (mapController != null) {
+      _skipNextPositionUpdate = true;
       await mapController.animateCamera(
         CameraUpdate.newCameraPosition(CameraPosition(target: latLng, zoom: 16)),
       );

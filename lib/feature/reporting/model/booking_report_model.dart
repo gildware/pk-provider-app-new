@@ -258,15 +258,21 @@ class BookingAmount {
 
 class BookingReportChartData {
   List<double>? bookingAmount;
+  List<int>? bookingCount;
   List<double>? taxAmount;
   List<double>? adminCommission;
   List<int>? timeline;
+  Map<String, List<int>>? statusBreakdown;
+  List<String>? chartStatusOrder;
 
   BookingReportChartData(
       {this.bookingAmount,
+        this.bookingCount,
         this.taxAmount,
         this.adminCommission,
-        this.timeline});
+        this.timeline,
+        this.statusBreakdown,
+        this.chartStatusOrder});
 
   BookingReportChartData.fromJson(Map<String, dynamic> json) {
     if (json['booking_amount'] != null) {
@@ -274,6 +280,11 @@ class BookingReportChartData {
       json['booking_amount'].forEach((v){
         bookingAmount?.add(double.tryParse(v.toString()) ?? 0);
       });
+    }
+    if (json['booking_count'] != null) {
+      bookingCount = (json['booking_count'] as List)
+          .map((v) => int.tryParse(v.toString()) ?? 0)
+          .toList();
     }
     if (json['tax_amount'] != null) {
       taxAmount = [];
@@ -292,14 +303,36 @@ class BookingReportChartData {
           .map((v) => int.tryParse(v.toString()) ?? 0)
           .toList();
     }
+    if (json['status_breakdown'] is Map) {
+      statusBreakdown = {};
+      (json['status_breakdown'] as Map).forEach((key, value) {
+        if (value is List) {
+          statusBreakdown![key.toString()] = value
+              .map((v) => int.tryParse(v.toString()) ?? 0)
+              .toList();
+        }
+      });
+    }
+    if (json['chart_status_order'] != null) {
+      chartStatusOrder = (json['chart_status_order'] as List)
+          .map((v) => v.toString())
+          .toList();
+    }
   }
 
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = <String, dynamic>{};
     data['booking_amount'] = bookingAmount;
+    data['booking_count'] = bookingCount;
     data['tax_amount'] = taxAmount;
     data['admin_commission'] = adminCommission;
     data['timeline'] = timeline;
+    if (statusBreakdown != null) {
+      data['status_breakdown'] = statusBreakdown;
+    }
+    if (chartStatusOrder != null) {
+      data['chart_status_order'] = chartStatusOrder;
+    }
     return data;
   }
 }
@@ -349,6 +382,7 @@ class BookingFilterData {
   String? paymentMethod;
   String? transactionId;
   double? totalBookingAmount;
+  double? listDisplayTotal;
   double? totalTaxAmount;
   double? totalDiscountAmount;
   String? serviceSchedule;
@@ -377,6 +411,7 @@ class BookingFilterData {
         this.paymentMethod,
         this.transactionId,
         this.totalBookingAmount,
+        this.listDisplayTotal,
         this.totalTaxAmount,
         this.totalDiscountAmount,
         this.serviceSchedule,
@@ -394,6 +429,9 @@ class BookingFilterData {
         this.serviceAddress,
         this.statusUi});
 
+  double get displayGrandTotal =>
+      listDisplayTotal ?? totalBookingAmount ?? 0;
+
   BookingFilterData.fromJson(Map<String, dynamic> json) {
     id = json['id'];
     readableId = json['readable_id']?.toString();
@@ -405,6 +443,7 @@ class BookingFilterData {
     paymentMethod = json['payment_method'];
     transactionId = json['transaction_id'];
     totalBookingAmount = double.tryParse(json['total_booking_amount'].toString());
+    listDisplayTotal = double.tryParse(json['list_display_total']?.toString() ?? '');
     totalTaxAmount = double.tryParse(json['total_tax_amount'].toString());
     totalDiscountAmount = double.tryParse(json['total_discount_amount'].toString());
     serviceSchedule = json['service_schedule'];
@@ -441,6 +480,7 @@ class BookingFilterData {
     data['payment_method'] = paymentMethod;
     data['transaction_id'] = transactionId;
     data['total_booking_amount'] = totalBookingAmount;
+    data['list_display_total'] = listDisplayTotal;
     data['total_tax_amount'] = totalTaxAmount;
     data['total_discount_amount'] = totalDiscountAmount;
     data['service_schedule'] = serviceSchedule;

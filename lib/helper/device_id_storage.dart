@@ -6,6 +6,8 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class DeviceIdStorage {
+  static const String _appScope = 'provider';
+
   static const FlutterSecureStorage _storage = FlutterSecureStorage(
     aOptions: AndroidOptions(encryptedSharedPreferences: true),
     iOptions: IOSOptions(
@@ -58,13 +60,13 @@ class DeviceIdStorage {
         final info = await plugin.androidInfo;
         final androidId = info.id.trim();
         if (androidId.isNotEmpty && androidId != 'unknown') {
-          return 'android:$androidId';
+          return '$_appScope:android:$androidId';
         }
       } else if (defaultTargetPlatform == TargetPlatform.iOS) {
         final info = await plugin.iosInfo;
         final vendorId = info.identifierForVendor?.trim() ?? '';
         if (vendorId.isNotEmpty) {
-          return 'ios:$vendorId';
+          return '$_appScope:ios:$vendorId';
         }
       }
     } catch (_) {

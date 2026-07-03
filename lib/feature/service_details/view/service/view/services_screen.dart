@@ -1,5 +1,7 @@
+import 'package:demandium_provider/helper/extension_helper.dart';
 import 'package:get/get.dart';
 import 'package:demandium_provider/util/core_export.dart';
+import 'package:demandium_provider/feature/category/helper/subscription_status_helper.dart';
 
 
 class ServicesScreen extends StatefulWidget {
@@ -13,7 +15,6 @@ class ServicesScreen extends StatefulWidget {
      this.subscriptionModelData,
      required this.index,
      required this.fromPage,
-     r
    });
 
   @override
@@ -37,7 +38,44 @@ class _ServicesScreenState extends State<ServicesScreen> {
   @override
   Widget build(BuildContext context) {
 
-    return GetBuilder<ServiceCategoryController>(builder: (allServiceController){
+    return GetBuilder<SubcategorySubscriptionController>(
+      builder: (_) => GetBuilder<DashboardController>(
+        builder: (_) => GetBuilder<ServiceCategoryController>(builder: (allServiceController){
+      ServiceSubCategoryModel? liveSubCategory = widget.subcategoryModel;
+      if (widget.fromPage == 'category' &&
+          widget.index >= 0 &&
+          widget.index < allServiceController.serviceSubCategoryList.length) {
+        liveSubCategory = allServiceController.serviceSubCategoryList[widget.index];
+      }
+
+      SubscriptionModelData? liveSubscriptionData = widget.subscriptionModelData;
+      final subCategoryId = liveSubCategory?.id ?? widget.subscriptionModelData?.subCategoryId;
+      if (subCategoryId != null) {
+        if (widget.fromPage == 'dashboard' && Get.isRegistered<DashboardController>()) {
+          for (final item in Get.find<DashboardController>().dashboardSubscriptionList) {
+            if (item.subCategoryId == subCategoryId) {
+              liveSubscriptionData = item;
+              break;
+            }
+          }
+        } else if ((widget.fromPage == 'subscription_list' || widget.fromPage == 'subscription_details') &&
+            Get.isRegistered<SubcategorySubscriptionController>()) {
+          for (final item in Get.find<SubcategorySubscriptionController>().subscriptionList) {
+            if (item.subCategoryId == subCategoryId) {
+              liveSubscriptionData = item;
+              break;
+            }
+          }
+        }
+      }
+
+      final subscriptionData = liveSubscriptionData;
+      final isSubscribed = liveSubCategory?.isSubscribed == 1 || subscriptionData?.isSubscribed == 1;
+      final subscriptionPending = liveSubCategory?.subscriptionPending ?? subscriptionData?.subscriptionPending;
+      final pendingAction = liveSubCategory?.pendingSubscriptionAction ?? subscriptionData?.pendingSubscriptionAction;
+      final isPending = SubscriptionStatusHelper.isPending(subscriptionPending: subscriptionPending);
+      final canChange = SubscriptionStatusHelper.canChange(subscriptionPending: subscriptionPending);
+
       return  Scaffold(
         backgroundColor: Theme.of(context).colorScheme.surface,
         appBar: CustomAppBar(title: widget.subcategoryModel?.name ?? widget.subscriptionModelData?.subCategory?.name ??""),
@@ -84,35 +122,50 @@ class _ServicesScreenState extends State<ServicesScreen> {
                 color: Theme.of(context).colorScheme.surface,
                 child: ElevatedButton(
                   style: ElevatedButton.styleFrom(
-                    //minimumSize: Size.zero,
                     fixedSize : const Size(100, 40),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(10),
                       side:  BorderSide.none,
                     ),
                     padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
-                    backgroundColor: (widget.subcategoryModel?.isSubscribed == 1 || widget.subscriptionModelData?.isSubscribed== 1) ? Colors.orangeAccent.shade400 :  Theme.of(context).primaryColor,
+                    backgroundColor: isPending
+                        ? context.customThemeColors.warning.withValues(alpha: 0.85)
+                        : isSubscribed
+                        ? Colors.orangeAccent.shade400
+                        : Theme.of(context).primaryColor,
+                    disabledBackgroundColor: context.customThemeColors.warning.withValues(alpha: 0.25),
                   ),
 
-                  onPressed: (){
+                  onPressed: !canChange || allServiceController.isSubscriptionLoading ? null : (){
                     Get.find<BusinessSubscriptionController>().openTrialEndBottomSheet().then((isTrial){
                       if(isTrial){
-                        int? isSubscribe = (widget.subcategoryModel?.isSubscribed == 1 || widget.subscriptionModelData?.isSubscribed== 1) ? 1 : 0;
-                        showCustomBottomSheet(child: SubscribeUnsubscribeBottomSheet(
+                        int? isSubscribe = isSubscribed ? 1 : 0;
+                        showCustomBottomSheet(
+                          isDismissible: false,
+                          enableDrag: false,
+                          child: SubscribeUnsubscribeBottomSheet(
                           isSubscribe: isSubscribe == 1 ? false : true,
-                          subCategoryModel : widget.subcategoryModel,
-                          subscriptionModelData: widget.subscriptionModelData,
+                          subCategoryModel : liveSubCategory,
+                          subscriptionModelData: subscriptionData,
                           index: widget.index,
                           fromPage: widget.fromPage,
                         ),);
                       }
                     });
                   },
-                  child: Text((widget.subcategoryModel?.isSubscribed == 0 || widget.subscriptionModelData?.isSubscribed== 0)  ? "subscribe_to_this_subcategory".tr : "unsubscribe_to_this_subcategory".tr,
+                  child: Text(
+                    SubscriptionStatusHelper.detailButtonLabel(
+                      isSubscribed: isSubscribed ? 1 : 0,
+                      subscriptionPending: subscriptionPending,
+                      pendingSubscriptionAction: pendingAction,
+                    ),
                     style: robotoRegular.copyWith(
                       fontSize:Dimensions.fontSizeDefault,
                       color:light.cardColor,
                     ),
+                    textAlign: TextAlign.center,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
               ) : const SizedBox(),
@@ -123,6 +176,8 @@ class _ServicesScreenState extends State<ServicesScreen> {
         ),
 
       );
-    });
+    }),
+      ),
+    );
   }
 }

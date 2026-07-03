@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:demandium_provider/feature/notifications/widget/notification_shimmer.dart';
+import 'package:demandium_provider/feature/notifications/widget/notification_avatar.dart';
 import 'package:demandium_provider/feature/notifications/model/notofication_model.dart';
 import 'package:get/get.dart';
 import 'package:demandium_provider/util/core_export.dart';
@@ -95,12 +96,11 @@ class _NotificationScreenState extends State<NotificationScreen> {
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
 
-                                      ClipRRect(
-                                        borderRadius: BorderRadius.circular(50),
-                                        child: CustomImage(
-                                          image: '${item.coverImageFullPath}',
-                                          height: 30, width: 30, fit: BoxFit.cover,
-                                        ),
+                                      NotificationAvatar(
+                                        senderImageFullPath: item.senderImageFullPath,
+                                        senderType: item.senderType,
+                                        coverImageFullPath: item.coverImageFullPath,
+                                        size: 30,
                                       ),
 
                                       const SizedBox(width: Dimensions.paddingSizeDefault,),

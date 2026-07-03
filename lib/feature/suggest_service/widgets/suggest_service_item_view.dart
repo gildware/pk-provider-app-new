@@ -9,8 +9,19 @@ class SuggestServiceItemView extends StatelessWidget {
 
   const SuggestServiceItemView({super.key, required this.suggestedService, required this.index});
 
+  Color _statusColor(BuildContext context) {
+    if (suggestedService.status == 'pending') {
+      return Theme.of(context).primaryColor;
+    }
+    if (suggestedService.status == 'denied') {
+      return Theme.of(context).colorScheme.error;
+    }
+    return Colors.green;
+  }
+
   @override
   Widget build(BuildContext context) {
+    final statusColor = _statusColor(context);
     return Padding(padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall),
       child: Container(
         decoration: BoxDecoration(
@@ -38,21 +49,34 @@ class SuggestServiceItemView extends StatelessWidget {
                 ),
             )),
 
-            Container(
-              decoration: BoxDecoration(
-                color: Theme.of(context).hintColor.withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall)
-              ),
-              padding: EdgeInsets.symmetric(vertical: Dimensions.paddingSizeExtraSmall, horizontal: Dimensions.paddingSizeSmall),
-              child: Tooltip(
-                message: suggestedService.adminFeedback ?? suggestedService.status.toString().tr,
-                child: InkWell(
-                  onTap: () => Get.bottomSheet(AdminFeedbackBottomSheet(index: index)),
-                  child: Image.asset(
-                    Images.approvedStatusIcon, width: 20,
-                    color: suggestedService.status=="pending"?
-                    Theme.of(context).primaryColor : suggestedService.status=="denied"?Theme.of(context).colorScheme.error : null,
-                  ),
+            InkWell(
+              onTap: () => Get.bottomSheet(AdminFeedbackBottomSheet(index: index)),
+              child: Container(
+                decoration: BoxDecoration(
+                  color: statusColor.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall),
+                ),
+                padding: const EdgeInsets.symmetric(
+                  vertical: Dimensions.paddingSizeExtraSmall,
+                  horizontal: Dimensions.paddingSizeSmall,
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Image.asset(
+                      Images.approvedStatusIcon,
+                      width: 16,
+                      color: statusColor,
+                    ),
+                    const SizedBox(width: Dimensions.paddingSizeExtraSmall),
+                    Text(
+                      suggestedService.status?.tr ?? '',
+                      style: robotoMedium.copyWith(
+                        color: statusColor,
+                        fontSize: Dimensions.fontSizeSmall,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),

@@ -1,3 +1,4 @@
+import 'package:demandium_provider/helper/get_di.dart' as di;
 import 'package:demandium_provider/util/core_export.dart';
 import 'package:get/get.dart';
 
@@ -6,7 +7,7 @@ class BusinessReport extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-
+    di.ensureReportDependencies();
     return GetBuilder<BusinessReportController>(builder: (businessReportController){
       return Scaffold(
         backgroundColor: Theme.of(context).scaffoldBackgroundColor,

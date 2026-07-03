@@ -101,6 +101,8 @@ class SubscriptionModelData {
   String? categoryId;
   String? subCategoryId;
   int? isSubscribed;
+  int? subscriptionPending;
+  String? pendingSubscriptionAction;
   String? createdAt;
   String? updatedAt;
   int? servicesCount;
@@ -116,6 +118,8 @@ class SubscriptionModelData {
         this.categoryId,
         this.subCategoryId,
         this.isSubscribed,
+        this.subscriptionPending,
+        this.pendingSubscriptionAction,
         this.createdAt,
         this.updatedAt,
         this.subCategory,
@@ -132,6 +136,8 @@ class SubscriptionModelData {
     categoryId = json['category_id']?.toString();
     subCategoryId = json['sub_category_id']?.toString();
     isSubscribed = int.parse(json['is_subscribed'].toString());
+    subscriptionPending = int.tryParse(json['subscription_pending']?.toString() ?? '0');
+    pendingSubscriptionAction = json['pending_subscription_action']?.toString();
     createdAt = json['created_at'];
     updatedAt = json['updated_at'];
     servicesCount = int.tryParse(json['services_count'].toString());
@@ -157,6 +163,8 @@ class SubscriptionModelData {
     data['category_id'] = categoryId;
     data['sub_category_id'] = subCategoryId;
     data['is_subscribed'] = isSubscribed;
+    data['subscription_pending'] = subscriptionPending;
+    data['pending_subscription_action'] = pendingSubscriptionAction;
     data['created_at'] = createdAt;
     data['updated_at'] = updatedAt;
     data['services_count'] = servicesCount;

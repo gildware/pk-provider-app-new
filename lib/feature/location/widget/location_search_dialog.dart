@@ -1,8 +1,6 @@
 import 'package:demandium_provider/util/core_export.dart';
 import 'package:flutter_typeahead/flutter_typeahead.dart';
 import 'package:get/get.dart';
-
-
 class LocationSearchDialog extends StatelessWidget {
   final GoogleMapController? mapController;
   const LocationSearchDialog({super.key, required this.mapController});
@@ -58,8 +56,12 @@ class LocationSearchDialog extends StatelessWidget {
             );
           },
 
-          onSelected: (suggestion) {
-            Get.find<LocationController>().setLocation(suggestion.placePrediction!.placeId!, suggestion.placePrediction?.text?.text ?? "", mapController!);
+          onSelected: (suggestion) async {
+            await Get.find<LocationController>().setLocation(
+              suggestion.placePrediction!.placeId!,
+              suggestion.placePrediction?.text?.text ?? "",
+              mapController!,
+            );
             Get.back();
           },
            errorBuilder : (_,value) {

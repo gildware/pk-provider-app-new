@@ -600,6 +600,7 @@ class BusinessReportController extends GetxController implements GetxService{
   void resetValue(){
     _requestSeq++;
     _filterOptionsPrepared = false;
+    _isFilterOptionsLoading = false;
     _reportLoadFinished = false;
     _businessReportEarningModel = null;
     _businessReportFilterEarningData = [];

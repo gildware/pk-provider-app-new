@@ -304,47 +304,6 @@ class BookingReportListItem extends StatelessWidget {
                 ],
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.only(
-                left: Dimensions.paddingSizeDefault,
-                right: Dimensions.paddingSizeDefault,
-                bottom: Dimensions.paddingSizeDefault,
-              ),
-              child: Container(
-                padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-                  color: context.adaptivePrimaryColor.withValues(alpha: 0.05),
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Flexible(
-                      child: Text(
-                        '${'total_booking_amount'.tr} (${bookingFilterData.isPaid == 1 ? 'paid'.tr : 'unpaid'.tr})',
-                        style: robotoRegular.copyWith(
-                          fontSize: Dimensions.fontSizeSmall,
-                          color: Theme.of(context)
-                              .textTheme
-                              .bodyLarge
-                              ?.color
-                              ?.withValues(alpha: 0.8),
-                        ),
-                      ),
-                    ),
-                    Text(
-                      PriceConverter.convertPrice(
-                        bookingFilterData.totalBookingAmount ?? 0,
-                      ),
-                      style: robotoBold.copyWith(
-                        fontSize: Dimensions.fontSizeSmall,
-                        color: context.adaptivePrimaryColor,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
           ],
         ),
       ),

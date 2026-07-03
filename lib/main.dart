@@ -49,6 +49,7 @@ class _MyAppState extends State<MyApp> {
   void reassemble() {
     super.reassemble();
     di.ensureBookingRequestDependencies();
+    di.ensureReportDependencies();
     AuthSessionHelper.syncFromStorage().then((_) {
       AuthSessionHelper.redirectToSignInIfNeeded();
     });
@@ -67,8 +68,8 @@ class _MyAppState extends State<MyApp> {
           translations: Messages(languages: widget.languages),
           initialRoute: RouteHelper.getSplashRoute(body: null),
           getPages: RouteHelper.routes,
-          defaultTransition: Transition.fadeIn,
-          transitionDuration: const Duration(milliseconds: 500),
+          defaultTransition: Transition.cupertino,
+          transitionDuration: const Duration(milliseconds: 300),
           builder: (context, widget) => MediaQuery(
             data: MediaQuery.of(context).copyWith(
               textScaler: TextScaler.linear(MediaQuery.sizeOf(context).width < 380 ? 0.9 : 1),

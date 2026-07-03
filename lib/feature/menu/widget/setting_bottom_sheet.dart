@@ -12,7 +12,6 @@ class SettingBottomSheet extends StatelessWidget {
 
 
     List<Widget> settingsItems = [
-
       Container(
         decoration: BoxDecoration(
             color: Get.isDarkMode?Colors.grey.withValues(alpha:0.2): Theme.of(context).cardColor,
@@ -25,19 +24,20 @@ class SettingBottomSheet extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              GetBuilder<AuthController>(builder: (authController){
+              GetBuilder<ThemeController>(builder: (themeController){
                 return CupertinoSwitch(
                   activeTrackColor: Theme.of(context).primaryColor,
-                    value: authController.isNotificationActive(), onChanged: (value){
-                  authController.toggleNotificationSound();
-                });
+                  value: themeController.darkTheme,
+                  onChanged: (value) {
+                    themeController.toggleTheme();
+                  },
+                );
               }),
               const SizedBox(height: Dimensions.paddingSizeDefault,),
               Text(
-                'notification_sound'.tr,
+                Get.isDarkMode ? 'light_mode'.tr : 'dark_mode'.tr,
                 style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeLarge, color: context.onSurfaceText),
                 textAlign: TextAlign.center,
-
               ),
             ],
           ),

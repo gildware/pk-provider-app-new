@@ -1014,13 +1014,27 @@ class UserProfileController extends GetxController implements GetxService{
   void _syncPendingBrandingPreviewsFromModel() {
     final content = _providerModel?.content;
     if (content == null) return;
-    if (content.pendingBrandingLogoUrl != null) {
-      _pendingBrandingLogoUrl =
-          _resolvePendingBrandingUrl(content.pendingBrandingLogoUrl);
+
+    final logoPending = content.pendingBrandingLogoUrl?.trim() ?? '';
+    if (logoPending.isNotEmpty) {
+      _pendingBrandingLogoUrl = _resolvePendingBrandingUrl(logoPending);
+      _pendingBrandingLogoLocalPath = null;
+    } else {
+      _pendingBrandingLogoUrl = null;
+      if (_pickedFile == null) {
+        _pendingBrandingLogoLocalPath = null;
+      }
     }
-    if (content.pendingBrandingCoverUrl != null) {
-      _pendingBrandingCoverUrl =
-          _resolvePendingBrandingUrl(content.pendingBrandingCoverUrl);
+
+    final coverPending = content.pendingBrandingCoverUrl?.trim() ?? '';
+    if (coverPending.isNotEmpty) {
+      _pendingBrandingCoverUrl = _resolvePendingBrandingUrl(coverPending);
+      _pendingBrandingCoverLocalPath = null;
+    } else {
+      _pendingBrandingCoverUrl = null;
+      if (_coverImageFile == null) {
+        _pendingBrandingCoverLocalPath = null;
+      }
     }
   }
 
