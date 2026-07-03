@@ -45,7 +45,7 @@ class RecentActivityListView extends StatelessWidget {
 
 
       ): const Padding(padding: EdgeInsets.only(top: Dimensions.paddingSizeLarge),
-          child: NoDataScreen(text: "you_have_no_normal_request", type: NoDataType.none,)) :
+          child: NoDataScreen(text: "no_data_found", type: NoDataType.none,)) :
       dashboardController.dashboardCustomizedPostList.isNotEmpty ?
       ListView.builder(itemBuilder: (context, index){
         return Column(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
