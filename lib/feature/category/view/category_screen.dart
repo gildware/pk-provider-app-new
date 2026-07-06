@@ -20,7 +20,7 @@ class _AllServicesScreenState extends State<AllServicesScreen> {
   @override
   void initState() {
 
-    ServiceCategoryController controller   = Get.find();
+    final controller = Get.find<ServiceCategoryController>();
 
     menuScrollController = AutoScrollController(
       viewportBoundaryGetter: () => Rect.fromLTRB(0, 0, 0, MediaQuery.of(context).padding.bottom),
@@ -29,7 +29,7 @@ class _AllServicesScreenState extends State<AllServicesScreen> {
     menuScrollController!.scrollToIndex(controller.selectedCategory, preferPosition: AutoScrollPosition.middle);
     menuScrollController!.highlight(controller.selectedCategory);
 
-    controller.getCategoryList(shouldUpdate: false, reloadSubcategory: true);
+    controller.getCategoryList(shouldUpdate: true, reloadSubcategory: true);
 
     if(widget.isTutorialActive) {
       WidgetsBinding.instance.addPostFrameCallback((_) => ShowCaseWidget.of(context).startShowCase([subscribeKey]));
@@ -45,7 +45,7 @@ class _AllServicesScreenState extends State<AllServicesScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-        backgroundColor: Get.isDarkMode? Theme.of(context).colorScheme.surface : Theme.of(context).primaryColor.withValues(alpha:0.05),
+        backgroundColor: Theme.of(context).colorScheme.surface,
         appBar: MainAppBar(title: 'available_services', color: context.adaptivePrimaryColor, showBackButton: true),
 
         body: Column(
@@ -133,8 +133,7 @@ class _AllServicesScreenState extends State<AllServicesScreen> {
                               ),
                             ),
                             onTap: () async {
-                              allServiceController.changeCategory(index);
-                              allServiceController.getSubCategoryList(offset: 1, isFromPagination: false);
+                              allServiceController.selectCategory(index);
                               await menuScrollController!.scrollToIndex(
                                   index, preferPosition: AutoScrollPosition.middle,
                                   duration: const Duration(milliseconds: 1000)

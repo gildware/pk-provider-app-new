@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:get/get.dart';
 import 'package:demandium_provider/util/core_export.dart';
 
@@ -6,6 +7,9 @@ class AuthRepo {
   final ApiClient apiClient;
   final SharedPreferences sharedPreferences;
   String _cachedPassword = '';
+
+  static bool _fcmRefreshListenerRegistered = false;
+  static StreamSubscription<String>? _fcmTokenRefreshSubscription;
 
   AuthRepo({required this.apiClient, required this.sharedPreferences});
 
@@ -183,10 +187,34 @@ class AuthRepo {
     }
   }
 
-  String _pushPlatform() {
-    if (GetPlatform.isWeb) return 'web';
-    if (GetPlatform.isIOS) return 'ios';
-    return 'android';
+  static bool isValidPushToken(String? token) {
+    return token != null && token.isNotEmpty && token != '@';
+  }
+
+  Future<void> ensureFcmTokenRefreshListener() async {
+    if (_fcmRefreshListenerRegistered || GetPlatform.isWeb) {
+      return;
+    }
+    _fcmRefreshListenerRegistered = true;
+    _fcmTokenRefreshSubscription ??=
+        FirebaseMessaging.instance.onTokenRefresh.listen((newToken) {
+      if (!isValidPushToken(newToken)) {
+        return;
+      }
+      unawaited(syncPushTokenToServer(newToken));
+    });
+  }
+
+  Future<Response?> syncPushTokenToServer(String fcmToken) async {
+    if (!isValidPushToken(fcmToken) || !isLoggedIn()) {
+      return null;
+    }
+
+    if (!GetPlatform.isWeb) {
+      _subscribeProviderTopics();
+    }
+
+    return _sendFcmTokenPayload(fcmToken: fcmToken);
   }
 
   Future<Response?> _sendFcmTokenPayload({
@@ -208,7 +236,14 @@ class AuthRepo {
     });
   }
 
+  String _pushPlatform() {
+    if (GetPlatform.isWeb) return 'web';
+    if (GetPlatform.isIOS) return 'ios';
+    return 'android';
+  }
+
   Future<Response?> updateToken() async {
+    await ensureFcmTokenRefreshListener();
 
     String? deviceToken;
     if (GetPlatform.isIOS) {
@@ -224,29 +259,36 @@ class AuthRepo {
       deviceToken = await _saveDeviceToken();
     }
 
+    if (!isValidPushToken(deviceToken)) {
+      return null;
+    }
+
     if (!GetPlatform.isWeb) {
       _subscribeProviderTopics();
     }
-    return await _sendFcmTokenPayload(fcmToken: deviceToken);
+    return _sendFcmTokenPayload(fcmToken: deviceToken);
   }
 
   Future<String?> _saveDeviceToken() async {
-    String? deviceToken = '@';
-    if(!GetPlatform.isWeb) {
-      try {
-        deviceToken = await FirebaseMessaging.instance.getToken();
-      }catch(e) {
+    if (GetPlatform.isWeb) {
+      return null;
+    }
+
+    try {
+      final deviceToken = await FirebaseMessaging.instance.getToken();
+      if (isValidPushToken(deviceToken)) {
         if (kDebugMode) {
-          print('token error : $e');
+          print('--------Device Token---------- $deviceToken');
         }
+        return deviceToken;
       }
-    }
-    if (deviceToken != null) {
+    } catch (e) {
       if (kDebugMode) {
-        print('--------Device Token---------- $deviceToken');
+        print('FCM getToken failed: $e');
       }
     }
-    return deviceToken;
+
+    return null;
   }
 
   Future<void> unsubscribeToken() async {

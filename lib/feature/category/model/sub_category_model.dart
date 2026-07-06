@@ -81,27 +81,43 @@ class ServiceSubCategoryModel {
     }
   }
 
-  ServiceSubCategoryModel.fromJson(Map<String, dynamic> json) {
+  ServiceSubCategoryModel.fromJson(Map<String, dynamic> json, {bool parseEmbeddedServices = false}) {
     id = json['id'];
     parentId = json['parent_id'];
     name = json['name'];
     image = json['image'];
     imageFullPath = json['image_full_path'];
-    position = int.parse(json['position'].toString());
+    position = int.tryParse(json['position']?.toString() ?? '0') ?? 0;
     description = json['description'];
-    isActive = int.parse(json['is_active'].toString());
+    isActive = int.tryParse(json['is_active']?.toString() ?? '1') ?? 1;
     createdAt = json['created_at'];
     updatedAt = json['updated_at'];
     isSubscribed = json['is_subscribed'];
     subscriptionPending = int.tryParse(json['subscription_pending']?.toString() ?? '0');
     pendingSubscriptionAction = json['pending_subscription_action']?.toString();
-    if (json['services'] != null) {
-      services = <ServiceModel>[];
-      json['services'].forEach((v) {
-        services!.add(ServiceModel.fromJson(v));
-      });
+    servicesCount = int.tryParse(json['services_count']?.toString() ?? '');
+    if (servicesCount == null && json['services'] is List) {
+      servicesCount = _activeServiceCountFromRaw(json['services'] as List);
     }
-    servicesCount = int.tryParse(json['services_count'].toString());
+    if (parseEmbeddedServices && json['services'] is List) {
+      services = <ServiceModel>[];
+      for (final service in json['services'] as List) {
+        if (service is Map) {
+          services!.add(ServiceModel.fromJson(Map<String, dynamic>.from(service)));
+        }
+      }
+      servicesCount ??= services?.where((service) => service.isActive == 1).length;
+    }
+  }
+
+  static int _activeServiceCountFromRaw(List<dynamic> rawServices) {
+    var count = 0;
+    for (final service in rawServices) {
+      if (service is Map && int.tryParse(service['is_active']?.toString() ?? '') == 1) {
+        count++;
+      }
+    }
+    return count;
   }
 
   Map<String, dynamic> toJson() {

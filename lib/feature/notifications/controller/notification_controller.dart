@@ -23,8 +23,62 @@ class NotificationController extends GetxController implements GetxService{
   int _unreadNotificationCount = 0;
   int get unseenNotificationCount => _unreadNotificationCount;
 
+  String _notificationFilter = 'all';
+  String get notificationFilter => _notificationFilter;
+
+  final Set<String> _locallyReadIds = {};
+  bool _markAllReadPending = false;
+  bool _isMarkingAllRead = false;
+  bool get isMarkingAllRead => _isMarkingAllRead;
+
   int _totalNumberOfNotification=0;
   int get totalNumberOfNotification => _totalNumberOfNotification;
+
+  List<String> get displayDateList {
+    if (_notificationFilter == 'all') {
+      return dateList;
+    }
+    final result = <String>[];
+    for (int i = 0; i < dateList.length && i < notificationList.length; i++) {
+      if (_groupHasUnread(notificationList[i])) {
+        result.add(dateList[i]);
+      }
+    }
+    return result;
+  }
+
+  List<dynamic> get displayNotificationList {
+    if (_notificationFilter == 'all') {
+      return notificationList;
+    }
+    final result = <dynamic>[];
+    for (int i = 0; i < notificationList.length; i++) {
+      final unread = _unreadItemsInGroup(notificationList[i]);
+      if (unread.isNotEmpty) {
+        result.add(unread);
+      }
+    }
+    return result;
+  }
+
+  void setNotificationFilter(String filter) {
+    if (_notificationFilter == filter) {
+      return;
+    }
+    _notificationFilter = filter;
+    update();
+  }
+
+  bool _groupHasUnread(dynamic group) {
+    return _unreadItemsInGroup(group).isNotEmpty;
+  }
+
+  List<dynamic> _unreadItemsInGroup(dynamic group) {
+    if (group is! List) {
+      return [];
+    }
+    return group.where((item) => item is Data && item.isRead != true).toList();
+  }
 
   int? _pageSize = 1;
   int _offset = 1;
@@ -53,7 +107,19 @@ class NotificationController extends GetxController implements GetxService{
     final response = await notificationRepo.getUnreadCount();
     if (response.statusCode == 200) {
       final count = response.body['content']?['unread_count'];
-      _unreadNotificationCount = count is int ? count : int.tryParse('$count') ?? 0;
+      final serverCount = count is int ? count : int.tryParse('$count') ?? 0;
+      if (_markAllReadPending) {
+        if (serverCount == 0) {
+          _markAllReadPending = false;
+        }
+        _unreadNotificationCount = 0;
+      } else if (_locallyReadIds.isEmpty) {
+        _unreadNotificationCount = serverCount;
+      } else {
+        _unreadNotificationCount = serverCount < _unreadNotificationCount
+            ? serverCount
+            : _unreadNotificationCount;
+      }
       update();
     }
   }
@@ -88,6 +154,7 @@ class NotificationController extends GetxController implements GetxService{
      _totalNumberOfNotification  = notificationModel!.content!.total??0;
 
       for (var data in notificationModel!.content!.data!) {
+        _applyLocalReadState(data);
         if(!dateList.contains(DateConverter.dateStringMonthYear(DateTime.tryParse(data.createdAt!)))) {
           dateList.add(DateConverter.dateStringMonthYear(DateTime.tryParse(data.createdAt!)));
         }
@@ -115,28 +182,97 @@ class NotificationController extends GetxController implements GetxService{
     update();
   }
 
+  void _applyLocalReadState(Data data) {
+    final id = data.id;
+    if (id == null || id.isEmpty) {
+      return;
+    }
+    if (data.isRead == true) {
+      _locallyReadIds.remove(id);
+      return;
+    }
+    if (_markAllReadPending || _locallyReadIds.contains(id)) {
+      data.isRead = true;
+    }
+  }
+
+  void _markLocalNotificationRead(String notificationId) {
+    var didMark = false;
+    _locallyReadIds.add(notificationId);
+    for (final group in notificationList) {
+      if (group is! List) continue;
+      for (final item in group) {
+        if (item is Data && item.id == notificationId && item.isRead != true) {
+          item.isRead = true;
+          didMark = true;
+        }
+      }
+    }
+    for (final item in allNotificationList) {
+      if (item is Data && item.id == notificationId && item.isRead != true) {
+        item.isRead = true;
+        didMark = true;
+      }
+    }
+    if (didMark && _unreadNotificationCount > 0) {
+      _unreadNotificationCount--;
+    }
+    update();
+  }
+
+  void _markAllLocalNotificationsRead() {
+    _markAllReadPending = true;
+    _locallyReadIds.clear();
+    for (final group in notificationList) {
+      if (group is! List) continue;
+      for (final item in group) {
+        if (item is Data) {
+          item.isRead = true;
+        }
+      }
+    }
+    for (final item in allNotificationList) {
+      if (item is Data) {
+        item.isRead = true;
+      }
+    }
+    _unreadNotificationCount = 0;
+    update();
+  }
+
   Future<void> markNotificationAsRead(String notificationId) async {
     if (notificationId.isEmpty) {
       return;
     }
+    _markLocalNotificationRead(notificationId);
     final response = await notificationRepo.markAsRead(notificationId);
     if (response.statusCode == 200) {
-      for (final item in allNotificationList) {
-        if (item is Data && item.id == notificationId) {
-          item.isRead = true;
-        }
-      }
-      if (_unreadNotificationCount > 0) {
-        _unreadNotificationCount--;
-      }
-      update();
       unawaited(getUnreadNotificationCount());
     }
   }
 
+  Future<void> markAllNotificationsAsRead() async {
+    if (_unreadNotificationCount <= 0 || _isMarkingAllRead) {
+      return;
+    }
+    _isMarkingAllRead = true;
+    update();
+    _markAllLocalNotificationsRead();
+    final response = await notificationRepo.markAllAsRead();
+    _isMarkingAllRead = false;
+    if (response.statusCode == 200) {
+      showCustomSnackBar(
+        'all_notifications_marked_as_read'.tr,
+        type: ToasterMessageType.success,
+      );
+      unawaited(getUnreadNotificationCount());
+    }
+    update();
+  }
+
   Future<void> handleInboxNotificationTap(Data notification) async {
     if (notification.id != null && notification.isRead != true) {
-      await markNotificationAsRead(notification.id!);
+      unawaited(markNotificationAsRead(notification.id!));
     }
 
     final action = _resolveInboxAction(notification);

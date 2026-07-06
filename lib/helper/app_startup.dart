@@ -1,5 +1,6 @@
 import 'package:demandium_provider/firebase_options.dart';
 import 'package:demandium_provider/helper/error_logger.dart';
+import 'package:demandium_provider/helper/push_token_sync_watcher.dart';
 import 'package:demandium_provider/helper/get_di.dart' as di;
 import 'package:demandium_provider/util/core_export.dart';
 import 'package:get/get.dart';
@@ -61,6 +62,13 @@ class AppStartup {
     }
 
     try {
+      if (Get.isRegistered<AuthRepo>()) {
+        await Get.find<AuthRepo>().ensureFcmTokenRefreshListener();
+      }
+      if (Get.isRegistered<PushTokenSyncWatcher>()) {
+        Get.find<PushTokenSyncWatcher>().start();
+      }
+
       final remoteMessage = await FirebaseMessaging.instance.getInitialMessage();
       if (remoteMessage != null) {
         initialNotificationBody = NotificationHelper.convertNotification(remoteMessage.data);

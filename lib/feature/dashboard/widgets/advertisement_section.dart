@@ -19,8 +19,13 @@ class AdvertisementSection extends StatelessWidget {
         ),
         child: Row(
           children: [
-            // Icon on the left
-            Image.asset(Images.dashboardAdsIcon, height: 50, width: 50),
+            Image.asset(
+              Images.dashboardAdsIcon,
+              height: 52,
+              width: 52,
+              color: context.adaptiveIconColor,
+              colorBlendMode: BlendMode.srcIn,
+            ),
 
             const SizedBox(width: Dimensions.paddingSizeDefault),
 

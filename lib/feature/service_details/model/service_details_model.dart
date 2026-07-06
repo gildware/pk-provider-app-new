@@ -163,14 +163,31 @@ class ServiceModel {
 class VariationsReactFormat {
   String? variationName;
   double? variationPrice;
+  String? description;
+  String? image;
+  String? imageFullPath;
   List<ZoneWiseVariations>? zoneWiseVariations;
 
-  VariationsReactFormat(
-      {this.variationName, this.variationPrice, this.zoneWiseVariations});
+  VariationsReactFormat({
+    this.variationName,
+    this.variationPrice,
+    this.description,
+    this.image,
+    this.imageFullPath,
+    this.zoneWiseVariations,
+  });
 
   VariationsReactFormat.fromJson(Map<String, dynamic> json) {
-    variationName = json['variationName'];
-    variationPrice = double.tryParse(json['variationPrice'].toString());
+    variationName = json['variationName'] ?? json['variation_name'];
+    variationPrice = double.tryParse(
+      (json['variationPrice'] ?? json['variation_price']).toString(),
+    );
+    description = json['description'];
+    image = json['image'];
+    imageFullPath = json['image_full_path'] ?? json['imageFullPath'];
+    if ((imageFullPath ?? '').isEmpty) {
+      imageFullPath = image;
+    }
     if (json['zoneWiseVariations'] != null) {
       zoneWiseVariations = <ZoneWiseVariations>[];
       json['zoneWiseVariations'].forEach((v) {
@@ -183,6 +200,9 @@ class VariationsReactFormat {
     final Map<String, dynamic> data = <String, dynamic>{};
     data['variationName'] = variationName;
     data['variationPrice'] = variationPrice;
+    data['description'] = description;
+    data['image'] = image;
+    data['image_full_path'] = imageFullPath;
     if (zoneWiseVariations != null) {
       data['zoneWiseVariations'] =
           zoneWiseVariations!.map((v) => v.toJson()).toList();

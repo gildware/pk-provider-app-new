@@ -2,6 +2,7 @@ import 'dart:io';
 import 'package:demandium_provider/common/enums/enums.dart' hide FileType;
 import 'package:demandium_provider/common/widgets/custom_snackbar.dart';
 import 'package:demandium_provider/feature/splash/controller/splash_controller.dart';
+import 'package:demandium_provider/helper/image_compression_helper.dart';
 import 'package:demandium_provider/util/app_constants.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
@@ -21,6 +22,7 @@ class FileValidationHelper {
     double? maxWidth,
     int? imageQuality = AppConstants.defaultImageQuality,
     int? maxSizeInBytes,
+    bool compressForUpload = true,
   }) async {
     try {
 
@@ -62,8 +64,17 @@ class FileValidationHelper {
         return null;
       }
 
-      // Step 5: Return valid file
-      return pickedImage;
+      if (!compressForUpload) {
+        return pickedImage;
+      }
+
+      final compressionTarget = maxSize < AppConstants.uploadCompressionTargetBytes
+          ? maxSize
+          : AppConstants.uploadCompressionTargetBytes;
+      return ImageCompressionHelper.compressForUpload(
+        pickedImage,
+        targetMaxBytes: compressionTarget,
+      );
       
     } catch (error) {
       debugPrint('Image picking error: $error');
@@ -108,8 +119,20 @@ class FileValidationHelper {
         return [];
       }
 
-      // Step 5: Return valid files
-      return pickedImages;
+      final compressionTarget = maxSize < AppConstants.uploadCompressionTargetBytes
+          ? maxSize
+          : AppConstants.uploadCompressionTargetBytes;
+      final compressedImages = <XFile>[];
+      for (final image in pickedImages) {
+        compressedImages.add(
+          await ImageCompressionHelper.compressForUpload(
+            image,
+            targetMaxBytes: compressionTarget,
+          ),
+        );
+      }
+
+      return compressedImages;
       
     } catch (error) {
       debugPrint('Multiple images picking error: $error');

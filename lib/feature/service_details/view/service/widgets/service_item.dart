@@ -1,3 +1,4 @@
+import 'package:demandium_provider/feature/service_details/helper/service_details_navigation_helper.dart';
 import 'package:demandium_provider/helper/extension_helper.dart';
 import 'package:get/get.dart';
 import 'package:demandium_provider/util/core_export.dart';
@@ -22,7 +23,11 @@ class ServiceItem extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.all(Dimensions.paddingSizeExtraSmall),
       child: InkWell(
-        onTap: () => Get.to(ServiceDetailsScreen(serviceId: service.id!, discount: discount)),
+        onTap: () => ServiceDetailsNavigationHelper.open(
+          serviceId: service.id!,
+          discount: discount,
+          previewService: service,
+        ),
         child: Container(
           margin: const EdgeInsets.symmetric(horizontal: 3),
           decoration: BoxDecoration(

@@ -12,6 +12,7 @@ import 'package:demandium_provider/feature/booking_requests/controller/calender_
 import 'package:demandium_provider/common/repo/provider_cache_repo.dart';
 import 'package:demandium_provider/feature/dashboard/repo/dashboard_bundle_repo.dart';
 import 'package:demandium_provider/helper/booking_alert_watcher.dart';
+import 'package:demandium_provider/helper/push_token_sync_watcher.dart';
 import 'package:demandium_provider/util/core_export.dart';
 import 'package:get/get.dart';
 
@@ -60,14 +61,16 @@ Future<Map<String, Map<String, String>>> init() async{
   final sharedPreferences = await SharedPreferences.getInstance();
   Get.lazyPut(() => sharedPreferences);
   await SecureTokenStorage.preload(sharedPreferences);
+  await ApiUrlHelper.invalidateStaleCacheIfNeeded(sharedPreferences);
   Get.lazyPut(() => ApiClient(appBaseUrl: AppConstants.baseUrl, sharedPreferences: Get.find()));
+  ApiUrlHelper.logResolvedBaseUrlForDebug();
 
 
   /// Repository
   Get.lazyPut(() => PostRepo(apiClient: Get.find()));
   Get.lazyPut(() => ConversationRepo(apiClient: Get.find()));
   Get.lazyPut(() => SuggestServiceRepo(apiClient: Get.find()));
-  Get.lazyPut(() => ReviewRepo(apiClient: Get.find()));
+  Get.lazyPut(() => ReviewRepo(apiClient: Get.find(), sharedPreferences: Get.find()));
   Get.lazyPut(() => CustomerReviewRepo(apiClient: Get.find()));
   Get.lazyPut(() => ProviderCacheRepo(apiClient: Get.find(), sharedPreferences: Get.find()));
   Get.lazyPut(() => DashboardBundleRepo(apiClient: Get.find(), sharedPreferences: Get.find()));
@@ -140,6 +143,7 @@ Future<Map<String, Map<String, String>>> init() async{
   Get.lazyPut(() => CalenderOrderFilterController());
 
   Get.put(BookingAlertWatcher(), permanent: true);
+  Get.put(PushTokenSyncWatcher(), permanent: true);
 
 
 

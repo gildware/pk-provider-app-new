@@ -10,7 +10,7 @@ class AppConstants {
   /// Override at build time: `--dart-define=BASE_URL=https://panunkaergar.com`
   static const String baseUrl = String.fromEnvironment(
     'BASE_URL',
-    defaultValue: 'https://dev.panunkaergar.com',
+    defaultValue: 'http://127.0.0.1:8000',
   );
   /// Release-only SHA-256 cert fingerprint (hex). Set via `--dart-define=SSL_PIN_SHA256=...`
   static const String sslPinSha256 = String.fromEnvironment('SSL_PIN_SHA256', defaultValue: '');
@@ -257,6 +257,8 @@ class AppConstants {
   static const int registrationImageMaxBytes = 5 * 1024 * 1024;
   /// Max image size for company identity document (10 MB).
   static const int registrationCompanyIdentityMaxBytes = 10 * 1024 * 1024;
+  /// Target size after client-side compression before upload (2 MB).
+  static const int uploadCompressionTargetBytes = 2 * 1024 * 1024;
 
   static const int limitOfPickedIdentityImageNumber = 5;
   static const double balanceInputLength = 10;

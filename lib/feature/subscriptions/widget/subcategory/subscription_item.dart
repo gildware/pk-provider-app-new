@@ -109,11 +109,11 @@ class SubscriptionItem extends StatelessWidget {
                 offset: const Offset(0, 40),
                 onSelected: (value) {
                   if(value == 1) {
-                    Get.to(ServicesScreen(
+                    ServicesScreen.open(
                       subscriptionModelData: subscriptionModelData,
                       fromPage: 'subscription_details',
                       index: index,
-                    ));
+                    );
                   } else if (value == 2) {
                     if (!canUnsubscribe || Get.find<ServiceCategoryController>().isSubscriptionLoading) {
                       return;

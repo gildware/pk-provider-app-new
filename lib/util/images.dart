@@ -113,7 +113,7 @@ class Images {
   static String get dashboard => 'dashboard'.png;
   static String get requests => 'requests'.png;
   static String get service => 'services'.png;
-  static String get topCardService => 'service'.png;
+  static String get topCardService => 'dashboard_subscribed_services'.png;
   static String get us => 'us'.png;
   static String get ar => 'arabic'.png;
   static String get bn => 'bangladesh'.png;
@@ -124,7 +124,9 @@ class Images {
   static String get noInternet => 'no_internet'.png;
   static String get starIcon=> 'star_icon'.png;
   static String get booking => 'booking'.png;
-  static String get earning => 'earning'.png;
+  static String get earning => 'dashboard_total_earning'.png;
+  static String get dashboardMonthEarning => 'dashboard_month_earning'.png;
+  static String get dashboardBookingServed => 'dashboard_booking_served'.png;
   static String get serviceMan => 'service_man'.png;
   static String get file=> 'file_icon'.png;
   static String get sendMessage=> 'send_message_icon'.png;
@@ -212,7 +214,7 @@ class Images {
   static String get noServicemanIcon => 'no_serviceman_icon'.png;
   static String get recentActivityList => 'recent_activity_list'.png;
   static String get recentActivityGraph => 'recent_activity_graph'.png;
-  static String get dashboardAdsIcon => 'dashboard_ads_icon'.png;
+  static String get dashboardAdsIcon => 'dashboard_highlight_ads'.png;
   static String get adsRoundShape => 'ads_round_shape'.png;
   static String get adsCurveShape => 'ads_curve_shape'.png;
   static String get adsType => 'ads_type'.png;

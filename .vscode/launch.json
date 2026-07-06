@@ -1,0 +1,29 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Provider app (local API)",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main.dart"
+    },
+    {
+      "name": "Provider app (local API Android emu)",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main.dart",
+      "toolArgs": [
+        "--dart-define=BASE_URL=http://10.0.2.2:8000"
+      ]
+    },
+    {
+      "name": "Provider app (remote dev)",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main.dart",
+      "toolArgs": [
+        "--dart-define=BASE_URL=https://dev.panunkaergar.com"
+      ]
+    }
+  ]
+}

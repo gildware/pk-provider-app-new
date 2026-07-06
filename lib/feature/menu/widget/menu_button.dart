@@ -39,7 +39,7 @@ class MenuButton extends StatelessWidget {
         }
         else if (menu?.route == RouteHelper.allServices) {
           Get.back();
-          Get.toNamed(RouteHelper.getAllServicesRoute());
+          Future.microtask(() => Get.toNamed(RouteHelper.getAllServicesRoute()));
         }
         else {
           if(menu?.route == RouteHelper.businessPlan || menu?.route == RouteHelper.profile || menu?.route == RouteHelper.transactions || menu?.route == RouteHelper.payments || menu!.route!.contains(RouteHelper.html) || menu?.route == RouteHelper.mySubscription){

@@ -57,13 +57,11 @@ class SubscriptionCardItem extends StatelessWidget {
             const SizedBox(width: Dimensions.paddingSizeSmall,),
           ],),
 
-          Positioned.fill(child: CustomInkWell(onTap: (){
-            Get.to(ServicesScreen(
-              subscriptionModelData : subscriptionModelData,
-              fromPage: 'dashboard',
-              index: index,
-            ));
-          },))
+          Positioned.fill(child: CustomInkWell(onTap: () => ServicesScreen.open(
+            subscriptionModelData: subscriptionModelData,
+            fromPage: 'dashboard',
+            index: index,
+          )))
         ],
       ),
     );

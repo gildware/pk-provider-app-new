@@ -1,3 +1,4 @@
+import 'package:demandium_provider/feature/service_details/widget/variation_detail_card.dart';
 import 'package:get/get.dart';
 import 'package:demandium_provider/util/core_export.dart';
 
@@ -83,41 +84,10 @@ class _ProductBottomSheetState extends State<VariantBottomSheet> {
               child: ListView.builder(
 
                 itemBuilder: (context,index){
-                  return Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: Dimensions.paddingSizeSmall,
-                      vertical: Dimensions.paddingSizeDefault,
-                    ),
-                    margin: const EdgeInsets.only(bottom: Dimensions.paddingSizeSmall,left: 2,right: 2),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(10),
-                      boxShadow: [
-                        BoxShadow(
-                          offset: const Offset(0, 1),
-                          blurRadius: 2,
-                          color: Colors.black.withValues(alpha:0.1),
-                        )],
-                      color: Get.isDarkMode? Colors.grey.withValues(alpha:0.2):Theme.of(context).cardColor,
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Flexible(
-                          child: Text(serviceDetailsController.variantList[index].variantName.replaceAll('-', ' ').capitalizeFirst!,
-                            style: robotoMedium.copyWith(
-                              color: Theme.of(context).textTheme.bodyLarge!.color!.withValues(alpha:0.6),
-                            ),
-                            //maxLines: 2,
-                          ),
-                        ),
-                        const SizedBox(width: Dimensions.paddingSizeDefault,),
-                        Text(PriceConverter.convertPrice(double.tryParse(
-                            serviceDetailsController.variantList[index].price.toString())),
-                          style: robotoMedium.copyWith(
-                            color: Theme.of(context).textTheme.bodyLarge!.color!.withValues(alpha:0.6),
-                          ),
-                        ),
-                      ],
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeSmall, left: 2, right: 2),
+                    child: VariationDetailCard(
+                      variant: serviceDetailsController.variantList[index],
                     ),
                   );
                 },

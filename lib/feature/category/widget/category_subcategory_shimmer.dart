@@ -6,7 +6,9 @@ class CategorySubcategoryShimmer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
+    return ColoredBox(
+      color: Theme.of(context).colorScheme.surface,
+      child: Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Column(
@@ -40,6 +42,7 @@ class CategorySubcategoryShimmer extends StatelessWidget {
           )
         )
       ],
+      ),
     );
   }
 }

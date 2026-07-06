@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:demandium_provider/common/model/api_response_model.dart';
 import 'package:demandium_provider/helper/error_logger.dart';
 import 'package:demandium_provider/util/core_export.dart';
@@ -9,6 +11,7 @@ class DataSyncHelper {
     required Future<ApiResponseModel<Response>> Function() fetchFromClient,
     required Function(dynamic body, DataSourceEnum source) onResponse,
     bool suppressErrorWhenLocalSucceeded = false,
+    bool backgroundClientRefresh = false,
   }) async {
     final localResponse = await fetchFromLocal();
     final loadedFromLocal = localResponse.isSuccess;
@@ -23,6 +26,30 @@ class DataSyncHelper {
       }
     }
 
+    if (backgroundClientRefresh && loadedFromLocal) {
+      unawaited(_fetchAndApplyClient(
+        fetchFromClient: fetchFromClient,
+        onResponse: onResponse,
+        suppressErrorWhenLocalSucceeded: suppressErrorWhenLocalSucceeded,
+        loadedFromLocal: loadedFromLocal,
+      ));
+      return;
+    }
+
+    await _fetchAndApplyClient(
+      fetchFromClient: fetchFromClient,
+      onResponse: onResponse,
+      suppressErrorWhenLocalSucceeded: suppressErrorWhenLocalSucceeded,
+      loadedFromLocal: loadedFromLocal,
+    );
+  }
+
+  static Future<void> _fetchAndApplyClient({
+    required Future<ApiResponseModel<Response>> Function() fetchFromClient,
+    required Function(dynamic body, DataSourceEnum source) onResponse,
+    required bool suppressErrorWhenLocalSucceeded,
+    required bool loadedFromLocal,
+  }) async {
     final clientResponse = await fetchFromClient();
     if (clientResponse.isSuccess && clientResponse.response?.statusCode == 200) {
       try {

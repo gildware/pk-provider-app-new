@@ -1,11 +1,15 @@
 import 'package:demandium_provider/feature/dashboard/widgets/caash_in_hand_widget.dart';
-import 'package:demandium_provider/helper/extension_helper.dart';
 import 'package:get/get.dart';
 import 'package:demandium_provider/util/core_export.dart';
 
 class TopCardSection extends StatelessWidget {
   final JustTheController? toolTip;
   const TopCardSection({super.key, this.toolTip});
+
+  static const Color _monthEarning = Color(0xFF2A9D8F);
+  static const Color _totalEarning = Color(0xFF3E9665);
+  static const Color _subscribed = Color(0xFF3979E1);
+  static const Color _bookingServed = Color(0xFF25274D);
 
   @override
   Widget build(BuildContext context) {
@@ -52,26 +56,27 @@ class TopCardSection extends StatelessWidget {
                       spacing: Dimensions.paddingSizeSmall,
                       children:[
                         TopCardItem(
-                            height: 100,
-                            curveColor: Colors.green,
-                            cardColor: Colors.green,
-                            amount: PriceConverter.convertPrice(
-                              dashboardController.dashboardTopCards!=null?dashboardController.dashboardTopCards!.totalEarning:0,
-                              isShowLongPrice: false,
-                            ),
-                            title: "total_earning".tr,
-                            iconData: Images.earning
+                          height: 86,
+                          curveColor: _monthEarning,
+                          cardColor: _monthEarning,
+                          amount: PriceConverter.convertPrice(
+                            dashboardController.earningDataModel?.thisMonth?.total ?? 0,
+                            isShowLongPrice: false,
+                          ),
+                          title: "this_month_earnings".tr,
+                          iconData: Images.dashboardMonthEarning,
                         ),
 
                         TopCardItem(
-                          height: 100,
-                          curveColor: Theme.of(context).colorScheme.secondary,
-                          cardColor: Theme.of(context).colorScheme.secondary,
-                          amount: dashboardController.dashboardTopCards!=null && dashboardController.dashboardTopCards!.totalSubscribedServices!=null
-                              ? dashboardController.dashboardTopCards!.totalSubscribedServices.toString()
-                              :"0",
-                          title: "subscribed_services".tr,
-                          iconData: Images.topCardService,
+                          height: 86,
+                          curveColor: _totalEarning,
+                          cardColor: _totalEarning,
+                          amount: PriceConverter.convertPrice(
+                            dashboardController.dashboardTopCards?.totalEarning ?? 0,
+                            isShowLongPrice: false,
+                          ),
+                          title: "total_earning".tr,
+                          iconData: Images.earning,
                         ),
                       ],
                     ),
@@ -80,27 +85,21 @@ class TopCardSection extends StatelessWidget {
                     Row(
                       spacing: Dimensions.paddingSizeSmall,
                       children: [
-                        // SERVICEMAN_DISABLED
-                        if (AppFeatureFlags.servicemanEnabled)
-                          TopCardItem(
-                            height: 100,
-                            cardColor: Theme.of(context).colorScheme.tertiary,
-                            amount: dashboardController.dashboardTopCards != null &&
-                                    dashboardController.dashboardTopCards!.totalServiceMan != null
-                                ? dashboardController.dashboardTopCards!.totalServiceMan.toString()
-                                : "0",
-                            title: "total_service_men".tr,
-                            iconData: Images.serviceMan,
-                          ),
                         TopCardItem(
-                          height: 100,
-                          cardColor: Theme.of(context).primaryColor,
-                          amount: dashboardController.dashboardTopCards != null &&
-                                  dashboardController.dashboardTopCards!.totalBookingServed != null
-                              ? dashboardController.dashboardTopCards!.totalBookingServed.toString()
-                              : "0",
+                          height: 86,
+                          curveColor: _subscribed,
+                          cardColor: _subscribed,
+                          amount: dashboardController.dashboardTopCards?.totalSubscribedServices?.toString() ?? "0",
+                          title: "subscribed_services".tr,
+                          iconData: Images.topCardService,
+                        ),
+                        TopCardItem(
+                          height: 86,
+                          curveColor: _bookingServed,
+                          cardColor: _bookingServed,
+                          amount: dashboardController.dashboardTopCards?.totalBookingServed?.toString() ?? "0",
                           title: "total_booking_served".tr,
-                          iconData: Images.serviceMan,
+                          iconData: Images.dashboardBookingServed,
                         ),
                       ],
                     ),

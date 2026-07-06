@@ -1,6 +1,7 @@
 import 'package:demandium_provider/common/enums/enums.dart';
 import 'package:demandium_provider/common/widgets/custom_snackbar.dart';
 import 'package:demandium_provider/helper/file_validation_helper.dart';
+import 'package:demandium_provider/helper/image_compression_helper.dart';
 import 'package:demandium_provider/helper/localization_helper.dart';
 import 'package:demandium_provider/util/app_constants.dart';
 import 'package:flutter/material.dart';
@@ -9,6 +10,12 @@ import 'package:image_cropper/image_cropper.dart';
 import 'package:image_picker/image_picker.dart';
 
 class ImagePickCropHelper {
+  static int _compressionTargetBytes(int maxSizeInBytes) {
+    return maxSizeInBytes < AppConstants.uploadCompressionTargetBytes
+        ? maxSizeInBytes
+        : AppConstants.uploadCompressionTargetBytes;
+  }
+
   static Future<XFile?> pickCropAndValidate({
     ImageSource source = ImageSource.gallery,
     bool lockAspectRatio = true,
@@ -20,6 +27,7 @@ class ImagePickCropHelper {
     final picked = await FileValidationHelper.validateAndPickImage(
       source: source,
       maxSizeInBytes: maxSizeInBytes,
+      compressForUpload: false,
     );
     if (picked == null) return null;
 
@@ -28,6 +36,7 @@ class ImagePickCropHelper {
         sourcePath: picked.path,
         aspectRatio: lockAspectRatio ? CropAspectRatio(ratioX: ratioX, ratioY: ratioY) : null,
         compressFormat: ImageCompressFormat.jpg,
+        compressQuality: AppConstants.defaultImageQuality,
         uiSettings: [
           AndroidUiSettings(
             toolbarTitle: trLabel('crop_image'),
@@ -54,22 +63,29 @@ class ImagePickCropHelper {
       }
 
       final croppedFile = XFile(cropped.path);
+      final compressedFile = await ImageCompressionHelper.compressForUpload(
+        croppedFile,
+        targetMaxBytes: _compressionTargetBytes(maxSizeInBytes),
+      );
       final sizeError = await FileValidationHelper.validateFileSizeAsync(
-        file: croppedFile,
+        file: compressedFile,
         maxSizeInBytes: maxSizeInBytes,
       );
       if (sizeError != null) {
         showCustomSnackBar(sizeError, type: ToasterMessageType.error);
         return null;
       }
-      return croppedFile;
+      return compressedFile;
     } catch (e) {
       debugPrint('Image crop error: $e — using original pick');
       showCustomSnackBar(
         trLabel('crop_image_unavailable_using_original'),
         type: ToasterMessageType.info,
       );
-      return picked;
+      return ImageCompressionHelper.compressForUpload(
+        picked,
+        targetMaxBytes: _compressionTargetBytes(maxSizeInBytes),
+      );
     }
   }
 }

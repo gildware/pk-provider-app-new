@@ -17,6 +17,36 @@ class ServicesScreen extends StatefulWidget {
      required this.fromPage,
    });
 
+  static String resolveSubCategoryId({
+    ServiceSubCategoryModel? subcategoryModel,
+    SubscriptionModelData? subscriptionModelData,
+  }) {
+    return subcategoryModel?.id ?? subscriptionModelData?.subCategoryId ?? '';
+  }
+
+  static void open({
+    required int index,
+    ServiceSubCategoryModel? subcategoryModel,
+    SubscriptionModelData? subscriptionModelData,
+    required String fromPage,
+  }) {
+    final subCategoryId = resolveSubCategoryId(
+      subcategoryModel: subcategoryModel,
+      subscriptionModelData: subscriptionModelData,
+    );
+    Get.find<ServiceCategoryController>().prepareServiceListForSubcategory(subCategoryId);
+    Get.to(
+      () => ServicesScreen(
+        subcategoryModel: subcategoryModel,
+        subscriptionModelData: subscriptionModelData,
+        fromPage: fromPage,
+        index: index,
+      ),
+      opaque: true,
+      transition: Transition.cupertino,
+    );
+  }
+
   @override
   State<ServicesScreen> createState() => _ServicesScreenState();
 }
@@ -27,12 +57,14 @@ class _ServicesScreenState extends State<ServicesScreen> {
   @override
   void initState() {
     super.initState();
-    ServiceCategoryController serviceCategoryController = Get.find();
-    serviceCategoryController.getServiceListBasedOnSubcategory(
-      subCategoryId: widget.subcategoryModel?.id ?? widget.subscriptionModelData?.subCategoryId ??"",
+    final serviceCategoryController = Get.find<ServiceCategoryController>();
+    serviceCategoryController.prepareServiceListForSubcategory(
+      ServicesScreen.resolveSubCategoryId(
+        subcategoryModel: widget.subcategoryModel,
+        subscriptionModelData: widget.subscriptionModelData,
+      ),
     );
     serviceCategoryController.clearSearchController(shouldUpdate: false);
-
   }
 
   @override

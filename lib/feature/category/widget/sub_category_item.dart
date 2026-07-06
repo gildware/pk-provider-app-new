@@ -11,31 +11,8 @@ class SubCategoryView extends StatelessWidget {
   const SubCategoryView({super.key, required this.subCategoryList, required this.subscribeKey});
   @override
   Widget build(BuildContext context) {
-    return subCategoryList.isEmpty &&  !Get.find<ServiceCategoryController>().isSubCategoryLoading ?
-    Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          CustomShowCaseWidget(
-            isActive: true,
-            showcaseKey: subscribeKey,
-            showArrow: false,
-            child: SizedBox(),
-          ),
-
-          Text("no_sub_category_found".tr,
-            style: robotoMedium.copyWith(
-              fontSize: 16,
-              color: Theme.of(context).primaryColorLight,
-            ),
-          ),
-
-
-        ],
-      ),
-    ) : Get.find<ServiceCategoryController>().isSubCategoryLoading ? const SubCategoryItemShimmer() :
-
-    Column(
+    return GetBuilder<ServiceCategoryController>(builder: (categoryController) {
+    return subCategoryList.isNotEmpty ? Column(
       children: [
         Expanded(
           child: GridView.builder(
@@ -48,12 +25,7 @@ class SubCategoryView extends StatelessWidget {
             physics: const BouncingScrollPhysics(),
             shrinkWrap: true,
             itemBuilder: (context, index) {
-              int totalService = 0;
-              for (var element in subCategoryList[index].services!) {
-                if(element.isActive==1){
-                  totalService ++;
-                }
-              }
+              final totalService = subCategoryList[index].servicesCount ?? 0;
               return GetBuilder<ServiceCategoryController>(
                 builder: (allServiceController) {
                   return Container(
@@ -63,13 +35,11 @@ class SubCategoryView extends StatelessWidget {
                     boxShadow: context.customThemeColors.shadow,
                     borderRadius: const BorderRadius.all(Radius.circular(Dimensions.paddingSizeExtraSmall))),
                     child: InkWell(
-                      onTap: (){
-                        Get.to(ServicesScreen(
-                          subcategoryModel: allServiceController.serviceSubCategoryList[index],
-                          fromPage: 'category',
-                          index: index,
-                        ));
-                      },
+                      onTap: () => ServicesScreen.open(
+                        subcategoryModel: allServiceController.serviceSubCategoryList[index],
+                        fromPage: 'category',
+                        index: index,
+                      ),
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
@@ -132,11 +102,11 @@ class SubCategoryView extends StatelessWidget {
                                       minimumSize: const Size(1, 40),
                                       backgroundColor: Colors.transparent
                                   ),
-                                  onPressed: () => Get.to(ServicesScreen(
+                                  onPressed: () => ServicesScreen.open(
                                     subcategoryModel: allServiceController.serviceSubCategoryList[index],
                                     fromPage: 'category',
                                     index: index,
-                                  )),
+                                  ),
                                   child: Text("${'services'.tr} ($totalService)",
                                     style: robotoRegular.copyWith(
                                         fontSize: Get.width < 350 ? Dimensions.fontSizeSmall - 2 : Dimensions.fontSizeDefault,
@@ -234,11 +204,34 @@ class SubCategoryView extends StatelessWidget {
             },
           ),
         ),
-        Get.find<ServiceCategoryController>().isPaginationLoading?
+        categoryController.isPaginationLoading?
         CircularProgressIndicator(color: Theme.of(context).hoverColor)
             :const SizedBox.shrink()
       ],
-   );
+   ) : subCategoryList.isEmpty && !categoryController.isSubCategoryLoading ?
+    Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          CustomShowCaseWidget(
+            isActive: true,
+            showcaseKey: subscribeKey,
+            showArrow: false,
+            child: SizedBox(),
+          ),
+
+          Text("no_sub_category_found".tr,
+            style: robotoMedium.copyWith(
+              fontSize: 16,
+              color: Theme.of(context).primaryColorLight,
+            ),
+          ),
+
+
+        ],
+      ),
+    ) : const SubCategoryItemShimmer();
+    });
   }
 }
 

@@ -7,13 +7,14 @@ class ServiceOverview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final description = serviceDetailsController.serviceDetailsModel?.content?.description ?? '';
     return SliverToBoxAdapter(
       child:  Container(
         color: Theme.of(context).cardColor,
         padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
         child: Center(
           child: HtmlWidget(
-          serviceDetailsController.serviceDetailsModel!.content!.description!,
+          description,
             textStyle: robotoMedium.copyWith(color: Theme.of(context).textTheme.bodyLarge!.color!.withValues(alpha:0.8)),
           ),
         ),

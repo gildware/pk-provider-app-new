@@ -28,11 +28,19 @@ class ServiceCategoryController extends GetxController implements GetxService{
   List<ServiceCategoryModel> ? serviceCategoryList;
   List<ServiceSubCategoryModel> serviceSubCategoryList =[];
 
+  final Map<String, List<ServiceSubCategoryModel>> _subCategoryCache = {};
+  String? _loadedSubCategoryParentId;
+
   List<ServiceModel>? _serviceList;
   List<ServiceModel>? get serviceList => _serviceList;
 
   List<ServiceModel>? _searchServiceList;
   List<ServiceModel>? get searchServiceList => _searchServiceList;
+
+  final Map<String, List<ServiceModel>> _serviceListCache = {};
+  final Map<String, Future<void>> _serviceListRequests = {};
+  String? _activeServiceSubCategoryId;
+  int _serviceListRequestId = 0;
 
   bool _isActiveSuffixIcon = false;
   bool get isActiveSuffixIcon => _isActiveSuffixIcon;
@@ -64,7 +72,17 @@ class ServiceCategoryController extends GetxController implements GetxService{
     });
   }
   
-  Future<void> getCategoryList({bool shouldUpdate = true, bool reloadSubcategory = false}) async {
+  Future<void> getCategoryList({bool shouldUpdate = true, bool reloadSubcategory = false, bool forceReload = false}) async {
+    if (!forceReload && serviceCategoryList != null && serviceCategoryList!.isNotEmpty) {
+      if (reloadSubcategory) {
+        ensureSubCategoriesForCurrentCategory();
+      }
+      if (shouldUpdate) {
+        update();
+      }
+      return;
+    }
+
     serviceCategoryList = null;
     Response response = await serviceRepo.getCategoryList();
     if(response.statusCode == 200){
@@ -74,8 +92,8 @@ class ServiceCategoryController extends GetxController implements GetxService{
         serviceCategoryList!.add(ServiceCategoryModel.fromJson(category));
       }
 
-      if((serviceCategoryList!.isNotEmpty && serviceSubCategoryList.isEmpty) || reloadSubcategory){
-        getSubCategoryList(offset: 1, isFromPagination: false);
+      if(serviceCategoryList!.isNotEmpty && (serviceSubCategoryList.isEmpty || reloadSubcategory)){
+        ensureSubCategoriesForCurrentCategory();
       }
     }
     else {
@@ -84,46 +102,129 @@ class ServiceCategoryController extends GetxController implements GetxService{
     update();
   }
 
-  int _subcategoryApitHitCount = 0;
+  void ensureSubCategoriesForCurrentCategory({bool forceRefresh = false}) {
+    final parentCategoryId = serviceCategoryList?[selectedCategory].id;
+    if (parentCategoryId == null || parentCategoryId.isEmpty) {
+      return;
+    }
 
-  Future<void> getSubCategoryList({required int offset, bool isFromPagination = false, String? categoryId}) async {
+    if (!forceRefresh && _applyCachedSubCategories(parentCategoryId)) {
+      return;
+    }
 
-    _subcategoryApitHitCount++;
+    if (!_isSubCategoryLoading) {
+      getSubCategoryList(offset: 1, isFromPagination: false, forceRefresh: forceRefresh);
+    }
+  }
+
+  bool _applyCachedSubCategories(String parentCategoryId) {
+    final cached = _subCategoryCache[parentCategoryId];
+    if (cached == null || cached.isEmpty) {
+      return false;
+    }
+    serviceSubCategoryList = List<ServiceSubCategoryModel>.from(cached);
+    _loadedSubCategoryParentId = parentCategoryId;
+    _isSubCategoryLoading = false;
+    _isPaginationLoading = false;
+    update();
+    return true;
+  }
+
+  void selectCategory(int categoryIndex) {
+    if (categoryIndex == selectedCategory &&
+        _loadedSubCategoryParentId == serviceCategoryList?[categoryIndex].id &&
+        serviceSubCategoryList.isNotEmpty) {
+      return;
+    }
+    changeCategory(categoryIndex);
+    ensureSubCategoriesForCurrentCategory();
+  }
+
+  void invalidateSubCategoryCache([String? parentCategoryId]) {
+    if (parentCategoryId == null) {
+      _subCategoryCache.clear();
+      return;
+    }
+    _subCategoryCache.remove(parentCategoryId);
+  }
+
+  int _subCategoryRequestToken = 0;
+
+  Future<void> getSubCategoryList({
+    required int offset,
+    bool isFromPagination = false,
+    String? categoryId,
+    bool forceRefresh = false,
+  }) async {
+    final parentCategoryId =
+        categoryId ?? serviceCategoryList?[selectedCategory].id.toString() ?? '';
+    if (parentCategoryId.isEmpty) {
+      _isSubCategoryLoading = false;
+      _isPaginationLoading = false;
+      update();
+      return;
+    }
+
+    if (!isFromPagination && !forceRefresh && _applyCachedSubCategories(parentCategoryId)) {
+      return;
+    }
+
+    final requestToken = ++_subCategoryRequestToken;
     _offset = offset;
-    if(!isFromPagination){
-      serviceSubCategoryList = [];
+    final showShimmer = !isFromPagination && serviceSubCategoryList.isEmpty;
+    if (showShimmer) {
       _isSubCategoryLoading = true;
       update();
     }
     _isPaginationLoading = true;
-    update();
 
-    Response response = await serviceRepo.getSubCategoryList(serviceCategoryList?[selectedCategory].id.toString() ?? "", offset);
-    if(response.statusCode == 200){
-      if(!isFromPagination){
-        serviceSubCategoryList = [];
+    try {
+      final response = await serviceRepo.getSubCategoryList(parentCategoryId, offset);
+      if (requestToken != _subCategoryRequestToken) {
+        return;
       }
 
-      List<dynamic> list = response.body['content']['data'];
-      for (var subCategory in list) {
-        final model = ServiceSubCategoryModel.fromJson(subCategory);
-        if ((model.servicesCount ?? 0) > 0) {
-          serviceSubCategoryList.add(model);
+      if (response.statusCode == 200 && response.body['content'] != null) {
+        final parsed = <ServiceSubCategoryModel>[];
+        final list = response.body['content']['data'];
+        if (list is List) {
+          for (final subCategory in list) {
+            if (subCategory is! Map) {
+              continue;
+            }
+            try {
+              parsed.add(
+                ServiceSubCategoryModel.fromJson(
+                  Map<String, dynamic>.from(subCategory),
+                ),
+              );
+            } catch (e) {
+              if (kDebugMode) {
+                debugPrint('ServiceSubCategoryModel parse failed: $e');
+              }
+            }
+          }
         }
+
+        if (!isFromPagination) {
+          serviceSubCategoryList = parsed;
+          _loadedSubCategoryParentId = parentCategoryId;
+          _subCategoryCache[parentCategoryId] = List<ServiceSubCategoryModel>.from(parsed);
+        } else {
+          serviceSubCategoryList.addAll(parsed);
+          _subCategoryCache[parentCategoryId] = List<ServiceSubCategoryModel>.from(serviceSubCategoryList);
+        }
+        _pageSize = response.body['content']['last_page'] ?? 1;
+      } else {
+        ApiChecker.checkApi(response);
       }
-      _pageSize = response.body['content']['last_page'];
+    } finally {
+      if (requestToken == _subCategoryRequestToken) {
+        _isSubCategoryLoading = false;
+        _isPaginationLoading = false;
+        update();
+      }
     }
-    else {
-      ApiChecker.checkApi(response);
-    }
-    _subcategoryApitHitCount --;
-    _isSubCategoryLoading = false;
-    _isPaginationLoading = false;
-
-    if( _subcategoryApitHitCount == 0){
-      update();
-    }
-
   }
 
 
@@ -151,7 +252,8 @@ class ServiceCategoryController extends GetxController implements GetxService{
           if (fromPage == 'category' &&
               serviceCategoryList != null &&
               serviceCategoryList!.isNotEmpty) {
-            getSubCategoryList(offset: 1, isFromPagination: false);
+            invalidateSubCategoryCache(serviceCategoryList?[selectedCategory].id);
+            getSubCategoryList(offset: 1, isFromPagination: false, forceRefresh: true);
           }
           if (fromPage == 'subscription_list' ||
               fromPage == 'subscription_details' ||
@@ -207,27 +309,141 @@ class ServiceCategoryController extends GetxController implements GetxService{
 
   }
 
-  Future<void> getServiceListBasedOnSubcategory({required String subCategoryId, bool shouldUpdate = false}) async {
+  Future<void> prepareServiceListForSubcategory(String subCategoryId) async {
+    if (subCategoryId.isEmpty) {
+      return;
+    }
+
+    _activeServiceSubCategoryId = subCategoryId;
+    _searchServiceList = null;
+    _isSearchComplete = true;
+
+    final cached = _serviceListCache[subCategoryId];
+    if (cached != null) {
+      _serviceList = List<ServiceModel>.from(cached);
+      return;
+    }
 
     _serviceList = null;
-    _searchServiceList = null;
-    if(shouldUpdate){
-      update();
+    await getServiceListBasedOnSubcategory(subCategoryId: subCategoryId);
+  }
+
+  void prefetchServiceLists(Iterable<String> subCategoryIds) {
+    for (final subCategoryId in subCategoryIds) {
+      if (subCategoryId.isEmpty || _serviceListCache.containsKey(subCategoryId)) {
+        continue;
+      }
+      _fetchAndCacheServiceList(subCategoryId);
+    }
+  }
+
+  Future<void> _fetchAndCacheServiceList(String subCategoryId) async {
+    if (_serviceListCache.containsKey(subCategoryId)) {
+      return;
     }
 
-    Response response = await serviceRepo.getServiceListBasedOnSubcategory(subCategoryId);
-    if(response.statusCode == 200){
-      List<dynamic> list = response.body['content']['data'];
-      _serviceList = [];
-      for (var service in list) {
-        _serviceList?.add(ServiceModel.fromJson(service));
-      }
+    final existingRequest = _serviceListRequests[subCategoryId];
+    if (existingRequest != null) {
+      await existingRequest;
+      return;
     }
-    else {
+
+    final request = _loadServiceListIntoCache(subCategoryId);
+    _serviceListRequests[subCategoryId] = request;
+    try {
+      await request;
+    } finally {
+      _serviceListRequests.remove(subCategoryId);
+    }
+  }
+
+  Future<void> _loadServiceListIntoCache(String subCategoryId) async {
+    final response = await serviceRepo.getServiceListBasedOnSubcategory(subCategoryId);
+    if (response.statusCode == 200) {
+      final services = <ServiceModel>[];
+      for (final service in response.body['content']['data']) {
+        services.add(ServiceModel.fromJson(service));
+      }
+      _serviceListCache[subCategoryId] = services;
+
+      if (_activeServiceSubCategoryId == subCategoryId && _serviceList == null) {
+        _serviceList = List<ServiceModel>.from(services);
+        update();
+      }
+      return;
+    }
+
+    if (_activeServiceSubCategoryId == subCategoryId) {
       ApiChecker.checkApi(response);
     }
+  }
 
-    update();
+  Future<void> getServiceListBasedOnSubcategory({
+    required String subCategoryId,
+    bool shouldUpdate = true,
+    bool forceReload = false,
+  }) async {
+    if (subCategoryId.isEmpty) {
+      return;
+    }
+
+    _activeServiceSubCategoryId = subCategoryId;
+    _searchServiceList = null;
+    _isSearchComplete = true;
+
+    if (!forceReload) {
+      final cached = _serviceListCache[subCategoryId];
+      if (cached != null) {
+        _serviceList = List<ServiceModel>.from(cached);
+        if (shouldUpdate) {
+          update();
+        }
+        return;
+      }
+
+      final existingRequest = _serviceListRequests[subCategoryId];
+      if (existingRequest != null) {
+        await existingRequest;
+        final loaded = _serviceListCache[subCategoryId];
+        if (loaded != null && _activeServiceSubCategoryId == subCategoryId) {
+          _serviceList = List<ServiceModel>.from(loaded);
+          if (shouldUpdate) {
+            update();
+          }
+        }
+        return;
+      }
+    }
+
+    final requestId = ++_serviceListRequestId;
+    final showShimmer = _serviceList == null;
+    if (showShimmer) {
+      _serviceList = null;
+      if (shouldUpdate) {
+        update();
+      }
+    }
+
+    final request = _loadServiceListIntoCache(subCategoryId);
+    _serviceListRequests[subCategoryId] = request;
+    try {
+      await request;
+    } finally {
+      _serviceListRequests.remove(subCategoryId);
+    }
+
+    if (requestId != _serviceListRequestId || _activeServiceSubCategoryId != subCategoryId) {
+      return;
+    }
+
+    final loaded = _serviceListCache[subCategoryId];
+    if (loaded != null) {
+      _serviceList = List<ServiceModel>.from(loaded);
+    }
+
+    if (shouldUpdate) {
+      update();
+    }
   }
 
   Future<void> getSearchedServiceListBasedOnSubcategory({required String subCategoryId, bool shouldUpdate = false, String? queryText}) async {

@@ -183,12 +183,17 @@ class RouteHelper {
         fromNotificationPage: Get.parameters['fromPage'],
     )),
     GetPage( name: mySubscription, page: () => const SubscriptionScreen()),
-    GetPage(name: allServices, page: () {
-      final formTutorial = Get.parameters['formTutorial'] == 'true';
-      return ShowCaseWidget(
-        builder: (context) => AllServicesScreen(isTutorialActive: formTutorial),
-      );
-    }),
+    GetPage(
+      name: allServices,
+      opaque: true,
+      transition: Transition.cupertino,
+      page: () {
+        final formTutorial = Get.parameters['formTutorial'] == 'true';
+        return ShowCaseWidget(
+          builder: (context) => AllServicesScreen(isTutorialActive: formTutorial),
+        );
+      },
+    ),
     GetPage(
       transition: Transition.fadeIn,
       name: signIn,
