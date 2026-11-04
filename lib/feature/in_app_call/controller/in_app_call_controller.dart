@@ -1,14 +1,14 @@
 import 'dart:async';
 
 import 'package:audioplayers/audioplayers.dart';
-import 'package:demandium_provider/feature/in_app_call/helper/call_mic_permission_util.dart';
-import 'package:demandium_provider/feature/in_app_call/helper/call_sound_util.dart';
-import 'package:demandium_provider/feature/in_app_call/model/in_app_call_model.dart';
-import 'package:demandium_provider/feature/in_app_call/repo/in_app_call_repo.dart';
-import 'package:demandium_provider/feature/in_app_call/service/in_app_call_realtime_service.dart';
-import 'package:demandium_provider/feature/in_app_call/service/web_rtc_call_session.dart';
-import 'package:demandium_provider/feature/in_app_call/view/in_app_call_screen.dart';
-import 'package:demandium_provider/util/core_export.dart';
+import 'package:panun_kaergar_provider/feature/in_app_call/helper/call_mic_permission_util.dart';
+import 'package:panun_kaergar_provider/feature/in_app_call/helper/call_sound_util.dart';
+import 'package:panun_kaergar_provider/feature/in_app_call/model/in_app_call_model.dart';
+import 'package:panun_kaergar_provider/feature/in_app_call/repo/in_app_call_repo.dart';
+import 'package:panun_kaergar_provider/feature/in_app_call/service/in_app_call_realtime_service.dart';
+import 'package:panun_kaergar_provider/feature/in_app_call/service/web_rtc_call_session.dart';
+import 'package:panun_kaergar_provider/feature/in_app_call/view/in_app_call_screen.dart';
+import 'package:panun_kaergar_provider/util/core_export.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 

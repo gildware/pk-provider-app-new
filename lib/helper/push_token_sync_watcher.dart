@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:demandium_provider/util/core_export.dart';
+import 'package:panun_kaergar_provider/util/core_export.dart';
 import 'package:get/get.dart';
 
 /// Re-syncs the FCM token when the app returns to the foreground so rotated

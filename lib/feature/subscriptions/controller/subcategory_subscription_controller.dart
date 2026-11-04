@@ -1,5 +1,6 @@
 import 'package:get/get.dart';
-import 'package:demandium_provider/util/core_export.dart';
+import 'package:panun_kaergar_provider/util/core_export.dart';
+import 'package:panun_kaergar_provider/helper/sub_category_image_enricher.dart';
 
 
 class  SubcategorySubscriptionController extends GetxController implements GetxService{
@@ -30,8 +31,16 @@ class  SubcategorySubscriptionController extends GetxController implements GetxS
   int _totalSubscription = 0;
   int? get totalSubscription => _totalSubscription;
 
-  final Set<String> _subscribedCategoryIds = {};
-  Set<String> get subscribedCategoryIds => _subscribedCategoryIds;
+  final Map<String, int> _subscribedCategoryCounts = {};
+  Map<String, int> get subscribedCategoryCounts => _subscribedCategoryCounts;
+  Set<String> get subscribedCategoryIds => _subscribedCategoryCounts.keys.toSet();
+
+  int countForCategory(String? categoryId) {
+    if (categoryId == null || categoryId.isEmpty) {
+      return _totalSubscription;
+    }
+    return _subscribedCategoryCounts[categoryId] ?? 0;
+  }
 
   ScrollController scrollController = ScrollController();
 
@@ -73,6 +82,9 @@ class  SubcategorySubscriptionController extends GetxController implements GetxS
         if(categoryId == null){
           _totalSubscription = response.body['content']['total'];
         }
+        if (await SubCategoryImageEnricher.warmForSubscriptions(_subscriptionList)) {
+          update();
+        }
       } else if(response.statusCode== 401){
         ApiChecker.checkApi(response);
       }
@@ -85,7 +97,7 @@ class  SubcategorySubscriptionController extends GetxController implements GetxS
   }
 
   Future<void> refreshSubscribedCategoryIds() async {
-    _subscribedCategoryIds.clear();
+    _subscribedCategoryCounts.clear();
     int offset = 1;
     int? lastPage;
 
@@ -94,10 +106,14 @@ class  SubcategorySubscriptionController extends GetxController implements GetxS
       if (response.statusCode != 200 || response.body['response_code'] != 'default_200') {
         break;
       }
+      if (offset == 1) {
+        _totalSubscription = response.body['content']['total'] ?? _totalSubscription;
+      }
       final list = response.body['content']['data'] as List<dynamic>;
       for (final element in list) {
         if (element['sub_category'] != null && element['category_id'] != null) {
-          _subscribedCategoryIds.add(element['category_id'].toString());
+          final categoryId = element['category_id'].toString();
+          _subscribedCategoryCounts[categoryId] = (_subscribedCategoryCounts[categoryId] ?? 0) + 1;
         }
       }
       lastPage = response.body['content']['last_page'];
@@ -107,11 +123,13 @@ class  SubcategorySubscriptionController extends GetxController implements GetxS
     update();
   }
 
-  void _removeCategoryIdIfNoSubscriptions(String? categoryId) {
+  void _decrementCategoryCount(String? categoryId) {
     if (categoryId == null) return;
-    final hasRemaining = _subscriptionList.any((s) => s.categoryId == categoryId);
-    if (!hasRemaining) {
-      _subscribedCategoryIds.remove(categoryId);
+    final remaining = (_subscribedCategoryCounts[categoryId] ?? 1) - 1;
+    if (remaining <= 0) {
+      _subscribedCategoryCounts.remove(categoryId);
+    } else {
+      _subscribedCategoryCounts[categoryId] = remaining;
     }
   }
 
@@ -122,7 +140,7 @@ class  SubcategorySubscriptionController extends GetxController implements GetxS
         final categoryId = element.categoryId;
         _subscriptionList.remove(element);
         _totalSubscription --;
-        _removeCategoryIdIfNoSubscriptions(categoryId);
+        _decrementCategoryCount(categoryId);
         break;
       }
     }
@@ -140,7 +158,7 @@ class  SubcategorySubscriptionController extends GetxController implements GetxS
       final categoryId = subscriptionList[index].categoryId;
       subscriptionList.removeAt(index);
       _totalSubscription--;
-      _removeCategoryIdIfNoSubscriptions(categoryId);
+      _decrementCategoryCount(categoryId);
     }
     _isSubscribeButtonLoading = false;
     update();

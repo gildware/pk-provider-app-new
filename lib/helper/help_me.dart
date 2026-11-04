@@ -1,6 +1,6 @@
-import 'package:demandium_provider/util/core_export.dart';
+import 'package:panun_kaergar_provider/util/core_export.dart';
 
-const kLogTag = "[demandium]";
+const kLogTag = "[Panun Kaergar]";
 const kLogEnable = true;
 DateTime? loginClickTime;
 

@@ -1,6 +1,6 @@
 import 'package:get/get.dart';
-import 'package:demandium_provider/util/core_export.dart';
-
+import 'package:panun_kaergar_provider/util/core_export.dart';
+import 'package:panun_kaergar_provider/helper/sub_category_image_registry.dart';
 
 class ServiceCategoryController extends GetxController implements GetxService{
   final ServiceRepo serviceRepo;
@@ -123,6 +123,7 @@ class ServiceCategoryController extends GetxController implements GetxService{
       return false;
     }
     serviceSubCategoryList = List<ServiceSubCategoryModel>.from(cached);
+    SubCategoryImageRegistry.registerAll(cached);
     _loadedSubCategoryParentId = parentCategoryId;
     _isSubCategoryLoading = false;
     _isPaginationLoading = false;
@@ -214,6 +215,7 @@ class ServiceCategoryController extends GetxController implements GetxService{
           serviceSubCategoryList.addAll(parsed);
           _subCategoryCache[parentCategoryId] = List<ServiceSubCategoryModel>.from(serviceSubCategoryList);
         }
+        SubCategoryImageRegistry.registerAll(parsed);
         _pageSize = response.body['content']['last_page'] ?? 1;
       } else {
         ApiChecker.checkApi(response);

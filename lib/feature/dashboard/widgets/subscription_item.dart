@@ -1,5 +1,5 @@
 import 'package:get/get.dart';
-import 'package:demandium_provider/util/core_export.dart';
+import 'package:panun_kaergar_provider/util/core_export.dart';
 
 
 class SubscriptionCardItem extends StatelessWidget {
@@ -24,8 +24,11 @@ class SubscriptionCardItem extends StatelessWidget {
                 topLeft: Radius.circular(Dimensions.radiusSmall),
                 bottomLeft: Radius.circular(Dimensions.radiusSmall),
               ),
-              child: CustomImage(height: 100, width: 100,
-                image: '${subscriptionModelData.subCategory!=null?subscriptionModelData.subCategory!.imageFullPath:""}',
+              child: CategoryIconImage(
+                cacheKey: subscriptionModelData.subCategory?.id ?? '$index',
+                resolveImageUrl: () => subscriptionModelData.subCategory?.resolvedImageUrl ?? '',
+                height: 100,
+                width: 100,
                 fit: BoxFit.cover,
               ),
             ),

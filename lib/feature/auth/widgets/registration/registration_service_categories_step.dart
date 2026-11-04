@@ -1,4 +1,4 @@
-import 'package:demandium_provider/util/core_export.dart';
+import 'package:panun_kaergar_provider/util/core_export.dart';
 import 'package:get/get.dart';
 
 class RegistrationServiceCategoriesStep extends StatefulWidget {
@@ -129,7 +129,7 @@ class _CategorySelectCard extends StatelessWidget {
                 height: 56,
                 width: 56,
                 fit: BoxFit.cover,
-                image: category.imageFullPath ?? '',
+                image: category.resolvedImageUrl,
                 placeholder: Images.categoryPlaceholder,
               ),
             ),

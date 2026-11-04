@@ -1,6 +1,6 @@
-import 'package:demandium_provider/util/core_export.dart';
-import 'package:demandium_provider/feature/suggest_service/widgets/suggest_service_input_field.dart';
-import 'package:demandium_provider/feature/suggest_service/widgets/suggest_service_item_view.dart';
+import 'package:panun_kaergar_provider/util/core_export.dart';
+import 'package:panun_kaergar_provider/feature/suggest_service/widgets/suggest_service_input_field.dart';
+import 'package:panun_kaergar_provider/feature/suggest_service/widgets/suggest_service_item_view.dart';
 import 'package:get/get.dart';
 
 class SuggestServiceScreen extends StatefulWidget {

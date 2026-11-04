@@ -1,7 +1,7 @@
-import 'package:demandium_provider/feature/payement_information/widgets/payment_info_card.dart';
-import 'package:demandium_provider/feature/transaction/controller/transaction_controller.dart';
-import 'package:demandium_provider/feature/transaction/model/dropdown_method_method.dart';
-import 'package:demandium_provider/util/core_export.dart';
+import 'package:panun_kaergar_provider/feature/payement_information/widgets/payment_info_card.dart';
+import 'package:panun_kaergar_provider/feature/transaction/controller/transaction_controller.dart';
+import 'package:panun_kaergar_provider/feature/transaction/model/dropdown_method_method.dart';
+import 'package:panun_kaergar_provider/util/core_export.dart';
 import 'package:get/get.dart';
 
 typedef WithdrawMethodFieldCallback = void Function(String id, String name, TransactionController controller);

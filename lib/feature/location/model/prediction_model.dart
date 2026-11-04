@@ -1,3 +1,5 @@
+import 'package:panun_kaergar_provider/helper/plus_code_helper.dart';
+
 class PredictionModel {
   PlacePrediction? placePrediction;
 
@@ -45,7 +47,8 @@ class SuggestionText {
   SuggestionText({this.text});
 
   SuggestionText.fromJson(Map<String, dynamic> json) {
-    text = json['text'];
+    final raw = json['text'] as String?;
+    text = raw == null ? null : PlusCodeHelper.strip(raw);
   }
 
   Map<String, dynamic> toJson() {

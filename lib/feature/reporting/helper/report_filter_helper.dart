@@ -1,8 +1,8 @@
-import 'package:demandium_provider/feature/category/controller/service_category_controller.dart';
-import 'package:demandium_provider/feature/profile/controller/user_controller.dart';
-import 'package:demandium_provider/feature/reporting/model/booking_report_model.dart';
-import 'package:demandium_provider/feature/subscriptions/model/subcategory_subscription_model.dart';
-import 'package:demandium_provider/feature/subscriptions/repo/subscription_repo.dart';
+import 'package:panun_kaergar_provider/feature/category/controller/service_category_controller.dart';
+import 'package:panun_kaergar_provider/feature/profile/controller/user_controller.dart';
+import 'package:panun_kaergar_provider/feature/reporting/model/booking_report_model.dart';
+import 'package:panun_kaergar_provider/feature/subscriptions/model/subcategory_subscription_model.dart';
+import 'package:panun_kaergar_provider/feature/subscriptions/repo/subscription_repo.dart';
 import 'package:get/get.dart';
 
 class ReportFilterZoneCategoryData {

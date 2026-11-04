@@ -1,6 +1,6 @@
 import 'package:get/get.dart';
-import 'package:demandium_provider/util/core_export.dart';
-import 'package:demandium_provider/helper/mobile_app_icon_helper.dart';
+import 'package:panun_kaergar_provider/util/core_export.dart';
+import 'package:panun_kaergar_provider/helper/mobile_app_icon_helper.dart';
 
 
 class MenuButton extends StatelessWidget {
@@ -8,11 +8,40 @@ class MenuButton extends StatelessWidget {
   final bool? isLogout;
   const MenuButton({super.key, this.menu,this.isLogout});
 
+  static int crossAxisCount(BuildContext context) {
+    if (ResponsiveHelper.isDesktop(context)) return 8;
+    if (ResponsiveHelper.isTab(context)) return 7;
+    return 4;
+  }
+
+  static double _boxSize(BuildContext context) {
+    final count = crossAxisCount(context);
+    final width = context.width > Dimensions.webMaxWidth ? Dimensions.webMaxWidth : context.width;
+    final size = (width / count) - Dimensions.paddingSizeDefault;
+    return size * 0.9;
+  }
+
+  static double labelHeight(BuildContext context) {
+    final scale = MediaQuery.textScalerOf(context).scale(1.0);
+    return (Dimensions.fontSizeSmall * scale * 2.6 + 2).clamp(32.0, 50.0);
+  }
+
+  static double gridExtent(BuildContext context) {
+    return _boxSize(context) + Dimensions.paddingSizeExtraSmall + labelHeight(context);
+  }
+
+  static TextStyle _labelStyle(BuildContext context) {
+    return robotoMedium.copyWith(
+      fontSize: Dimensions.fontSizeSmall,
+      height: 1.15,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    int count = ResponsiveHelper.isDesktop(context) ? 8 : ResponsiveHelper.isTab(context) ? 7 : 4;
-    double size = ((context.width > Dimensions.webMaxWidth ?
-    Dimensions.webMaxWidth : context.width)/count)-Dimensions.paddingSizeDefault;
+    final boxSize = _boxSize(context);
+    final tileHeight = gridExtent(context);
+    final iconSize = (boxSize - Dimensions.paddingSizeEight).clamp(34.0, 52.0);
 
     return InkWell(
       onTap: () async {
@@ -58,30 +87,43 @@ class MenuButton extends StatelessWidget {
         }
       },
 
-      child: Column(children: [
-        Container(
-          decoration: BoxDecoration(
-            borderRadius: const BorderRadius.all(Radius.circular(Dimensions.paddingSizeExtraSmall)),
-            color: Get.isDarkMode?Colors.grey.withValues(alpha:0.2):Theme.of(context).primaryColor.withValues(alpha:0.05),
-          ),
-          height: size-(size*0.2),
-          padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
-          margin: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
-          alignment: Alignment.center,
-          child: MobileAppIconHelper.icon(
-            key: menu!.iconKey ?? '',
-            fallbackAsset: menu!.icon!,
-            width: size,
-            height: size,
-            fit: BoxFit.contain,
-          ),
+      child: SizedBox(
+        height: tileHeight,
+        child: Column(
+          children: [
+            Container(
+              decoration: BoxDecoration(
+                borderRadius: const BorderRadius.all(Radius.circular(Dimensions.paddingSizeExtraSmall)),
+                color: Get.isDarkMode ? Colors.grey.withValues(alpha: 0.2) : Theme.of(context).primaryColor.withValues(alpha: 0.05),
+              ),
+              height: boxSize,
+              padding: const EdgeInsets.all(Dimensions.paddingSizeExtraSmall),
+              margin: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeExtraSmall),
+              alignment: Alignment.center,
+              child: MobileAppIconHelper.icon(
+                key: menu!.iconKey ?? '',
+                fallbackAsset: menu!.icon!,
+                width: iconSize,
+                height: iconSize,
+                fit: BoxFit.contain,
+              ),
+            ),
+            const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+            Expanded(
+              child: Align(
+                alignment: Alignment.topCenter,
+                child: Text(
+                  menu!.title!,
+                  style: _labelStyle(context),
+                  textAlign: TextAlign.center,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ),
+          ],
         ),
-        const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-        Text(menu!.title!,
-          style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeSmall),
-          textAlign: TextAlign.center,
-        ),
-      ]),
+      ),
     );
   }
 }

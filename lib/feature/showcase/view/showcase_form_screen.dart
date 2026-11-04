@@ -1,4 +1,4 @@
-import 'package:demandium_provider/util/core_export.dart';
+import 'package:panun_kaergar_provider/util/core_export.dart';
 import 'package:get/get.dart';
 
 class ShowcaseFormScreen extends StatefulWidget {
@@ -9,6 +9,14 @@ class ShowcaseFormScreen extends StatefulWidget {
 }
 
 class _ShowcaseFormScreenState extends State<ShowcaseFormScreen> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      Get.find<ShowcaseController>().loadEditingVideoPreview();
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -47,8 +55,8 @@ class _ShowcaseFormScreenState extends State<ShowcaseFormScreen> {
                 const SizedBox(height: Dimensions.paddingSizeExtraLarge),
                 CustomButton(
                   btnTxt: controller.editingItem != null ? 'update'.tr : 'submit'.tr,
-                  isLoading: controller.isLoading,
-                  onPressed: controller.isLoading ? null : () => controller.saveItem(),
+                  isLoading: controller.isSaving,
+                  onPressed: controller.isSaving ? null : () => controller.saveItem(),
                 ),
                 SizedBox(
                   height: MediaQuery.of(context).padding.bottom > 0
@@ -78,6 +86,11 @@ class _MediaPicker extends StatelessWidget {
         controller.selectedMediaType == 'image' &&
         controller.pickedMedia == null;
     final videoReady = controller.videoPlayerController?.value.isInitialized == true;
+    final videoLoading = isVideo &&
+        controller.pickedMedia == null &&
+        controller.networkMediaUrl != null &&
+        !videoReady &&
+        !controller.videoInitFailed;
     final hasVideo = isVideo && (controller.pickedMedia != null || videoReady);
 
     return Column(
@@ -145,7 +158,11 @@ class _MediaPicker extends StatelessWidget {
                                   ),
                                 ],
                               )
-                            : _UploadPlaceholder(isVideo: isVideo),
+                            : videoLoading
+                                ? const Center(child: CircularProgressIndicator())
+                                : controller.videoInitFailed
+                                    ? _VideoLoadError(isVideo: isVideo)
+                                    : _UploadPlaceholder(isVideo: isVideo),
               ),
             ),
           ),
@@ -171,6 +188,40 @@ class _MediaPicker extends StatelessWidget {
             ),
           ),
       ],
+    );
+  }
+}
+
+class _VideoLoadError extends StatelessWidget {
+  final bool isVideo;
+  const _VideoLoadError({required this.isVideo});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      alignment: Alignment.center,
+      color: Theme.of(context).colorScheme.error.withValues(alpha: 0.06),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(Icons.error_outline, size: 40, color: Theme.of(context).colorScheme.error),
+          const SizedBox(height: Dimensions.paddingSizeSmall),
+          Text(
+            trLabel('failed_to_load_video'),
+            style: robotoMedium.copyWith(color: Theme.of(context).colorScheme.error),
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 4),
+          Text(
+            trLabel('tap_to_upload'),
+            style: robotoRegular.copyWith(
+              fontSize: Dimensions.fontSizeSmall,
+              color: Theme.of(context).hintColor,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

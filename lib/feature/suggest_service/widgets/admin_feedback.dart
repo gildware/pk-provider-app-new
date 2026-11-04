@@ -1,4 +1,4 @@
-import 'package:demandium_provider/util/core_export.dart';
+import 'package:panun_kaergar_provider/util/core_export.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:get/get.dart';
 
@@ -44,7 +44,7 @@ class AdminFeedbackBottomSheet extends StatelessWidget {
                           borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
                           child: CustomImage(
                             height: 20, width: 20, fit: BoxFit.cover,
-                            image: controller.suggestedServiceList[index].category?.imageFullPath??"",
+                            image: controller.suggestedServiceList[index].category?.resolvedImageUrl ?? "",
                           ),
                         ),
 

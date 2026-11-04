@@ -1,12 +1,20 @@
-import 'package:demandium_provider/helper/extension_helper.dart';
+import 'package:panun_kaergar_provider/helper/extension_helper.dart';
 import 'package:get/get.dart';
-import 'package:demandium_provider/util/core_export.dart';
+import 'package:panun_kaergar_provider/util/core_export.dart';
 
 
 class CategoryItem extends StatelessWidget {
-  const CategoryItem({super.key, required this.title, required this.selectedCategory,required this.image, required this.index});
+  const CategoryItem({
+    super.key,
+    required this.title,
+    required this.selectedCategory,
+    required this.cacheKey,
+    required this.resolveImageUrl,
+    required this.index,
+  });
   final String title;
-  final String image;
+  final String cacheKey;
+  final String Function() resolveImageUrl;
   final String selectedCategory;
   final int index;
 
@@ -39,40 +47,81 @@ class CategoryItem extends StatelessWidget {
 
           child: Container(
             decoration: BoxDecoration(
-              color: Theme.of(context).cardColor,
-              boxShadow:  selectedCategory == title ? context.customThemeColors.lightShadow : null,
+              boxShadow: selectedCategory == title ? context.customThemeColors.lightShadow : null,
               borderRadius: const BorderRadius.all(Radius.circular(15)),
             ),
-            padding: const EdgeInsets.symmetric(vertical: 13, horizontal:5 ),
-            child: Column(
-              children: [
-                const SizedBox(height:Dimensions.paddingSizeExtraSmall),
+            child: ClipRRect(
+              borderRadius: const BorderRadius.all(Radius.circular(15)),
+              child: Builder(
+                builder: (context) {
+                  const sectionSize = 64.0;
+                  const iconSize = 52.0;
 
-                Container(
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(50),
-                    color: context.adaptivePrimaryColor.withValues(alpha:0.07),
-                  ),
-                  padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-                  child: CustomImage(height: 30, width: 30, image: image, placeholder: Images.categoryPlaceholder),
-                ),
-                const SizedBox(height:Dimensions.paddingSizeExtraSmall),
-                Container(
-                  width: 85,
-                  padding: const EdgeInsets.symmetric(horizontal: 3),
-                  child: Text(
-                    title,
-                    textAlign: TextAlign.center,
-                    style:robotoMedium.copyWith(
-                      fontSize: Dimensions.fontSizeSmall,
-                      color:  selectedCategory == title ? context.tabSelectedColor : Theme.of(context).hintColor,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    maxLines: 2,
-                  ),
-                ),
-                //Color(0xFF758590)
-              ],
+                  final isSelected = selectedCategory == title;
+                  final selectedSurface = Theme.of(context).colorScheme.primary;
+                  final selectedForeground = Theme.of(context).colorScheme.onPrimary;
+                  final imageAreaColor = isSelected
+                      ? selectedSurface
+                      : (Get.isDarkMode ? Theme.of(context).cardColor : Colors.white);
+                  final textAreaColor = Theme.of(context).cardColor;
+
+                  Widget icon = CategoryIconImage(
+                    cacheKey: cacheKey,
+                    resolveImageUrl: resolveImageUrl,
+                    height: iconSize,
+                    width: iconSize,
+                    fit: BoxFit.contain,
+                  );
+
+                  if (isSelected) {
+                    icon = ColorFiltered(
+                      colorFilter: ColorFilter.mode(
+                        selectedForeground,
+                        BlendMode.srcIn,
+                      ),
+                      child: icon,
+                    );
+                  }
+
+                  return Column(
+                    children: [
+                      SizedBox(
+                        width: sectionSize + 21,
+                        height: sectionSize,
+                        child: ColoredBox(
+                          color: imageAreaColor,
+                          child: Center(child: icon),
+                        ),
+                      ),
+                      SizedBox(
+                        width: sectionSize + 21,
+                        height: sectionSize,
+                        child: ColoredBox(
+                          color: textAreaColor,
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 4),
+                            child: Center(
+                              child: Text(
+                                title,
+                                textAlign: TextAlign.center,
+                                style: robotoMedium.copyWith(
+                                  fontSize: Dimensions.fontSizeSmall,
+                                  height: 1.15,
+                                  color: isSelected
+                                      ? context.tabSelectedColor
+                                      : Theme.of(context).hintColor,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                                maxLines: 2,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  );
+                },
+              ),
             ),
           ),
         ),

@@ -1,4 +1,4 @@
-import 'package:demandium_provider/util/core_export.dart';
+import 'package:panun_kaergar_provider/util/core_export.dart';
 
 class ServiceListShimmer extends StatelessWidget {
   const ServiceListShimmer({super.key});
@@ -35,18 +35,15 @@ class ServiceListShimmer extends StatelessWidget {
         const SizedBox(height: Dimensions.paddingSizeDefault,),
 
 
-        Expanded( child: GridView.builder(
-          padding:const EdgeInsets.only(bottom: Dimensions.paddingSizeLarge),
-          itemCount: 12,
-          itemBuilder: (context,index)=> const ServiceShimmer(),
-          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisSpacing: 0,
-            mainAxisSpacing: 5,
-            childAspectRatio: 0.85,
-            crossAxisCount: ResponsiveHelper.isTab(context) ? 4 : 2,
+        Expanded(
+          child: GridView.builder(
+            padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeLarge),
+            itemCount: 12,
+            itemBuilder: (context, index) => const ServiceShimmer(),
+            gridDelegate: ServiceCardLayout.gridDelegate(context),
+            physics: const BouncingScrollPhysics(),
           ),
-          physics: const BouncingScrollPhysics(),
-        ),),
+        ),
       ],
     );
   }

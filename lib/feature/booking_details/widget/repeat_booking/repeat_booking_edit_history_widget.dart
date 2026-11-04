@@ -1,5 +1,5 @@
-import 'package:demandium_provider/feature/booking_details/widget/repeat_booking/repeat_history_expenssion_tile.dart';
-import 'package:demandium_provider/util/core_export.dart';
+import 'package:panun_kaergar_provider/feature/booking_details/widget/repeat_booking/repeat_history_expenssion_tile.dart';
+import 'package:panun_kaergar_provider/util/core_export.dart';
 import 'package:get/get.dart';
 
 class RepeatBookingEditHistoryDialog extends StatelessWidget {
@@ -105,7 +105,7 @@ class RepeatBookingEditHistoryDialog extends StatelessWidget {
                             child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, crossAxisAlignment: CrossAxisAlignment.start, children: [
                               Column(children: [
                                 //Text(element.serviceName ?? "", style: ubuntuRegular.copyWith(fontSize: Dimensions.fontSizeSmall),),
-                                Text(historyLogs[index].variantKey?.replaceAll("-", " ").capitalizeFirst ?? "", style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall),),
+                                Text((historyLogs[index].variantKey).toVariationTitleCaseOrEmpty(), style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall),),
                               ]),
                               const SizedBox(width: Dimensions.paddingSizeSmall),
                               Column(crossAxisAlignment: CrossAxisAlignment.end, children: [

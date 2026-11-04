@@ -1,4 +1,4 @@
-import 'package:demandium_provider/util/core_export.dart';
+import 'package:panun_kaergar_provider/util/core_export.dart';
 
 /// Fills a bounded box and shows network or local images with correct aspect ratio.
 class ProfileImagePreviewBox extends StatelessWidget {

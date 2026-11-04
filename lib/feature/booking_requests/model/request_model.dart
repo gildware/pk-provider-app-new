@@ -1,6 +1,6 @@
-import 'package:demandium_provider/common/model/booking_status_ui_model.dart';
-import 'package:demandium_provider/feature/booking_details/model/bookings_details_model.dart';
-import 'package:demandium_provider/feature/custom_post/model/post_model.dart';
+import 'package:panun_kaergar_provider/common/model/booking_status_ui_model.dart';
+import 'package:panun_kaergar_provider/feature/booking_details/model/bookings_details_model.dart';
+import 'package:panun_kaergar_provider/feature/custom_post/model/post_model.dart';
 
 class BookingRequestModel {
   String? id;

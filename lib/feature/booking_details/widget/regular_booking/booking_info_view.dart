@@ -1,7 +1,7 @@
-import 'package:demandium_provider/common/widgets/booking_status_tags_widget.dart';
-import 'package:demandium_provider/helper/extension_helper.dart';
+import 'package:panun_kaergar_provider/common/widgets/booking_status_tags_widget.dart';
+import 'package:panun_kaergar_provider/helper/extension_helper.dart';
 import 'package:get/get.dart';
-import 'package:demandium_provider/util/core_export.dart';
+import 'package:panun_kaergar_provider/util/core_export.dart';
 
 class BookingInformationView extends StatelessWidget {
   final BookingDetailsContent bookingDetails;

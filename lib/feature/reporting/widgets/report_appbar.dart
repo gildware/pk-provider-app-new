@@ -1,6 +1,6 @@
-import 'package:demandium_provider/feature/reporting/view/report_search_filter.dart';
+import 'package:panun_kaergar_provider/feature/reporting/view/report_search_filter.dart';
 import 'package:get/get.dart';
-import 'package:demandium_provider/util/core_export.dart';
+import 'package:panun_kaergar_provider/util/core_export.dart';
 
 class ReportAppBarView extends StatelessWidget implements PreferredSizeWidget {
   final String? title;
@@ -61,7 +61,7 @@ class ReportAppBarView extends StatelessWidget implements PreferredSizeWidget {
               children: [
                 Image.asset(Images.reportFilterIcon, height: 25, width: 25, color: context.adaptiveIconColor),
                 isFiltered ? Positioned(
-                  top: -5, right: -6,
+                  top: 0, right: 0,
                   child: Container(
                     padding: const EdgeInsets.fromLTRB(2,0,2,0),
                     color: Theme.of(context).cardColor,

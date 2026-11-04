@@ -1,6 +1,7 @@
-import 'package:demandium_provider/helper/data_sync_helper.dart';
+import 'package:panun_kaergar_provider/helper/data_sync_helper.dart';
+import 'package:panun_kaergar_provider/helper/error_logger.dart';
 import 'package:get/get.dart';
-import 'package:demandium_provider/util/core_export.dart';
+import 'package:panun_kaergar_provider/util/core_export.dart';
 
 class SplashController extends GetxController implements GetxService {
   final SplashRepo splashRepo;
@@ -24,30 +25,40 @@ class SplashController extends GetxController implements GetxService {
   bool _showRedDotIconForCustomBooking = false;
   bool get showRedDotIconForCustomBooking => _showRedDotIconForCustomBooking;
 
-  Future<bool> getConfigData() async {
+  Future<bool> getConfigData({bool backgroundClientRefresh = false}) async {
     _hasConnection = true;
     var isSuccess = false;
 
     await DataSyncHelper.fetchAndSyncData(
       fetchFromLocal: () => splashRepo.getConfigData(source: DataSourceEnum.local),
       fetchFromClient: () => splashRepo.getConfigData(source: DataSourceEnum.client),
+      backgroundClientRefresh: backgroundClientRefresh,
       onResponse: (body, source) {
-        _configModel = ConfigModel.fromJson(body);
-        isSuccess = _handleConfigSideEffects();
-        update();
-        if (Get.isRegistered<InAppCallController>()) {
-          Get.find<InAppCallController>().update();
-        }
-        if (source == DataSourceEnum.client) {
-          MobileAppIconHelper.invalidateCache();
-          final context = Get.context;
-          if (context != null && context.mounted) {
-            unawaited(MobileAppIconHelper.ensureReady(context));
+        try {
+          _configModel = ConfigModel.fromJson(body);
+          isSuccess = _handleConfigSideEffects();
+          update();
+          if (Get.isRegistered<InAppCallController>()) {
+            Get.find<InAppCallController>().update();
           }
+          if (source == DataSourceEnum.client) {
+            MobileAppIconHelper.invalidateCache();
+            final context = Get.context;
+            if (context != null && context.mounted) {
+              unawaited(MobileAppIconHelper.ensureReady(context));
+            }
+          }
+        } catch (e, stack) {
+          ErrorLogger.record(e, stack, reason: 'SplashController config onResponse');
         }
       },
       suppressErrorWhenLocalSucceeded: true,
     );
+
+    if (!isSuccess) {
+      _hasConnection = false;
+      update();
+    }
 
     return isSuccess;
   }
@@ -139,6 +150,14 @@ class SplashController extends GetxController implements GetxService {
 
   void disableShowInitialLanguageScreen() {
     splashRepo.disableShowInitialLanguageScreen();
+  }
+
+  Future<void> disableShowOnboardingScreen() async {
+    await splashRepo.disableShowOnboardingScreen();
+  }
+
+  bool isShowOnboardingScreen() {
+    return splashRepo.isShowOnboardingScreen();
   }
 
   void setFirstTimeConnectionCheck(bool isChecked) {

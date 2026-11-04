@@ -50,6 +50,7 @@ class ProviderPaymentsNetBalance {
   final double? requestMaxAmount;
   final bool canPay;
   final double? payMaxAmount;
+  final bool payIsAdvance;
 
   ProviderPaymentsNetBalance({
     this.amount,
@@ -58,6 +59,7 @@ class ProviderPaymentsNetBalance {
     this.requestMaxAmount,
     this.canPay = false,
     this.payMaxAmount,
+    this.payIsAdvance = false,
   });
 
   factory ProviderPaymentsNetBalance.fromJson(Map<String, dynamic> json) {
@@ -68,6 +70,7 @@ class ProviderPaymentsNetBalance {
       requestMaxAmount: _toDouble(json['request_max_amount']),
       canPay: json['can_pay'] == true,
       payMaxAmount: _toDouble(json['pay_max_amount']),
+      payIsAdvance: json['pay_is_advance'] == true,
     );
   }
 }

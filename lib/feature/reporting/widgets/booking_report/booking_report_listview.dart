@@ -1,6 +1,6 @@
-import 'package:demandium_provider/common/widgets/booking_status_tags_widget.dart';
-import 'package:demandium_provider/feature/reporting/model/booking_report_model.dart';
-import 'package:demandium_provider/util/core_export.dart';
+import 'package:panun_kaergar_provider/common/widgets/booking_status_tags_widget.dart';
+import 'package:panun_kaergar_provider/feature/reporting/model/booking_report_model.dart';
+import 'package:panun_kaergar_provider/util/core_export.dart';
 import 'package:get/get.dart';
 
 class BookingReportListView extends StatelessWidget {

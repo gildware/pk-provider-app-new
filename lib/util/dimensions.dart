@@ -25,6 +25,8 @@ class Dimensions {
   static const double radiusExtraLarge = 20.0;
   static const double languageScreenLogo = 120.0;
   static const double logoWidth = 200.0;
+  static const double loginPageLogoWidth = 300.0;
+  static const double loginPageLogoHeight = 68.0;
   static const double imageSize = 50.0;
 
 

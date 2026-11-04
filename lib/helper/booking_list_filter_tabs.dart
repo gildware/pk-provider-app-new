@@ -1,4 +1,4 @@
-import 'package:demandium_provider/feature/booking_requests/model/booking_count.dart';
+import 'package:panun_kaergar_provider/feature/booking_requests/model/booking_count.dart';
 import 'package:flutter/material.dart';
 
 /// Booking list filter tabs — same order and keys as admin web / mobile API.

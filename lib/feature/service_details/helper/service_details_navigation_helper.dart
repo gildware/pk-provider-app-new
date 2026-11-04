@@ -1,7 +1,7 @@
-import 'package:demandium_provider/feature/service_details/controller/service_details_controller.dart';
-import 'package:demandium_provider/feature/service_details/model/service_details_model.dart';
-import 'package:demandium_provider/feature/service_details/view/service_details_screen.dart';
-import 'package:demandium_provider/util/core_export.dart';
+import 'package:panun_kaergar_provider/feature/service_details/controller/service_details_controller.dart';
+import 'package:panun_kaergar_provider/feature/service_details/model/service_details_model.dart';
+import 'package:panun_kaergar_provider/feature/service_details/view/service_details_screen.dart';
+import 'package:panun_kaergar_provider/util/core_export.dart';
 import 'package:get/get.dart';
 
 class ServiceDetailsNavigationHelper {

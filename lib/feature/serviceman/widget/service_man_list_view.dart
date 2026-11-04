@@ -1,7 +1,7 @@
-import 'package:demandium_provider/feature/serviceman/view/serviceman_details.dart';
-import 'package:demandium_provider/feature/serviceman/widget/serviceman_card_view.dart';
+import 'package:panun_kaergar_provider/feature/serviceman/view/serviceman_details.dart';
+import 'package:panun_kaergar_provider/feature/serviceman/widget/serviceman_card_view.dart';
 import 'package:get/get.dart';
-import 'package:demandium_provider/util/core_export.dart';
+import 'package:panun_kaergar_provider/util/core_export.dart';
 
 class ServiceManListview extends StatelessWidget {
   const ServiceManListview({super.key, });

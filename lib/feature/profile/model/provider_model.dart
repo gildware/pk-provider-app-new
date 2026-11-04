@@ -1,4 +1,5 @@
-import 'package:demandium_provider/helper/mobile_app_icon_helper.dart';
+import 'package:panun_kaergar_provider/helper/mobile_app_icon_helper.dart';
+import 'package:panun_kaergar_provider/helper/string_case_extension.dart';
 
 bool _isUsableImageUrl(String url) {
   if (url.isEmpty) return false;
@@ -48,6 +49,13 @@ class Content {
   String? pendingBrandingLogoUrl;
   String? pendingBrandingCoverUrl;
   bool? canUseAdvertisement;
+  bool? questionnaireIsFilled;
+  int? questionnaireAnsweredCount;
+  int? questionnaireQuestionCount;
+  bool? hasSignedAgreement;
+  String? agreementSignedPdfUrl;
+  String? agreementSignatureUrl;
+  String? agreementTemplatePdfUrl;
 
   Content({
     this.providerInfo,
@@ -59,6 +67,13 @@ class Content {
     this.pendingBrandingLogoUrl,
     this.pendingBrandingCoverUrl,
     this.canUseAdvertisement,
+    this.questionnaireIsFilled,
+    this.questionnaireAnsweredCount,
+    this.questionnaireQuestionCount,
+    this.hasSignedAgreement,
+    this.agreementSignedPdfUrl,
+    this.agreementSignatureUrl,
+    this.agreementTemplatePdfUrl,
   });
 
   Content.fromJson(Map<String, dynamic> json) {
@@ -69,6 +84,30 @@ class Content {
         || json['has_pending_profile_changes'] == 1;
     hasPendingBrandingChanges = json['has_pending_branding_changes'] == true
         || json['has_pending_branding_changes'] == 1;
+    final questionnaire = json['questionnaire'];
+    if (questionnaire is Map) {
+      final answered =
+          int.tryParse('${questionnaire['answered_count'] ?? 0}') ?? 0;
+      final total =
+          int.tryParse('${questionnaire['question_count'] ?? 0}') ?? 0;
+      questionnaireAnsweredCount = answered;
+      questionnaireQuestionCount = total;
+      final flaggedFilled = questionnaire['is_filled'] == true
+          || questionnaire['is_filled'] == 1;
+      questionnaireIsFilled =
+          flaggedFilled || (total > 0 && answered >= total);
+    }
+    final agreement = json['agreement'];
+    if (agreement is Map) {
+      hasSignedAgreement = agreement['has_signed'] == true
+          || agreement['has_signed'] == 1;
+      final signedPdf = agreement['signed_pdf_url']?.toString().trim() ?? '';
+      final signature = agreement['signature_url']?.toString().trim() ?? '';
+      final template = agreement['template_pdf_url']?.toString().trim() ?? '';
+      agreementSignedPdfUrl = signedPdf.isNotEmpty ? signedPdf : null;
+      agreementSignatureUrl = signature.isNotEmpty ? signature : null;
+      agreementTemplatePdfUrl = template.isNotEmpty ? template : null;
+    }
     final preview = json['pending_branding_preview'];
     if (preview is Map) {
       final logo = preview['logo_url']?.toString().trim() ?? '';
@@ -152,6 +191,7 @@ class ProviderInfo {
   Coordinates? coordinates;
   int? isSuspend;
   int? serviceAvailability;
+  String? cashLimitStatus;
   Map<String, String>? tutorialData;
 
   bool get isCompanyProvider => providerType == 'company';
@@ -230,13 +270,14 @@ class ProviderInfo {
         this.owner,
         this.isSuspend,
         this.serviceAvailability,
+        this.cashLimitStatus,
         this.tutorialData,
       });
 
   ProviderInfo.fromJson(Map<String, dynamic> json) {
     id = json['id'];
     userId = json['user_id'];
-    companyName = json['company_name'];
+    companyName = titleCaseFromJson(json['company_name']);
     companyPhone = json['company_phone'];
     companyAddress = json['company_address'];
     street = json['street']?.toString();
@@ -249,7 +290,7 @@ class ProviderInfo {
     logoFullPath = _isUsableImageUrl(logoPath) ? logoPath : null;
     final coverPath = json['cover_image_full_path']?.toString().trim() ?? '';
     coverFullPath = _isUsableImageUrl(coverPath) ? coverPath : null;
-    contactPersonName = json['contact_person_name'];
+    contactPersonName = titleCaseFromJson(json['contact_person_name']);
     contactPersonPhone = json['contact_person_phone'];
     contactPersonEmail = json['contact_person_email'];
     orderCount = json['order_count'].toString();
@@ -282,6 +323,7 @@ class ProviderInfo {
     coordinates = json['coordinates'] != null ? Coordinates.fromJson(json['coordinates']) : null;
     isSuspend =  int.tryParse(json['is_suspended'].toString());
     serviceAvailability =  int.tryParse(json['service_availability'].toString());
+    cashLimitStatus = json['cash_limit_status']?.toString();
     tutorialData = json['tutorial_options'] != null
         ? Map<String, String>.fromEntries((json['tutorial_options'] as Map).entries.map(
           (e) => MapEntry(e.key.toString(), e.value.toString()),
@@ -371,8 +413,8 @@ class Owner {
 
   Owner.fromJson(Map<String, dynamic> json) {
     id = json['id'];
-    firstName = json['first_name'];
-    lastName = json['last_name'];
+    firstName = titleCaseFromJson(json['first_name']);
+    lastName = titleCaseFromJson(json['last_name']);
     email = json['email'];
     phone = json['phone'];
     identificationNumber = json['identification_number'];

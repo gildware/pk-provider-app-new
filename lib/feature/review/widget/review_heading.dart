@@ -1,19 +1,27 @@
-import 'package:demandium_provider/helper/extension_helper.dart';
-import 'package:demandium_provider/util/core_export.dart';
+import 'package:panun_kaergar_provider/helper/extension_helper.dart';
+import 'package:panun_kaergar_provider/util/core_export.dart';
 import 'package:get/get.dart';
 
 class ReviewHeading extends StatelessWidget {
   final Rating? rating;
   final bool showTitle;
-  const ReviewHeading({super.key,required this.rating, this.showTitle = false});
+  final bool compact;
+  const ReviewHeading({
+    super.key,
+    required this.rating,
+    this.showTitle = false,
+    this.compact = false,
+  });
 
   @override
   Widget build(BuildContext context) {
+    final averageRating = rating?.averageRating ?? 0;
+    final totalReviews = rating?.reviewCount ?? rating?.ratingCount ?? 0;
 
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-         if(showTitle) Row(children: [
+         if(showTitle && !compact) Row(children: [
             Text("your_review_rating".tr,
               style: robotoMedium.copyWith(color: Theme.of(context).textTheme.bodySmall?.color?.withValues(alpha:1)),
               maxLines: 1, overflow: TextOverflow.ellipsis,
@@ -26,10 +34,12 @@ class ReviewHeading extends StatelessWidget {
               preferredDirection: AxisDirection.down,
             ),
          ]),
-        if(showTitle) const SizedBox(height: Dimensions.paddingSizeSmall,),
+        if(showTitle && !compact) const SizedBox(height: Dimensions.paddingSizeSmall,),
         Container(
-          width: Get.width,
-          padding: const EdgeInsets.all(Dimensions.paddingSizeLarge),
+          padding: EdgeInsets.symmetric(
+            horizontal: compact ? Dimensions.paddingSizeDefault : Dimensions.paddingSizeLarge,
+            vertical: compact ? Dimensions.paddingSizeSmall : Dimensions.paddingSizeDefault,
+          ),
           decoration: BoxDecoration(
             color: Theme.of(context).cardColor,
             borderRadius: const BorderRadius.all(Radius.circular(5)),
@@ -37,27 +47,21 @@ class ReviewHeading extends StatelessWidget {
           ),
           child: Column(
             children: [
-              Text("${rating?.averageRating ?? "0.0"}",
-                style: robotoBold.copyWith(color:Theme.of(context).primaryColorLight, fontSize: 30),
+              Text(
+                averageRating.toStringAsFixed(1),
+                style: robotoBold.copyWith(
+                  color: Theme.of(context).colorScheme.tertiary,
+                  fontSize: compact ? 26 : 32,
+                ),
               ),
-              RatingBar(rating: rating?.averageRating ?? 0, size: 22,),
+              RatingBar(rating: averageRating, size: compact ? 16 : 20,),
               const SizedBox(height: Dimensions.paddingSizeExtraSmall,),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text( "${rating?.ratingCount ?? "0"} ${'ratings'.tr}",
-                    style: robotoRegular.copyWith(
-                      color: Theme.of(context).textTheme.bodyLarge!.color!.withValues(alpha:.6),
-                      fontSize: Dimensions.fontSizeDefault,
-                    ),
-                  ),
-                  const SizedBox(width: Dimensions.paddingSizeSmall,),
-                  Text("${rating?.reviewCount ?? "0" } ${'reviews'.tr}",
-                    style: robotoRegular.copyWith(
-                      color: Theme.of(context).textTheme.bodyLarge!.color!.withValues(alpha:.6), fontSize: Dimensions.fontSizeDefault,
-                    ),
-                  ),
-                ],
+              Text(
+                '$totalReviews ${'review'.tr}',
+                style: robotoRegular.copyWith(
+                  color: Theme.of(context).textTheme.bodyLarge!.color!.withValues(alpha:.6),
+                  fontSize: Dimensions.fontSizeSmall,
+                ),
               ),
             ],
           ),

@@ -1,7 +1,7 @@
 import 'package:geolocator/geolocator.dart';
 import 'package:get/get.dart';
-import 'package:demandium_provider/helper/extension_helper.dart';
-import 'package:demandium_provider/util/core_export.dart';
+import 'package:panun_kaergar_provider/helper/extension_helper.dart';
+import 'package:panun_kaergar_provider/util/core_export.dart';
 
 class RegistrationProviderTypeStep extends StatelessWidget {
   final SignUpController controller;
@@ -732,6 +732,12 @@ class RegistrationReviewStep extends StatelessWidget {
                 ? controller.selectedSubCategoriesReviewText
                 : trLabel('select_at_least_one_subcategory'),
             RegistrationStep.serviceSubcategories,
+          ),
+          _reviewRow(
+            context,
+            'service_provider_agreement',
+            controller.hasAgreementSignature ? trLabel('signed') : '-',
+            RegistrationStep.agreement,
           ),
         ],
       ),

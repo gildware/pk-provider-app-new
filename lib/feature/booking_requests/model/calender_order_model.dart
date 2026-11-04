@@ -4,8 +4,8 @@
 
 import 'dart:convert';
 
-import 'package:demandium_provider/common/enums/enums.dart';
-import 'package:demandium_provider/common/model/booking_status_ui_model.dart';
+import 'package:panun_kaergar_provider/common/enums/enums.dart';
+import 'package:panun_kaergar_provider/common/model/booking_status_ui_model.dart';
 
 CalenderOrderModel calenderOrderModelFromJson(String str) => CalenderOrderModel.fromJson(json.decode(str));
 

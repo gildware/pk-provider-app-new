@@ -54,3 +54,10 @@ app.*.map.json
 /android/app/release
 ios/Podfile.lock
 android/build
+
+# Local signing / release artifacts
+*.jks
+*.keystore
+upload-keystore.jks
+provider-app-release.aab
+*.aab

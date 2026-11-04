@@ -1,5 +1,5 @@
-import 'package:demandium_provider/feature/customer_review/controller/customer_review_controller.dart';
-import 'package:demandium_provider/util/core_export.dart';
+import 'package:panun_kaergar_provider/feature/customer_review/controller/customer_review_controller.dart';
+import 'package:panun_kaergar_provider/util/core_export.dart';
 import 'package:get/get.dart';
 
 class CustomerRatingButton extends StatefulWidget {

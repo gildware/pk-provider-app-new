@@ -1,5 +1,5 @@
-import 'package:demandium_provider/feature/profile/view/profile_information/widgets/profile_address_form.dart';
-import 'package:demandium_provider/util/core_export.dart';
+import 'package:panun_kaergar_provider/feature/profile/view/profile_information/widgets/profile_address_form.dart';
+import 'package:panun_kaergar_provider/util/core_export.dart';
 import 'package:get/get.dart';
 
 class AddressInfoTab extends StatefulWidget {

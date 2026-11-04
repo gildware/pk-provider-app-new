@@ -1,8 +1,8 @@
 
-import 'package:demandium_provider/helper/app_startup.dart';
-import 'package:demandium_provider/helper/auth_session_helper.dart';
-import 'package:demandium_provider/helper/get_di.dart' as di;
-import 'package:demandium_provider/util/core_export.dart';
+import 'package:panun_kaergar_provider/helper/app_startup.dart';
+import 'package:panun_kaergar_provider/helper/auth_session_helper.dart';
+import 'package:panun_kaergar_provider/helper/get_di.dart' as di;
+import 'package:panun_kaergar_provider/util/core_export.dart';
 import 'package:get/get.dart';
 import 'feature/nav/widgets/cash_overflow_overlay.dart';
 
@@ -50,6 +50,7 @@ class _MyAppState extends State<MyApp> {
     super.reassemble();
     di.ensureBookingRequestDependencies();
     di.ensureReportDependencies();
+    di.ensureCoreAuthDependencies();
     AuthSessionHelper.syncFromStorage().then((_) {
       AuthSessionHelper.redirectToSignInIfNeeded();
     });

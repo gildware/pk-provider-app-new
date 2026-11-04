@@ -1,7 +1,7 @@
-import 'package:demandium_provider/feature/reporting/model/business_report_earning_model.dart';
-import 'package:demandium_provider/helper/extension_helper.dart';
+import 'package:panun_kaergar_provider/feature/reporting/model/business_report_earning_model.dart';
+import 'package:panun_kaergar_provider/helper/extension_helper.dart';
 import 'package:get/get.dart';
-import 'package:demandium_provider/util/core_export.dart';
+import 'package:panun_kaergar_provider/util/core_export.dart';
 
 class BusinessReportEarningListView extends StatelessWidget {
   final List<BusinessReportEarningFilterData> filterData;

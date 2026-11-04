@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:demandium_provider/feature/in_app_call/repo/in_app_call_repo.dart';
+import 'package:panun_kaergar_provider/feature/in_app_call/repo/in_app_call_repo.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_webrtc/flutter_webrtc.dart';
 

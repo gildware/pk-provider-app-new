@@ -2,7 +2,15 @@ import 'package:get/get.dart';
 
 class Images {
 
-  static String get logo => 'logo'.png;
+  static String get logoLight => 'logo_light'.png;
+  static String get logoDark => 'logo_dark'.png;
+  static String get logo => Get.isDarkMode ? logoDark : logoLight;
+  static String get logoSmallLight => 'logo_small_light'.png;
+  static String get logoSmallDark => 'logo_small_dark'.png;
+  static String get headerLogo => Get.isDarkMode ? logoSmallDark : logoSmallLight;
+  static String get loginHero => 'login_hero'.png;
+  static String get loginHeroCompact => 'login_hero_compact'.png;
+  static String get homeServicesHero => 'home_services_hero'.png;
   static String get appbarLogo => 'appbar_logo'.png;
 
   static String get placeholderLight => 'placeholder_light'.png;
@@ -112,6 +120,7 @@ class Images {
 
   static String get dashboard => 'dashboard'.png;
   static String get requests => 'requests'.png;
+  static String get openJobs => 'open_jobs_icon'.png;
   static String get service => 'services'.png;
   static String get topCardService => 'dashboard_subscribed_services'.png;
   static String get us => 'us'.png;
@@ -202,6 +211,11 @@ class Images {
   static String get fileIcon => 'file'.png;
   static String get personProfileIcon => 'person_image'.png;
   static String get welcomeIcon => 'welcome_icon'.png;
+  static String get onBoardingTop => 'onboard_top'.png;
+  static String get onBoardingTopTwo => 'onboard_top_2'.png;
+  static String get onBoardingBottomThree => 'onboard_bottom_three'.png;
+  static String get onBoardTopOne => 'onboard_top_one'.png;
+  static String get onBoardTopTwo => 'onboard_top_two'.png;
   static String get upload => 'upload'.png;
   static String get imageIcon => 'image'.png;
   static String get sendIcon => 'send_icon'.png;

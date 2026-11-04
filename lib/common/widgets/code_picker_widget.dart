@@ -1,6 +1,6 @@
 import 'package:country_code_picker/country_code_picker.dart';
-import 'package:demandium_provider/util/dimensions.dart';
-import 'package:demandium_provider/util/styles.dart';
+import 'package:panun_kaergar_provider/util/dimensions.dart';
+import 'package:panun_kaergar_provider/util/styles.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 

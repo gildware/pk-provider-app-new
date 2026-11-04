@@ -1,7 +1,7 @@
 import 'package:get/get.dart';
-import 'package:demandium_provider/feature/payments/model/provider_payments_model.dart';
-import 'package:demandium_provider/feature/payments/widget/net_balance_card_widget.dart';
-import 'package:demandium_provider/util/core_export.dart';
+import 'package:panun_kaergar_provider/feature/payments/model/provider_payments_model.dart';
+import 'package:panun_kaergar_provider/feature/payments/widget/net_balance_card_widget.dart';
+import 'package:panun_kaergar_provider/util/core_export.dart';
 
 class PaymentsSummarySection extends StatelessWidget {
   final ProviderPaymentsOverview? overview;

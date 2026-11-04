@@ -1,12 +1,12 @@
 import 'dart:async';
 
-import 'package:demandium_provider/feature/auth/controller/auth_controller.dart';
-import 'package:demandium_provider/feature/booking_requests/controller/booking_request_controller.dart';
-import 'package:demandium_provider/feature/booking_requests/repo/service_request_repo.dart';
-import 'package:demandium_provider/feature/dashboard/controller/dashboard_controller.dart';
-import 'package:demandium_provider/feature/profile/controller/user_controller.dart';
-import 'package:demandium_provider/helper/booking_notification_action_handler.dart';
-import 'package:demandium_provider/common/enums/enums.dart';
+import 'package:panun_kaergar_provider/feature/auth/controller/auth_controller.dart';
+import 'package:panun_kaergar_provider/feature/booking_requests/controller/booking_request_controller.dart';
+import 'package:panun_kaergar_provider/feature/booking_requests/repo/service_request_repo.dart';
+import 'package:panun_kaergar_provider/feature/dashboard/controller/dashboard_controller.dart';
+import 'package:panun_kaergar_provider/feature/profile/controller/user_controller.dart';
+import 'package:panun_kaergar_provider/helper/booking_notification_action_handler.dart';
+import 'package:panun_kaergar_provider/common/enums/enums.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
@@ -17,14 +17,21 @@ class BookingAlertWatcher extends GetxService with WidgetsBindingObserver {
   final Set<String> _knownPendingBookingIds = <String>{};
   final Set<String> _handledBookingIds = <String>{};
   bool _isForeground = true;
+  bool _isRunning = false;
+  bool _isPolling = false;
+  bool _observerAttached = false;
 
   static const Duration pollInterval = Duration(seconds: 10);
 
   void start() {
-    if (!GetPlatform.isMobile) {
+    if (!GetPlatform.isMobile || _isRunning) {
       return;
     }
-    WidgetsBinding.instance.addObserver(this);
+    _isRunning = true;
+    if (!_observerAttached) {
+      WidgetsBinding.instance.addObserver(this);
+      _observerAttached = true;
+    }
     _timer?.cancel();
     _timer = Timer.periodic(pollInterval, (_) => unawaited(_pollPendingBookings()));
     unawaited(_pollPendingBookings());
@@ -33,10 +40,13 @@ class BookingAlertWatcher extends GetxService with WidgetsBindingObserver {
   void stop() {
     _timer?.cancel();
     _timer = null;
-    WidgetsBinding.instance.removeObserver(this);
-    _baselineEstablished = false;
-    _knownPendingBookingIds.clear();
-    _handledBookingIds.clear();
+    if (_observerAttached) {
+      WidgetsBinding.instance.removeObserver(this);
+      _observerAttached = false;
+    }
+    _isRunning = false;
+    // Keep known/handled IDs so remounting bottom-nav does not re-alert
+    // every pending booking and storm the booking list API.
   }
 
   void resetBaseline() {
@@ -89,13 +99,14 @@ class BookingAlertWatcher extends GetxService with WidgetsBindingObserver {
   }
 
   Future<void> _pollPendingBookings() async {
-    if (!_canPoll()) {
+    if (_isPolling || !_canPoll()) {
       return;
     }
     if (!Get.isRegistered<BookingRequestRepo>()) {
       return;
     }
 
+    _isPolling = true;
     try {
       final response = await Get.find<BookingRequestRepo>().getBookingRequestData(
         'pending',
@@ -110,6 +121,8 @@ class BookingAlertWatcher extends GetxService with WidgetsBindingObserver {
       final bookings =
           response.body['content']?['bookings']?['data'] as List<dynamic>? ??
           [];
+
+      final newlyAlerted = <Map<String, dynamic>>[];
 
       for (final raw in bookings) {
         if (raw is! Map) {
@@ -129,19 +142,45 @@ class BookingAlertWatcher extends GetxService with WidgetsBindingObserver {
         _knownPendingBookingIds.add(bookingId);
 
         if (_baselineEstablished) {
-          await _presentNewBookingAlert(booking);
+          newlyAlerted.add(booking);
         }
       }
 
       _baselineEstablished = true;
+
+      // One dashboard/list refresh per poll, not per booking.
+      for (final booking in newlyAlerted) {
+        await _presentNewBookingAlert(booking, refreshLists: false);
+      }
+      if (newlyAlerted.isNotEmpty) {
+        _refreshBookingSurfaces();
+      }
     } catch (e) {
       if (kDebugMode) {
         print('BookingAlertWatcher poll failed: $e');
       }
+    } finally {
+      _isPolling = false;
     }
   }
 
-  Future<void> _presentNewBookingAlert(Map<String, dynamic> booking) async {
+  void _refreshBookingSurfaces() {
+    if (Get.isRegistered<DashboardController>()) {
+      Get.find<DashboardController>().getDashboardData(reload: true);
+    }
+    if (Get.isRegistered<BookingRequestController>()) {
+      Get.find<BookingRequestController>().getBookingRequestList(
+        Get.find<BookingRequestController>().bookingStatus,
+        1,
+        reload: true,
+      );
+    }
+  }
+
+  Future<void> _presentNewBookingAlert(
+    Map<String, dynamic> booking, {
+    bool refreshLists = true,
+  }) async {
     final bookingId = booking['id']?.toString() ?? '';
     if (bookingId.isEmpty) {
       return;
@@ -168,15 +207,8 @@ class BookingAlertWatcher extends GetxService with WidgetsBindingObserver {
       BookingNotificationActionHandler.showBookingAlert(data);
     });
 
-    if (Get.isRegistered<DashboardController>()) {
-      Get.find<DashboardController>().getDashboardData(reload: true);
-    }
-    if (Get.isRegistered<BookingRequestController>()) {
-      Get.find<BookingRequestController>().getBookingRequestList(
-        Get.find<BookingRequestController>().bookingStatus,
-        1,
-        reload: true,
-      );
+    if (refreshLists) {
+      _refreshBookingSurfaces();
     }
   }
 }

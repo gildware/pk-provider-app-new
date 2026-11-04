@@ -1,4 +1,4 @@
-import 'package:demandium_provider/util/images.dart';
+import 'package:panun_kaergar_provider/util/images.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 

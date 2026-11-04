@@ -1,8 +1,9 @@
-import 'package:demandium_provider/firebase_options.dart';
-import 'package:demandium_provider/helper/error_logger.dart';
-import 'package:demandium_provider/helper/push_token_sync_watcher.dart';
-import 'package:demandium_provider/helper/get_di.dart' as di;
-import 'package:demandium_provider/util/core_export.dart';
+import 'package:panun_kaergar_provider/firebase_options.dart';
+import 'package:panun_kaergar_provider/helper/category_dark_icon_helper.dart';
+import 'package:panun_kaergar_provider/helper/error_logger.dart';
+import 'package:panun_kaergar_provider/helper/push_token_sync_watcher.dart';
+import 'package:panun_kaergar_provider/helper/get_di.dart' as di;
+import 'package:panun_kaergar_provider/util/core_export.dart';
 import 'package:get/get.dart';
 
 class AppStartup {
@@ -12,11 +13,13 @@ class AppStartup {
   static NotificationBody? initialNotificationBody;
 
   static Future<Map<String, Map<String, String>>> prepareForRunApp() async {
-    final results = await Future.wait([
-      di.init(),
+    final languagesFuture = di.init();
+    await Future.wait([
+      languagesFuture,
       _initFirebase(),
+      CategoryDarkIconHelper.ensureLoaded(),
     ]);
-    return results.first as Map<String, Map<String, String>>;
+    return languagesFuture;
   }
 
   static Future<void> _initFirebase() async {

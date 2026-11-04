@@ -1,8 +1,8 @@
-import 'package:demandium_provider/feature/subscriptions/widget/subcategory/category_item_widget.dart';
-import 'package:demandium_provider/feature/subscriptions/widget/subcategory/no_subscription_widget.dart';
-import 'package:demandium_provider/feature/subscriptions/widget/subcategory/subscription_item_shimmer.dart';
+import 'package:panun_kaergar_provider/feature/subscriptions/widget/subcategory/category_item_widget.dart';
+import 'package:panun_kaergar_provider/feature/subscriptions/widget/subcategory/no_subscription_widget.dart';
+import 'package:panun_kaergar_provider/feature/subscriptions/widget/subcategory/subscription_item_shimmer.dart';
 import 'package:get/get.dart';
-import 'package:demandium_provider/util/core_export.dart';
+import 'package:panun_kaergar_provider/util/core_export.dart';
 
 
 class SubscriptionScreen extends StatefulWidget {
@@ -158,98 +158,65 @@ class SubscriptionHeaderWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     return  SliverPersistentHeader(
       pinned: true,
-      delegate: SliverDelegate(extentSize: 100,
+      delegate: SliverDelegate(extentSize: 50,
         child: Container(
           color: Theme.of(context).cardColor,
-          child: Column(children: [
-            mySubscriptionController.totalSubscription! > 0 ? SizedBox(
-                height: 36,
-                width: double.infinity,
-                child: Center(
-                  child: RichText(
-                    text:  TextSpan(
-                      text: 'you_have'.tr,
-                      style: robotoRegular.copyWith(
-                        fontSize: Dimensions.fontSizeDefault,
-                        color: Theme.of(context).textTheme.bodyLarge?.color?.withValues(alpha: 0.7),
-                      ),
-                      children: <TextSpan>[
-                        TextSpan(
-                          text: mySubscriptionController.totalSubscription.toString(),
-                          style: robotoBold.copyWith(
-                            fontSize: Dimensions.fontSizeDefault,
-                            color: context.adaptivePrimaryColor,
-                          ),
-                        ),
-                        TextSpan(
-                          text: mySubscriptionController.totalSubscription! > 1
-                              ? 'subscriptions'.tr:'subscription'.tr,
-                          style: robotoRegular.copyWith(
-                            fontSize: Dimensions.fontSizeDefault,
-                            color: Theme.of(context).textTheme.bodyLarge?.color?.withValues(alpha: 0.7),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                )
-            ) : SizedBox(),
+          child: GetBuilder<ServiceCategoryController>(
+              builder: (serviceCategoryController) {
+                final subscribedCategoryIds = mySubscriptionController.subscribedCategoryIds;
+                final categoriesWithSubscriptions = (serviceCategoryController.serviceCategoryList ?? [])
+                    .where((category) => category.id != null && subscribedCategoryIds.contains(category.id))
+                    .toList();
 
-
-            GetBuilder<ServiceCategoryController>(
-                builder: (serviceCategoryController) {
-                  final subscribedCategoryIds = mySubscriptionController.subscribedCategoryIds;
-                  final categoriesWithSubscriptions = (serviceCategoryController.serviceCategoryList ?? [])
-                      .where((category) => category.id != null && subscribedCategoryIds.contains(category.id))
-                      .toList();
-
-                  if (serviceCategoryController.selectedSubsCategoryIndex > categoriesWithSubscriptions.length) {
-                    WidgetsBinding.instance.addPostFrameCallback((_) {
-                      serviceCategoryController.changeSubscriptionCategoryIndex(0);
-                      mySubscriptionController.getMySubscriptionData(1, false);
-                    });
-                  }
-
-                  List<ServiceCategoryModel> serviceCategoryList =[];
-                  serviceCategoryList.add(ServiceCategoryModel(name: 'all'.tr));
-                  serviceCategoryList.addAll(categoriesWithSubscriptions);
-                  return Container(
-                    color:  Theme.of(context).cardColor,
-                    width: double.infinity,
-                    height: 50,
-                    padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall,horizontal: Dimensions.paddingSizeSmall),
-                    child: ListView.builder(
-                        controller: subscriptionMenuController,
-                        itemCount: serviceCategoryList.length,
-                        scrollDirection: Axis.horizontal,
-                        padding: EdgeInsets.zero,
-                        itemBuilder: (context,index) {
-                          return AutoScrollTag(
-                            controller: subscriptionMenuController!,
-                            key: ValueKey(index),
-                            index: index,
-                            child: CategoryItemWidget(
-                              categoryName: serviceCategoryList[index].name ?? '',
-                              isSelected: serviceCategoryController. selectedSubsCategoryIndex == index,
-                              onTap: () async {
-                                serviceCategoryController.changeSubscriptionCategoryIndex(index);
-                                Get.find<SubcategorySubscriptionController>().getMySubscriptionData(
-                                    1, false, categoryId:  index == 0 ? null :  (serviceCategoryList[index].id)
-                                );
-                                await subscriptionMenuController!.scrollToIndex(
-                                    index, preferPosition: AutoScrollPosition.middle,
-                                    duration: const Duration(milliseconds: 1000)
-                                );
-                                await subscriptionMenuController!.highlight(index);
-                              },
-                            ),
-                          );
-                        }
-                    ),
-                  );
+                if (serviceCategoryController.selectedSubsCategoryIndex > categoriesWithSubscriptions.length) {
+                  WidgetsBinding.instance.addPostFrameCallback((_) {
+                    serviceCategoryController.changeSubscriptionCategoryIndex(0);
+                    mySubscriptionController.getMySubscriptionData(1, false);
+                  });
                 }
-            ),
-          ]),
+
+                List<ServiceCategoryModel> serviceCategoryList =[];
+                serviceCategoryList.add(ServiceCategoryModel(name: 'all'.tr));
+                serviceCategoryList.addAll(categoriesWithSubscriptions);
+                return Container(
+                  color:  Theme.of(context).cardColor,
+                  width: double.infinity,
+                  height: 50,
+                  padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall,horizontal: Dimensions.paddingSizeSmall),
+                  child: ListView.builder(
+                      controller: subscriptionMenuController,
+                      itemCount: serviceCategoryList.length,
+                      scrollDirection: Axis.horizontal,
+                      padding: EdgeInsets.zero,
+                      itemBuilder: (context,index) {
+                        return AutoScrollTag(
+                          controller: subscriptionMenuController!,
+                          key: ValueKey(index),
+                          index: index,
+                          child: CategoryItemWidget(
+                            categoryName: serviceCategoryList[index].name ?? '',
+                            count: mySubscriptionController.countForCategory(
+                              index == 0 ? null : serviceCategoryList[index].id,
+                            ),
+                            isSelected: serviceCategoryController. selectedSubsCategoryIndex == index,
+                            onTap: () async {
+                              serviceCategoryController.changeSubscriptionCategoryIndex(index);
+                              Get.find<SubcategorySubscriptionController>().getMySubscriptionData(
+                                  1, false, categoryId:  index == 0 ? null :  (serviceCategoryList[index].id)
+                              );
+                              await subscriptionMenuController!.scrollToIndex(
+                                  index, preferPosition: AutoScrollPosition.middle,
+                                  duration: const Duration(milliseconds: 1000)
+                              );
+                              await subscriptionMenuController!.highlight(index);
+                            },
+                          ),
+                        );
+                      }
+                  ),
+                );
+              }
+          ),
         ),
       ),
     );

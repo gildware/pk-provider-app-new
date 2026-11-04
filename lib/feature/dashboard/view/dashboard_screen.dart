@@ -1,12 +1,11 @@
-import 'package:demandium_provider/feature/dashboard/widgets/advertisement_section.dart';
-import 'package:demandium_provider/feature/dashboard/widgets/dashboard_net_balance_widget.dart';
-import 'package:demandium_provider/feature/dashboard/widgets/earning_statistics_widget.dart';
-import 'package:demandium_provider/feature/payments/controller/payments_controller.dart';
-import 'package:demandium_provider/feature/nav/widgets/subscription_trail_end_widget.dart';
-import 'package:demandium_provider/feature/dashboard/helper/dashboard_bundle_helper.dart';
-import 'package:demandium_provider/helper/error_logger.dart';
+import 'package:panun_kaergar_provider/feature/dashboard/widgets/advertisement_section.dart';
+import 'package:panun_kaergar_provider/feature/dashboard/widgets/earning_statistics_widget.dart';
+import 'package:panun_kaergar_provider/feature/payments/controller/payments_controller.dart';
+import 'package:panun_kaergar_provider/feature/nav/widgets/subscription_trail_end_widget.dart';
+import 'package:panun_kaergar_provider/feature/dashboard/helper/dashboard_bundle_helper.dart';
+import 'package:panun_kaergar_provider/helper/error_logger.dart';
 import 'package:get/get.dart';
-import 'package:demandium_provider/util/core_export.dart';
+import 'package:panun_kaergar_provider/util/core_export.dart';
 
 
 class DashBoardScreen extends StatefulWidget {
@@ -15,8 +14,6 @@ class DashBoardScreen extends StatefulWidget {
   State<DashBoardScreen> createState() => _DashBoardScreenState();
 }
 class _DashBoardScreenState extends State<DashBoardScreen>{
-  final toolTip = JustTheController();
-
   @override
   void initState() {
     super.initState();
@@ -89,12 +86,11 @@ class _DashBoardScreenState extends State<DashBoardScreen>{
             child: Column(
               children: [
                 const ProviderPendingApprovalBanner(),
+                const AgreementDashboardCard(),
+                const QuestionnaireDashboardCard(),
                 SizedBox(height: Dimensions.paddingSizeSmall),
 
-                TopCardSection(toolTip: toolTip),
-                SizedBox(height: Dimensions.paddingSizeSmall),
-
-                const DashboardNetBalanceWidget(),
+                const TopCardSection(),
                 SizedBox(height: Dimensions.paddingSizeSmall),
 
                 if (userProfileController.isAdvertisementFeatureVisible) ...[

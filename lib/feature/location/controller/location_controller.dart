@@ -1,8 +1,8 @@
 import 'dart:ui';
-import 'package:demandium_provider/helper/address_parse_helper.dart';
-import 'package:demandium_provider/util/core_export.dart';
-import 'package:demandium_provider/feature/location/model/address_format.dart';
-import 'package:demandium_provider/feature/location/model/place_details_model.dart';
+import 'package:panun_kaergar_provider/helper/address_parse_helper.dart';
+import 'package:panun_kaergar_provider/util/core_export.dart';
+import 'package:panun_kaergar_provider/feature/location/model/address_format.dart';
+import 'package:panun_kaergar_provider/feature/location/model/place_details_model.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:get/get.dart';
 
@@ -190,7 +190,7 @@ class LocationController extends GetxController  implements GetxService{
     LatLng latLng = const LatLng(0, 0);
 
     ServiceAddress addressModel = ServiceAddress();
-    addressModel.address = address;
+    addressModel.address = AddressParseHelper.stripPlusCodes(address);
 
     Response response = await locationRepo.getPlaceDetails(placeID);
 
@@ -264,7 +264,15 @@ class LocationController extends GetxController  implements GetxService{
       addressFormat = AddressFormat.fromJson( response.body['content']['results'][0]);
 
       AddressParseHelper.applyComponents(address, addressFormat.addressComponents);
-      address.address = addressFormat.formattedAddress ?? "";
+      address.address = AddressParseHelper.stripPlusCodes(addressFormat.formattedAddress);
+      if (address.address == null || address.address!.trim().isEmpty) {
+        address.address = [
+          address.street,
+          address.city,
+          address.zipCode,
+          address.country,
+        ].where((part) => part != null && part.trim().isNotEmpty).join(', ');
+      }
     }
     return address;
   }
@@ -301,10 +309,11 @@ class LocationController extends GetxController  implements GetxService{
 
     if(addressModel !=null){
       _address = addressModel;
+      _address.address = AddressParseHelper.stripPlusCodes(_address.address);
     }
 
     if(address != null){
-      _address.address = address;
+      _address.address = AddressParseHelper.stripPlusCodes(address);
     }else if(house != null){
       _address.house = house;
     }else if(floor != null){
@@ -326,7 +335,7 @@ class LocationController extends GetxController  implements GetxService{
       altitude: 1, heading: 1, speed: 1, speedAccuracy: 1, floor: 1, accuracy: 1,
       altitudeAccuracy: 1, headingAccuracy: 1,
     );
-    _address.address = address.address!;
+    _address.address = AddressParseHelper.stripPlusCodes(address.address);
   }
 
 

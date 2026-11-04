@@ -1,5 +1,5 @@
 import 'package:get/get.dart';
-import 'package:demandium_provider/util/core_export.dart';
+import 'package:panun_kaergar_provider/util/core_export.dart';
 class TextFieldTitle extends StatelessWidget {
   final String title;
   final String? subtitle;

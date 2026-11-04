@@ -1,6 +1,6 @@
-import 'package:demandium_provider/util/core_export.dart';
-import 'package:demandium_provider/feature/suggest_service/model/suggest_service_model.dart';
-import 'package:demandium_provider/feature/suggest_service/widgets/admin_feedback.dart';
+import 'package:panun_kaergar_provider/util/core_export.dart';
+import 'package:panun_kaergar_provider/feature/suggest_service/model/suggest_service_model.dart';
+import 'package:panun_kaergar_provider/feature/suggest_service/widgets/admin_feedback.dart';
 import 'package:get/get.dart';
 
 class SuggestServiceItemView extends StatelessWidget {
@@ -36,7 +36,7 @@ class SuggestServiceItemView extends StatelessWidget {
               borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
               child: CustomImage(
                 height: 20, width: 20, fit: BoxFit.cover,
-                image: suggestedService.category?.imageFullPath??"",
+                image: suggestedService.category?.resolvedImageUrl ?? "",
               ),
             ),
 

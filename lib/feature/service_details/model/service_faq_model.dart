@@ -22,7 +22,9 @@ class ServiceFaqModel {
   factory ServiceFaqModel.fromJson(Map<String, dynamic> json) => ServiceFaqModel(
     responseCode: json["response_code"],
     message: json["message"],
-    content: ServiceFAQContent.fromJson(json["content"]),
+    content: json["content"] is Map
+        ? ServiceFAQContent.fromJson(Map<String, dynamic>.from(json["content"] as Map))
+        : null,
   );
 
   Map<String, dynamic> toJson() => {
@@ -65,12 +67,24 @@ class ServiceFAQContent {
 
   factory ServiceFAQContent.fromJson(Map<String, dynamic> json) => ServiceFAQContent(
     currentPage: json["current_page"],
-    data: List<ServiceFAQData>.from(json["data"].map((x) => ServiceFAQData.fromJson(x))),
+    data: json["data"] is List
+        ? List<ServiceFAQData>.from(
+            (json["data"] as List).whereType<Map>().map(
+              (x) => ServiceFAQData.fromJson(Map<String, dynamic>.from(x)),
+            ),
+          )
+        : const [],
     firstPageUrl: json["first_page_url"],
     from: json["from"],
     lastPage: json["last_page"],
     lastPageUrl: json["last_page_url"],
-    links: List<Link>.from(json["links"].map((x) => Link.fromJson(x))),
+    links: json["links"] is List
+        ? List<Link>.from(
+            (json["links"] as List).whereType<Map>().map(
+              (x) => Link.fromJson(Map<String, dynamic>.from(x)),
+            ),
+          )
+        : const [],
     nextPageUrl: json["next_page_url"],
     path: json["path"],
     prevPageUrl: json["prev_page_url"],
@@ -113,13 +127,24 @@ class ServiceFAQData {
   DateTime? updatedAt;
 
   factory ServiceFAQData.fromJson(Map<String, dynamic> json) => ServiceFAQData(
-    question: json["question"],
-    answer: json["answer"],
-    serviceId: json["service_id"],
-    isActive: json["is_active"],
-    createdAt: DateTime.parse(json["created_at"]),
-    updatedAt: DateTime.parse(json["updated_at"]),
+    question: json["question"]?.toString(),
+    answer: json["answer"]?.toString(),
+    serviceId: json["service_id"]?.toString(),
+    isActive: int.tryParse(json["is_active"]?.toString() ?? ''),
+    createdAt: _parseFaqDate(json["created_at"]),
+    updatedAt: _parseFaqDate(json["updated_at"]),
   );
+
+  static DateTime? _parseFaqDate(dynamic value) {
+    if (value == null) {
+      return null;
+    }
+    try {
+      return DateTime.parse(value.toString());
+    } catch (_) {
+      return null;
+    }
+  }
 
   Map<String, dynamic> toJson() => {
     "question": question,

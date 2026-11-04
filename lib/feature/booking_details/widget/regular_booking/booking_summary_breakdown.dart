@@ -1,6 +1,6 @@
-import 'package:demandium_provider/feature/booking_details/model/bookings_details_model.dart';
-import 'package:demandium_provider/helper/booking_helper.dart';
-import 'package:demandium_provider/util/core_export.dart';
+import 'package:panun_kaergar_provider/feature/booking_details/model/bookings_details_model.dart';
+import 'package:panun_kaergar_provider/helper/booking_helper.dart';
+import 'package:panun_kaergar_provider/util/core_export.dart';
 import 'package:get/get.dart';
 
 class BookingSummaryBreakdown extends StatelessWidget {

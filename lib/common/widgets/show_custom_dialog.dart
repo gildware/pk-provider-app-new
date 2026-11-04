@@ -1,6 +1,6 @@
-import 'package:demandium_provider/common/widgets/custom_loader.dart';
-import 'package:demandium_provider/helper/route_helper.dart';
-import 'package:demandium_provider/feature/profile/controller/user_controller.dart';
+import 'package:panun_kaergar_provider/common/widgets/custom_loader.dart';
+import 'package:panun_kaergar_provider/helper/route_helper.dart';
+import 'package:panun_kaergar_provider/feature/profile/controller/user_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 

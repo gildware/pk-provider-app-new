@@ -1,9 +1,9 @@
-import 'package:demandium_provider/common/repo/provider_cache_repo.dart';
-import 'package:demandium_provider/feature/dashboard/helper/dashboard_bundle_helper.dart';
-import 'package:demandium_provider/helper/error_logger.dart';
+import 'package:panun_kaergar_provider/common/repo/provider_cache_repo.dart';
+import 'package:panun_kaergar_provider/feature/dashboard/helper/dashboard_bundle_helper.dart';
+import 'package:panun_kaergar_provider/helper/error_logger.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:get/get.dart';
-import 'package:demandium_provider/util/core_export.dart';
+import 'package:panun_kaergar_provider/util/core_export.dart';
 
 class AuthController extends GetxController implements GetxService {
   final AuthRepo authRepo;
@@ -419,7 +419,6 @@ class AuthController extends GetxController implements GetxService {
       await Get.find<UserProfileController>().getProviderInfo();
       await authRepo.updateToken();
       Get.find<SplashController>().updateLanguage(true);
-      showCustomSnackBar('successfully_logged_in'.tr, type: ToasterMessageType.success);
     } catch (e, stack) {
       ErrorLogger.record(e, stack, reason: 'AuthController._completeProviderLogin');
     }

@@ -1,9 +1,9 @@
 import 'package:flutter/scheduler.dart';
 import 'package:get/get.dart';
-import 'package:demandium_provider/helper/booking_alert_watcher.dart';
-import 'package:demandium_provider/helper/booking_helper.dart';
-import 'package:demandium_provider/helper/booking_notification_constants.dart';
-import 'package:demandium_provider/util/core_export.dart';
+import 'package:panun_kaergar_provider/helper/booking_alert_watcher.dart';
+import 'package:panun_kaergar_provider/helper/booking_helper.dart';
+import 'package:panun_kaergar_provider/helper/booking_notification_constants.dart';
+import 'package:panun_kaergar_provider/util/core_export.dart';
 
 class BookingDetailsController extends GetxController implements GetxService{
   final BookingDetailsRepo bookingDetailsRepo;

@@ -1,4 +1,4 @@
-import 'package:demandium_provider/util/core_export.dart';
+import 'package:panun_kaergar_provider/util/core_export.dart';
 import 'package:get/get.dart';
 
 class LocalizationController extends GetxController implements GetxService {
@@ -130,7 +130,11 @@ class LocalizationController extends GetxController implements GetxService {
         _isLtr = _locale.languageCode != 'ar';
 
         Future.delayed(const Duration(milliseconds: 5), (){
-          Get.offAllNamed(RouteHelper.getSignInRoute("LogIn"));
+          if (Get.find<SplashController>().isShowOnboardingScreen()) {
+            Get.offNamed(RouteHelper.onBoardScreen);
+          } else {
+            Get.offAllNamed(RouteHelper.getSignInRoute("LogIn"));
+          }
           setLanguage(_locale, isInitial: true);
         });
       }

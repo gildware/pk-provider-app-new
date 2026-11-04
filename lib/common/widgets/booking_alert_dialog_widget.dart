@@ -1,5 +1,5 @@
-import 'package:demandium_provider/helper/booking_notification_action_handler.dart';
-import 'package:demandium_provider/util/core_export.dart';
+import 'package:panun_kaergar_provider/helper/booking_notification_action_handler.dart';
+import 'package:panun_kaergar_provider/util/core_export.dart';
 import 'package:get/get.dart';
 
 class BookingAlertDialogWidget extends StatefulWidget {

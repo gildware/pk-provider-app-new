@@ -1,8 +1,9 @@
-import 'package:demandium_provider/util/core_export.dart';
+import 'package:panun_kaergar_provider/util/core_export.dart';
 import 'package:get/get.dart';
 
 class ProviderReviewScreen extends StatefulWidget {
-  const ProviderReviewScreen({super.key});
+  final bool forceRefresh;
+  const ProviderReviewScreen({super.key, this.forceRefresh = false});
 
   @override
   State<ProviderReviewScreen> createState() => _ProviderReviewScreenState();
@@ -13,19 +14,22 @@ class _ProviderReviewScreenState extends State<ProviderReviewScreen> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (Get.isRegistered<ReviewController>()) {
-        Get.find<ReviewController>().getProviderReview(1);
+        Get.find<ReviewController>().getProviderReview(
+          1,
+          forceRefresh: true,
+        );
       }
     });
   }
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: CustomAppBar(title: 'reviews'.tr),
+      appBar: CustomAppBar(title: 'review'.tr),
       body: RefreshIndicator(
         color: Theme.of(context).primaryColorLight,
         backgroundColor: Theme.of(context).cardColor,
         onRefresh: () async {
-          await Get.find<ReviewController>().getProviderReview(1);
+          await Get.find<ReviewController>().getProviderReview(1, forceRefresh: true);
         },
         child: GetBuilder<ReviewController>(
           builder: (reviewController){
@@ -40,12 +44,12 @@ class _ProviderReviewScreenState extends State<ProviderReviewScreen> {
                     padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
                     child: Column(
                       children: [
-                        ReviewHeading(rating: reviewController.providerRating, showTitle: true,),
+                        ReviewSummarySection(
+                          rating: reviewController.providerRating,
+                          showTitle: true,
+                        ),
 
-                        const SizedBox(height: Dimensions.paddingSizeExtraLarge,),
-                        ReviewLinearChart(rating: reviewController.providerRating??Rating(ratingCount: 0,averageRating: 0,ratingGroupCount: [])),
-
-                        const SizedBox(height: Dimensions.paddingSizeLarge,),
+                        const SizedBox(height: Dimensions.paddingSizeDefault,),
                         Divider(height: 0.5, color: Theme.of(context).hintColor.withValues(alpha:0.5),),
                         const SizedBox(height: Dimensions.paddingSizeLarge,),
                         reviewController.providerReviewList !=null && reviewController.providerReviewList!.isNotEmpty? ListView.builder(

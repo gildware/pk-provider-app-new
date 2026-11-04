@@ -1,9 +1,10 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:demandium_provider/feature/splash/controller/splash_controller.dart';
-import 'package:demandium_provider/util/app_constants.dart';
-import 'package:demandium_provider/util/images.dart';
+import 'package:panun_kaergar_provider/feature/splash/controller/splash_controller.dart';
+import 'package:panun_kaergar_provider/feature/splash/controller/theme_controller.dart';
+import 'package:panun_kaergar_provider/util/app_constants.dart';
+import 'package:panun_kaergar_provider/util/images.dart';
 
 /// Resolves menu / branding icons from admin `mobile_app_icons` API or bundled assets.
 class MobileAppIconHelper {
@@ -36,8 +37,38 @@ class MobileAppIconHelper {
 
   static bool get _isDark => Get.isDarkMode;
 
+  /// Menu icons shipped as `{iconKey}_icon_light.png` / `{iconKey}_icon_dark.png`.
+  static const Set<String> themedMenuIconKeys = {
+    'profile',
+    'subscription',
+    'services',
+    'chat',
+    'settings',
+    'payment_info',
+    'notification_channel',
+    'withdraw_list',
+    'reports',
+    'advertisements',
+    'business_plan',
+    'help_support',
+    'about_us',
+    'terms',
+    'privacy_policy',
+    'cancellation_policy',
+    'refund_policy',
+    'other_pages',
+    'logout',
+  };
+
   /// Alias for parity with the customer app media URL resolver.
   static String? normalizeMediaUrl(String? value) => resolveMediaUrl(value);
+
+  static bool _isLocalDevHost(String host) {
+    final normalized = host.toLowerCase();
+    return normalized == 'localhost' ||
+        normalized == '127.0.0.1' ||
+        normalized.endsWith('.local');
+  }
 
   /// Turns API paths (/storage/...) or remote URLs into a URL the app can load.
   static String? resolveMediaUrl(String? value) {
@@ -61,33 +92,46 @@ class MobileAppIconHelper {
       return '$_apiBase/$trimmed';
     }
 
-    if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) {
-      try {
-        final parsed = Uri.parse(trimmed);
-        var path = parsed.path;
-        if (path.startsWith('/public/storage/')) {
-          path = path.replaceFirst('/public/storage/', '/storage/');
-        }
-        final storageIdx = path.indexOf('/storage/');
-        if (storageIdx >= 0) {
-          path = path.substring(storageIdx);
-          return '$_apiBase$path';
-        }
-      } catch (_) {
-        //
-      }
-      return trimmed;
-    }
-
     try {
       final parsed = Uri.parse(trimmed);
+      if (!parsed.hasScheme || !parsed.hasAuthority) {
+        return trimmed;
+      }
+
       var path = parsed.path;
       if (path.startsWith('/public/storage/')) {
         path = path.replaceFirst('/public/storage/', '/storage/');
       }
-      if (path.startsWith('/storage/')) {
+      if (path.startsWith('/storage/') || path.startsWith('/assets/')) {
         return '$_apiBase$path';
       }
+
+      final base = Uri.parse(AppConstants.baseUrl);
+      final host = parsed.host.toLowerCase();
+
+      if (_isLocalDevHost(host)) {
+        return Uri(
+          scheme: base.scheme,
+          host: base.host,
+          port: base.hasPort ? base.port : null,
+          path: path.isNotEmpty ? path : parsed.path,
+        ).toString();
+      }
+
+      if (host == base.host.toLowerCase()) {
+        if (parsed.port != base.port) {
+          return Uri(
+            scheme: base.scheme,
+            host: base.host,
+            port: base.hasPort ? base.port : null,
+            path: parsed.path,
+            query: parsed.query.isEmpty ? null : parsed.query,
+          ).toString();
+        }
+        return trimmed;
+      }
+
+      return trimmed;
     } catch (_) {
       //
     }
@@ -95,17 +139,35 @@ class MobileAppIconHelper {
     return trimmed;
   }
 
-  static String? remoteUrl(String key) {
-    final entry = _icons?[key];
+  static String? remoteUrl(String key) => remoteUrlForContext(null, key);
+
+  static String? remoteUrlForContext(BuildContext? context, String iconKey) {
+    final entry = _icons?[iconKey];
     if (entry == null) {
       return null;
     }
-    final raw = _isDark ? (entry['dark'] ?? entry['light']) : (entry['light'] ?? entry['dark']);
+    final isDark = context != null
+        ? Theme.of(context).brightness == Brightness.dark
+        : _isDark;
+    final raw = isDark ? (entry['dark'] ?? entry['light']) : (entry['light'] ?? entry['dark']);
     final resolved = resolveMediaUrl(raw);
     if (_isBundledDefaultIconPath(resolved)) {
       return null;
     }
     return resolved;
+  }
+
+  /// Bundled menu icon for the active theme (`{iconKey}_icon_light` / `_dark`).
+  static String bundledMenuIconAsset(
+    BuildContext context,
+    String iconKey,
+    String fallbackAsset,
+  ) {
+    if (iconKey.isEmpty || !themedMenuIconKeys.contains(iconKey)) {
+      return fallbackAsset;
+    }
+    final variant = Theme.of(context).brightness == Brightness.dark ? 'dark' : 'light';
+    return 'assets/images/${iconKey}_icon_$variant.png';
   }
 
   /// API default icons live under `mobile-app-defaults` and are already bundled in the app.
@@ -116,14 +178,35 @@ class MobileAppIconHelper {
     return url.contains('mobile-app-defaults/');
   }
 
-  static String? logoUrlForKey(String primaryKey) {
-    final custom = remoteUrl(primaryKey) ?? remoteUrl(legacyLogoKey);
-    if (custom != null && custom.isNotEmpty) {
-      return custom;
+  static String? _themedIconUrl(String iconKey, BuildContext context) {
+    final entry = _icons?[iconKey];
+    if (entry == null) {
+      return null;
     }
-    return resolveMediaUrl(
-      Get.find<SplashController>().configModel.content?.logoFullPath,
-    );
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final raw = isDark ? entry['dark'] : entry['light'];
+    if (raw == null || raw.isEmpty) {
+      return null;
+    }
+    final resolved = resolveMediaUrl(raw);
+    if (_isBundledDefaultIconPath(resolved)) {
+      return null;
+    }
+    return resolved;
+  }
+
+  static String? logoUrlForKey(String primaryKey, BuildContext context) {
+    final themed = _themedIconUrl(primaryKey, context) ??
+        _themedIconUrl(legacyLogoKey, context);
+    if (themed != null && themed.isNotEmpty) {
+      return themed;
+    }
+    if (Theme.of(context).brightness != Brightness.dark) {
+      return resolveMediaUrl(
+        Get.find<SplashController>().configModel.content?.logoFullPath,
+      );
+    }
+    return null;
   }
 
   /// Customer app logo used for admin support chat branding in the provider app.
@@ -135,21 +218,46 @@ class MobileAppIconHelper {
     return null;
   }
 
+  static bool isBundledAppLogo(String asset) {
+    return asset.endsWith('/logo.png') ||
+        asset.endsWith('/logo_light.png') ||
+        asset.endsWith('/logo_dark.png') ||
+        asset.endsWith('/logo_small_light.png') ||
+        asset.endsWith('/logo_small_dark.png') ||
+        asset.endsWith('/appbar_logo.png');
+  }
+
+  static String bundledLogoAsset(BuildContext context, String fallbackAsset) {
+    if (!isBundledAppLogo(fallbackAsset)) {
+      return fallbackAsset;
+    }
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    if (fallbackAsset.endsWith('/logo_small_light.png') ||
+        fallbackAsset.endsWith('/logo_small_dark.png') ||
+        fallbackAsset.endsWith('/appbar_logo.png')) {
+      return isDark ? Images.logoSmallDark : Images.logoSmallLight;
+    }
+    return isDark ? Images.logoDark : Images.logoLight;
+  }
+
   static Widget loginLogo({
     required double width,
     double? height,
     BoxFit fit = BoxFit.contain,
     bool useHero = false,
     String? heroTag,
+    /// Splash / cold start: show bundled asset only (no network, no flicker).
+    bool bundledOnly = false,
   }) {
     return _BrandedLogo(
       logoKey: loginLogoKey,
       width: width,
       height: height,
       fit: fit,
-      fallbackAsset: Images.logo,
+      fallbackAsset: Images.logoLight,
       useHero: useHero,
       heroTag: heroTag,
+      bundledOnly: bundledOnly,
     );
   }
 
@@ -163,7 +271,7 @@ class MobileAppIconHelper {
       width: width,
       height: height,
       fit: fit,
-      fallbackAsset: Images.logo,
+      fallbackAsset: Images.logoLight,
     );
   }
 
@@ -172,12 +280,12 @@ class MobileAppIconHelper {
     double? height,
     BoxFit fit = BoxFit.fitWidth,
   }) {
-    return _BrandedLogo(
-      logoKey: homeLogoKey,
+    return _BundledThemedLogo(
+      lightAsset: Images.logoSmallLight,
+      darkAsset: Images.logoSmallDark,
       width: width,
-      height: height,
+      height: height ?? width,
       fit: fit,
-      fallbackAsset: Images.appbarLogo,
     );
   }
 
@@ -212,13 +320,6 @@ class MobileAppIconHelper {
             urls.add(resolved);
           }
         }
-      }
-    }
-
-    for (final logoKey in [loginLogoKey, homeLogoKey]) {
-      final logo = logoUrlForKey(logoKey);
-      if (logo != null && logo.isNotEmpty) {
-        urls.add(logo);
       }
     }
 
@@ -260,6 +361,39 @@ class MobileAppIconHelper {
   }
 }
 
+class _BundledThemedLogo extends StatelessWidget {
+  final String lightAsset;
+  final String darkAsset;
+  final double width;
+  final double height;
+  final BoxFit fit;
+
+  const _BundledThemedLogo({
+    required this.lightAsset,
+    required this.darkAsset,
+    required this.width,
+    required this.height,
+    required this.fit,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return GetBuilder<ThemeController>(
+      builder: (_) {
+        final asset = Theme.of(context).brightness == Brightness.dark
+            ? darkAsset
+            : lightAsset;
+        return Image.asset(
+          asset,
+          width: width,
+          height: height,
+          fit: fit,
+        );
+      },
+    );
+  }
+}
+
 class _BrandedLogo extends StatelessWidget {
   final String logoKey;
   final double width;
@@ -268,6 +402,7 @@ class _BrandedLogo extends StatelessWidget {
   final String fallbackAsset;
   final bool useHero;
   final String? heroTag;
+  final bool bundledOnly;
 
   const _BrandedLogo({
     required this.logoKey,
@@ -277,31 +412,47 @@ class _BrandedLogo extends StatelessWidget {
     required this.fallbackAsset,
     this.useHero = false,
     this.heroTag,
+    this.bundledOnly = false,
   });
+
+  Widget _wrapHero(Widget child) {
+    if (!useHero) {
+      return child;
+    }
+    return Hero(
+      tag: heroTag ?? MobileAppIconHelper.heroTag,
+      child: child,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
-    return GetBuilder<SplashController>(
+    return GetBuilder<ThemeController>(
       builder: (_) {
         final h = height ?? width;
-        final remote = MobileAppIconHelper.logoUrlForKey(logoKey);
+        final asset = MobileAppIconHelper.bundledLogoAsset(context, fallbackAsset);
 
-        Widget child = _NetworkOrAssetImage(
-          url: remote,
-          width: width,
-          height: h,
-          fit: fit,
-          fallbackAsset: fallbackAsset,
-        );
-
-        if (useHero) {
-          child = Hero(
-            tag: heroTag ?? MobileAppIconHelper.heroTag,
-            child: child,
+        if (bundledOnly) {
+          return _wrapHero(
+            Image.asset(asset, width: width, height: h, fit: fit),
           );
         }
 
-        return child;
+        return GetBuilder<SplashController>(
+          builder: (_) {
+            final remote = MobileAppIconHelper.logoUrlForKey(logoKey, context);
+
+            return _wrapHero(
+              _NetworkOrAssetImage(
+                url: remote,
+                width: width,
+                height: h,
+                fit: fit,
+                fallbackAsset: asset,
+              ),
+            );
+          },
+        );
       },
     );
   }
@@ -326,18 +477,26 @@ class _BrandedIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GetBuilder<SplashController>(
-      builder: (_) {
+    return GetBuilder<ThemeController>(builder: (themeController) {
+      return GetBuilder<SplashController>(builder: (_) {
+        final asset = MobileAppIconHelper.bundledMenuIconAsset(
+          context,
+          iconKey,
+          fallbackAsset,
+        );
+        final url = MobileAppIconHelper.remoteUrlForContext(context, iconKey);
+
         return _NetworkOrAssetImage(
-          url: MobileAppIconHelper.remoteUrl(iconKey),
+          key: ValueKey('$iconKey-${themeController.darkTheme}-$url-$asset'),
+          url: url,
           width: width,
           height: height,
           fit: fit,
-          fallbackAsset: fallbackAsset,
+          fallbackAsset: asset,
           color: color,
         );
-      },
-    );
+      });
+    });
   }
 }
 
@@ -350,6 +509,7 @@ class _NetworkOrAssetImage extends StatelessWidget {
   final Color? color;
 
   const _NetworkOrAssetImage({
+    super.key,
     required this.url,
     required this.width,
     required this.height,
@@ -383,7 +543,13 @@ class _NetworkOrAssetImage extends StatelessWidget {
         if (wasSynchronouslyLoaded || frame != null) {
           return child;
         }
-        return SizedBox(width: width, height: height);
+        return Image.asset(
+          fallbackAsset,
+          width: width,
+          height: height,
+          fit: fit,
+          color: color,
+        );
       },
       errorBuilder: (_, error, stack) => Image.asset(
         fallbackAsset,

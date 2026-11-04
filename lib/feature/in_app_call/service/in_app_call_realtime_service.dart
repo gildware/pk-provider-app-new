@@ -1,8 +1,8 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:demandium_provider/feature/in_app_call/model/in_app_call_model.dart';
-import 'package:demandium_provider/helper/api_url_helper.dart';
+import 'package:panun_kaergar_provider/feature/in_app_call/model/in_app_call_model.dart';
+import 'package:panun_kaergar_provider/helper/api_url_helper.dart';
 import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 import 'package:pusher_client/pusher_client.dart';

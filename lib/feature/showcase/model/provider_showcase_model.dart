@@ -1,4 +1,4 @@
-import 'package:demandium_provider/helper/mobile_app_icon_helper.dart';
+import 'package:panun_kaergar_provider/helper/mobile_app_icon_helper.dart';
 
 class ProviderShowcaseItem {
   String? id;

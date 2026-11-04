@@ -1,6 +1,6 @@
-import 'package:demandium_provider/feature/payments/model/provider_payments_model.dart';
-import 'package:demandium_provider/feature/payments/repo/payments_repo.dart';
-import 'package:demandium_provider/util/core_export.dart';
+import 'package:panun_kaergar_provider/feature/payments/model/provider_payments_model.dart';
+import 'package:panun_kaergar_provider/feature/payments/repo/payments_repo.dart';
+import 'package:panun_kaergar_provider/util/core_export.dart';
 import 'package:get/get.dart';
 
 enum ProviderPaymentSubTab {

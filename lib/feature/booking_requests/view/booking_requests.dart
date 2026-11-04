@@ -1,8 +1,8 @@
 
 import 'package:get/get.dart';
-import 'package:demandium_provider/helper/booking_list_filter_tabs.dart';
-import 'package:demandium_provider/helper/get_di.dart' as di;
-import 'package:demandium_provider/util/core_export.dart';
+import 'package:panun_kaergar_provider/helper/booking_list_filter_tabs.dart';
+import 'package:panun_kaergar_provider/helper/get_di.dart' as di;
+import 'package:panun_kaergar_provider/util/core_export.dart';
 
 class BookingRequestScreen extends StatefulWidget {
   const BookingRequestScreen({super.key});
@@ -132,7 +132,7 @@ class _BookingRequestListState extends State<BookingRequestList> {
       return GetBuilder<BookingRequestController>(
         id: BookingRequestController.bookingListUpdateId,
         builder: (bookingRequestController){
-        return userProfileController.isPendingAdminVerification ?
+        return userProfileController.isPendingAdminVerification && bookingRequestController.bookingStatus != 'all' ?
         Center(
           child: SizedBox(
             height: Get.height * 0.7,

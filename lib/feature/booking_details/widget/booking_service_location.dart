@@ -1,9 +1,9 @@
-import 'package:demandium_provider/feature/booking_details/widget/regular_booking/booking_overview_kv_row.dart';
-import 'package:demandium_provider/feature/booking_details/widget/update_service_location_widget.dart';
-import 'package:demandium_provider/helper/extension_helper.dart';
+import 'package:panun_kaergar_provider/feature/booking_details/widget/regular_booking/booking_overview_kv_row.dart';
+import 'package:panun_kaergar_provider/feature/booking_details/widget/update_service_location_widget.dart';
+import 'package:panun_kaergar_provider/helper/extension_helper.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:get/get.dart';
-import 'package:demandium_provider/util/core_export.dart';
+import 'package:panun_kaergar_provider/util/core_export.dart';
 
 class BookingServiceLocation extends StatelessWidget {
   final BookingDetailsContent bookingDetails;

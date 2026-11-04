@@ -1,6 +1,6 @@
-import 'package:demandium_provider/common/model/booking_status_ui_model.dart';
-import 'package:demandium_provider/helper/booking_status_variant_colors.dart';
-import 'package:demandium_provider/util/core_export.dart';
+import 'package:panun_kaergar_provider/common/model/booking_status_ui_model.dart';
+import 'package:panun_kaergar_provider/helper/booking_status_variant_colors.dart';
+import 'package:panun_kaergar_provider/util/core_export.dart';
 import 'package:get/get.dart';
 
 Color bookingStatusBadgeBackgroundColor(

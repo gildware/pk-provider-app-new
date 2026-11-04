@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:get/get.dart';
-import 'package:demandium_provider/helper/route_helper.dart';
+import 'package:panun_kaergar_provider/helper/route_helper.dart';
 
 /// Defers [action] until after the current frame so Navigator is not locked.
 void runAfterFrame(void Function() action) {

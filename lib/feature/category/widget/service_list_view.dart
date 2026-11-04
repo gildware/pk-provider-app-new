@@ -1,4 +1,4 @@
-import 'package:demandium_provider/util/core_export.dart';
+import 'package:panun_kaergar_provider/util/core_export.dart';
 import 'package:get/get.dart';
 
 class ServiceListView extends StatelessWidget {
@@ -9,15 +9,10 @@ class ServiceListView extends StatelessWidget {
   Widget build(BuildContext context) {
     return serviceList.isNotEmpty? Expanded(
       child: GridView.builder(
-        padding:EdgeInsets.zero,
+        padding: EdgeInsets.zero,
         itemCount: serviceList.length,
-        itemBuilder: (context,index)=> ServiceItem(service: serviceList[index]),
-        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisSpacing: 0,
-          mainAxisSpacing: 5,
-          mainAxisExtent: 245,
-          crossAxisCount: ResponsiveHelper.isTab(context) ? 4 : 2,
-        ),
+        itemBuilder: (context, index) => ServiceItem(service: serviceList[index]),
+        gridDelegate: ServiceCardLayout.gridDelegate(context),
         physics: const BouncingScrollPhysics(),
       ),
     ) : Expanded(

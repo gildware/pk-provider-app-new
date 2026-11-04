@@ -1,10 +1,12 @@
-import 'package:demandium_provider/feature/settings/business/controller/company_identity_controller.dart';
-import 'package:demandium_provider/feature/settings/business/controller/identity_controller.dart';
-import 'package:demandium_provider/helper/error_logger.dart';
+import 'package:panun_kaergar_provider/feature/settings/business/controller/company_identity_controller.dart';
+import 'package:panun_kaergar_provider/feature/settings/business/controller/identity_controller.dart';
+import 'package:panun_kaergar_provider/helper/error_logger.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:get/get.dart';
-import 'package:demandium_provider/util/core_export.dart';
-import 'package:demandium_provider/feature/profile/model/provider_model.dart';
+import 'package:panun_kaergar_provider/util/core_export.dart';
+import 'package:panun_kaergar_provider/feature/profile/model/provider_model.dart';
+import 'package:panun_kaergar_provider/feature/payments/controller/payments_controller.dart';
+import 'package:panun_kaergar_provider/feature/payments/helper/provider_net_balance_helper.dart';
 
 
 
@@ -442,12 +444,28 @@ class UserProfileController extends GetxController implements GetxService{
           _syncPendingBrandingPreviewsFromModel();
           _clearPendingBrandingPreviewsIfNotPending();
 
-          final payablePercentage = getOverflowPercent(
-            double.tryParse(_providerModel?.content?.providerInfo?.owner?.account?.accountPayable ?? '0') ?? 0,
-            double.tryParse(_providerModel?.content?.providerInfo?.owner?.account?.accountReceivable ?? '0') ?? 0,
-            Get.find<SplashController>().configModel.content?.maxCashInHandLimit ?? 0,
-          );
+          if (Get.isRegistered<QuestionnaireController>()) {
+            Get.find<QuestionnaireController>().applyOverviewStatus(
+              isFilled: _providerModel?.content?.questionnaireIsFilled == true,
+              answeredCount: _providerModel?.content?.questionnaireAnsweredCount ?? 0,
+              questionCount: _providerModel?.content?.questionnaireQuestionCount ?? 0,
+            );
+          }
 
+          if (Get.isRegistered<AgreementController>()) {
+            Get.find<AgreementController>().applyOverviewStatus(
+              hasSigned: _providerModel?.content?.hasSignedAgreement == true,
+              signedPdfUrl: _providerModel?.content?.agreementSignedPdfUrl,
+              signatureUrl: _providerModel?.content?.agreementSignatureUrl,
+              templatePdfUrl: _providerModel?.content?.agreementTemplatePdfUrl,
+            );
+          }
+
+          if (Get.isRegistered<PaymentsController>()) {
+            await Get.find<PaymentsController>().loadOverview();
+          }
+
+          final payablePercentage = getNetBalanceCashLimitPercent();
           hideOverflowDialog(payablePercentage: payablePercentage, hideDialog: false);
 
           companyNameController!.text = _providerModel?.content?.providerInfo?.companyName ?? '';
@@ -1172,6 +1190,19 @@ class UserProfileController extends GetxController implements GetxService{
      double percentage = (amount / maxAmount) * 100;
      return percentage;
    }
+
+  /// Cash-limit warning level from net balance (matches backend `cash_limit_status`).
+  double getNetBalanceCashLimitPercent() {
+    final status = _providerModel?.content?.providerInfo?.cashLimitStatus;
+    if (status == '100_percent') return 100;
+    if (status == '80_percent') return 80;
+
+    final netDue = ProviderNetBalanceHelper.payableDisplayAmount;
+    final maxAmount = Get.find<SplashController>().configModel.content?.maxCashInHandLimit ?? 0;
+    if (maxAmount <= 0 || netDue <= 0) return 0;
+
+    return (netDue / maxAmount) * 100;
+  }
 
   double getTransactionAmountAmount(double payable, double receivable) {
     double amount = 0;

@@ -1,7 +1,7 @@
 import 'package:get/get.dart';
-import 'package:demandium_provider/feature/service_details/model/service_details_model.dart';
-import 'package:demandium_provider/feature/splash/controller/splash_controller.dart';
-import 'package:demandium_provider/helper/config_helper.dart';
+import 'package:panun_kaergar_provider/feature/service_details/model/service_details_model.dart';
+import 'package:panun_kaergar_provider/feature/splash/controller/splash_controller.dart';
+import 'package:panun_kaergar_provider/helper/config_helper.dart';
 
 
  class PriceConverter {
@@ -66,18 +66,23 @@ import 'package:demandium_provider/helper/config_helper.dart';
        discountAmountType = serviceDiscount.discount!.discountAmountType!;
      }
 
-     return Discount(discountAmount: discountAmount, discountAmountType: discountAmountType);
+     return Discount(
+       discountAmount: discountAmount,
+       discountAmountType: discountAmountType,
+       minPurchase: serviceDiscount?.discount?.minPurchase,
+     );
    }
 
    static Discount discountCalculation(ServiceModel service, {bool addCampaign = false}) {
      double? discountAmount = 0;
      String? discountAmountType;
+     double? minPurchasePrice;
 
      if(service.serviceDiscount != null && service.serviceDiscount!.isNotEmpty) {
 
        Discount discount =  _getDiscount(service.serviceDiscount, discountAmount, discountAmountType);
        discountAmount = discount.discountAmount;
-
+       minPurchasePrice = discount.minPurchase;
        discountAmountType = discount.discountAmountType;
 
      }else if(service.campaignDiscount != null && service.campaignDiscount!.isNotEmpty && addCampaign) {
@@ -85,8 +90,13 @@ import 'package:demandium_provider/helper/config_helper.dart';
        Discount discount =  _getDiscount(service.campaignDiscount, discountAmount, discountAmountType);
        discountAmount = discount.discountAmount;
        discountAmountType = discount.discountAmountType;
+       minPurchasePrice = discount.minPurchase;
      }
-     return Discount(discountAmount: discountAmount, discountAmountType: discountAmountType);
+     return Discount(
+       discountAmount: discountAmount,
+       discountAmountType: discountAmountType,
+       minPurchase: minPurchasePrice,
+     );
    }
 
    static String longToShortPrice(double amount){

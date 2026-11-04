@@ -1,7 +1,7 @@
-import 'package:demandium_provider/helper/extension_helper.dart';
+import 'package:panun_kaergar_provider/helper/extension_helper.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:get/get.dart';
-import 'package:demandium_provider/util/core_export.dart';
+import 'package:panun_kaergar_provider/util/core_export.dart';
 
 
 class SettingBottomSheet extends StatelessWidget {

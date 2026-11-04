@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:demandium_provider/theme/theme_palette.dart';
+import 'package:panun_kaergar_provider/theme/theme_palette.dart';
 
 abstract final class AppTextTheme {
   static TextTheme get light {

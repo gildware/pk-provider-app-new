@@ -1,8 +1,8 @@
 import 'dart:async';
 
-import 'package:demandium_provider/common/model/api_response_model.dart';
-import 'package:demandium_provider/helper/error_logger.dart';
-import 'package:demandium_provider/util/core_export.dart';
+import 'package:panun_kaergar_provider/common/model/api_response_model.dart';
+import 'package:panun_kaergar_provider/helper/error_logger.dart';
+import 'package:panun_kaergar_provider/util/core_export.dart';
 import 'package:get/get.dart';
 
 class DataSyncHelper {

@@ -1,6 +1,6 @@
 import 'package:get/get.dart';
-import 'package:demandium_provider/util/core_export.dart';
-import 'package:demandium_provider/feature/profile/widgets/profile_header.dart';
+import 'package:panun_kaergar_provider/util/core_export.dart';
+import 'package:panun_kaergar_provider/feature/profile/widgets/profile_header.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -79,6 +79,20 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     child: ProfileCardItem(
                       title: 'business_settings',
                       leadingIcon: Icons.storefront_outlined,
+                    ),
+                  ),
+                  GestureDetector(
+                    onTap: () => Get.toNamed(RouteHelper.getQuestionnaireRoute()),
+                    child: ProfileCardItem(
+                      title: 'questionnaire_title',
+                      leadingIcon: Icons.tune_rounded,
+                    ),
+                  ),
+                  GestureDetector(
+                    onTap: () => Get.toNamed(RouteHelper.getAgreementRoute()),
+                    child: ProfileCardItem(
+                      title: 'service_provider_agreement',
+                      leadingIcon: Icons.draw_rounded,
                     ),
                   ),
                   GestureDetector(

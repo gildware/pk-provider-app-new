@@ -1,6 +1,6 @@
 import 'package:get/get.dart';
-import 'package:demandium_provider/feature/payments/model/provider_payments_model.dart';
-import 'package:demandium_provider/util/core_export.dart';
+import 'package:panun_kaergar_provider/feature/payments/model/provider_payments_model.dart';
+import 'package:panun_kaergar_provider/util/core_export.dart';
 
 class NetBalanceCardWidget extends StatelessWidget {
   final ProviderPaymentsNetBalance? net;
@@ -15,7 +15,10 @@ class NetBalanceCardWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final direction = net?.direction ?? 'settled';
-    Color netColor = Theme.of(context).primaryColor;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    Color netColor = direction == 'settled' && isDark
+        ? Theme.of(context).colorScheme.onSurface
+        : Theme.of(context).primaryColor;
     String? netHint;
     if (direction == 'company_pays_provider') {
       netColor = Colors.green;
@@ -25,7 +28,11 @@ class NetBalanceCardWidget extends StatelessWidget {
       netHint = 'provider_has_to_pay_to_company'.tr;
     }
 
-    final config = Get.find<SplashController>().configModel.content;
+    final title = direction == 'provider_pays_company'
+        ? 'payable_balance'.tr
+        : direction == 'company_pays_provider'
+            ? 'receivable_balance'.tr
+            : 'net_balance'.tr;
 
     return Container(
       width: double.infinity,
@@ -39,7 +46,7 @@ class NetBalanceCardWidget extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           Text(
-            'net_balance'.tr,
+            title,
             textAlign: TextAlign.center,
             style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeDefault),
           ),
@@ -57,15 +64,18 @@ class NetBalanceCardWidget extends StatelessWidget {
               style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: netColor),
             ),
           ],
-          if (showActions && net?.canRequestAmount == true && (net?.requestMaxAmount ?? 0) > 0) ...[
-            const SizedBox(height: Dimensions.paddingSizeDefault),
-            CustomButton(
-              width: 220,
-              height: 40,
-              btnTxt: 'request_amount'.tr,
-              onPressed: () => Get.to(() => WithdrawRequestScreen(amount: net!.requestMaxAmount)),
+          if (net?.payIsAdvance == true && (net?.canPay ?? false)) ...[
+            const SizedBox(height: 4),
+            Text(
+              'pay_settlement_advance_hint'.tr,
+              textAlign: TextAlign.center,
+              style: robotoRegular.copyWith(
+                fontSize: Dimensions.fontSizeSmall,
+                color: Theme.of(context).hintColor,
+              ),
             ),
-          ] else if (showActions && net?.canPay == true && (net?.payMaxAmount ?? 0) > 0) ...[
+          ],
+          if (showActions && direction == 'provider_pays_company' && net?.canPay == true && (net?.payMaxAmount ?? 0) > 0) ...[
             const SizedBox(height: Dimensions.paddingSizeDefault),
             CustomButton(
               width: 220,
@@ -73,23 +83,21 @@ class NetBalanceCardWidget extends StatelessWidget {
               btnTxt: 'pay_now'.tr,
               onPressed: () {
                 final payMax = net!.payMaxAmount ?? 0;
-                if (config?.digitalPayment == 0) {
-                  showCustomSnackBar('no_payment_option_available'.tr);
-                  return;
-                }
-                final minimumPayable = config?.minimumPayableAmount ?? 0;
-                if (minimumPayable > payMax) {
-                  showCustomSnackBar('${'minimum_payable_amount'.tr} ${PriceConverter.convertPrice(minimumPayable)}');
-                  return;
-                }
-                showModalBottomSheet(
-                  context: context,
-                  useRootNavigator: true,
-                  isScrollControlled: true,
-                  backgroundColor: Colors.transparent,
-                  builder: (sheetContext) => PaymentMethodDialog(amount: payMax),
+                final minimumPayable =
+                    Get.find<SplashController>().configModel.content?.minimumPayableAmount ?? 0;
+                ProviderPayAmountBottomSheet.show(
+                  maxAmount: payMax,
+                  minimumAmount: minimumPayable,
                 );
               },
+            ),
+          ] else if (showActions && direction == 'company_pays_provider' && net?.canRequestAmount == true && (net?.requestMaxAmount ?? 0) > 0) ...[
+            const SizedBox(height: Dimensions.paddingSizeDefault),
+            CustomButton(
+              width: 220,
+              height: 40,
+              btnTxt: 'request_amount'.tr,
+              onPressed: () => Get.to(() => WithdrawRequestScreen(amount: net!.requestMaxAmount)),
             ),
           ],
         ],

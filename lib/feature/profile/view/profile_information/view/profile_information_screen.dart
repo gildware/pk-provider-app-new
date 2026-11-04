@@ -1,9 +1,9 @@
-import 'package:demandium_provider/feature/profile/view/profile_information/widgets/address_info_tab.dart';
-import 'package:demandium_provider/feature/profile/view/profile_information/widgets/company_identification_tab.dart';
-import 'package:demandium_provider/feature/profile/view/profile_information/widgets/company_info_tab.dart';
-import 'package:demandium_provider/feature/profile/view/profile_information/widgets/contact_identification_tab.dart';
-import 'package:demandium_provider/feature/profile/view/profile_information/widgets/contact_person_info_tab.dart';
-import 'package:demandium_provider/util/core_export.dart';
+import 'package:panun_kaergar_provider/feature/profile/view/profile_information/widgets/address_info_tab.dart';
+import 'package:panun_kaergar_provider/feature/profile/view/profile_information/widgets/company_identification_tab.dart';
+import 'package:panun_kaergar_provider/feature/profile/view/profile_information/widgets/company_info_tab.dart';
+import 'package:panun_kaergar_provider/feature/profile/view/profile_information/widgets/contact_identification_tab.dart';
+import 'package:panun_kaergar_provider/feature/profile/view/profile_information/widgets/contact_person_info_tab.dart';
+import 'package:panun_kaergar_provider/util/core_export.dart';
 import 'package:get/get.dart';
 
 class ProfileInformationScreen extends StatefulWidget {

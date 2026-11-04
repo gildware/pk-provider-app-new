@@ -1,5 +1,5 @@
-import 'package:demandium_provider/feature/settings/business/widget/business_info_tab_item_widget.dart';
-import 'package:demandium_provider/util/core_export.dart';
+import 'package:panun_kaergar_provider/feature/settings/business/widget/business_info_tab_item_widget.dart';
+import 'package:panun_kaergar_provider/util/core_export.dart';
 import 'package:get/get.dart';
 
 class CompanyInfoTab extends StatefulWidget {

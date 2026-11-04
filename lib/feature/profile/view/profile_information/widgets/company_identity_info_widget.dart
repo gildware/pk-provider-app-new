@@ -1,6 +1,6 @@
-import 'package:demandium_provider/feature/profile/view/profile_information/widgets/profile_image_preview_box.dart';
-import 'package:demandium_provider/feature/settings/business/controller/company_identity_controller.dart';
-import 'package:demandium_provider/util/core_export.dart';
+import 'package:panun_kaergar_provider/feature/profile/view/profile_information/widgets/profile_image_preview_box.dart';
+import 'package:panun_kaergar_provider/feature/settings/business/controller/company_identity_controller.dart';
+import 'package:panun_kaergar_provider/util/core_export.dart';
 import 'package:get/get.dart';
 
 class CompanyIdentityInfoWidget extends StatelessWidget {

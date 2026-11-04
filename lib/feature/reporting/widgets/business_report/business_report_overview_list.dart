@@ -1,5 +1,5 @@
-import 'package:demandium_provider/util/core_export.dart';
-import 'package:demandium_provider/feature/reporting/model/business_report_overview_model.dart';
+import 'package:panun_kaergar_provider/util/core_export.dart';
+import 'package:panun_kaergar_provider/feature/reporting/model/business_report_overview_model.dart';
 import 'package:get/get.dart';
 
 class BusinessReportOverviewListView extends StatelessWidget {

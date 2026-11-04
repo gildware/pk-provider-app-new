@@ -1,4 +1,4 @@
-import 'package:demandium_provider/feature/category/model/sub_category_model.dart';
+import 'package:panun_kaergar_provider/feature/category/model/sub_category_model.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

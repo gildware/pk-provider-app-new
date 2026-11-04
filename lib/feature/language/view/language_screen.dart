@@ -1,5 +1,5 @@
 import 'package:get/get.dart';
-import 'package:demandium_provider/util/core_export.dart';
+import 'package:panun_kaergar_provider/util/core_export.dart';
 
 class ChooseLanguageScreen extends StatefulWidget {
   const ChooseLanguageScreen({super.key});
@@ -102,7 +102,11 @@ class _ChooseLanguageScreenState extends State<ChooseLanguageScreen> {
                       ), isInitial: true);
                       Get.find<SplashController>().getConfigData();
 
-                      Get.offNamed(RouteHelper.signIn);
+                      if (Get.find<SplashController>().isShowOnboardingScreen()) {
+                        Get.offNamed(RouteHelper.onBoardScreen);
+                      } else {
+                        Get.offNamed(RouteHelper.signIn);
+                      }
                     }else {
                       showCustomSnackBar('select_a_language'.tr, type: ToasterMessageType.info);
                     }

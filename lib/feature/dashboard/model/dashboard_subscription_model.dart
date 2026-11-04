@@ -1,3 +1,4 @@
+import 'package:panun_kaergar_provider/helper/string_case_extension.dart';
 class DashboardSubscriptionModel {
   String? id;
   String? providerId;
@@ -79,7 +80,7 @@ class SubCategory {
   SubCategory.fromJson(Map<String, dynamic> json) {
     id = json['id'];
     parentId = json['parent_id'];
-    name = json['name'];
+    name = titleCaseFromJson(json['name']);
     image = json['image'];
     description = json['description'];
     isActive = int.parse(json['is_active'].toString());

@@ -1,9 +1,9 @@
 import 'dart:async';
-import 'package:demandium_provider/feature/notifications/widget/notification_shimmer.dart';
-import 'package:demandium_provider/feature/notifications/widget/notification_avatar.dart';
-import 'package:demandium_provider/feature/notifications/model/notofication_model.dart';
+import 'package:panun_kaergar_provider/feature/notifications/widget/notification_shimmer.dart';
+import 'package:panun_kaergar_provider/feature/notifications/widget/notification_avatar.dart';
+import 'package:panun_kaergar_provider/feature/notifications/model/notofication_model.dart';
 import 'package:get/get.dart';
-import 'package:demandium_provider/util/core_export.dart';
+import 'package:panun_kaergar_provider/util/core_export.dart';
 
 
 class NotificationScreen extends StatefulWidget {

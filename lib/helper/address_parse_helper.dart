@@ -1,10 +1,15 @@
-import 'package:demandium_provider/feature/booking_details/model/bookings_details_model.dart';
-import 'package:demandium_provider/feature/location/model/address_format.dart';
+import 'package:panun_kaergar_provider/feature/booking_details/model/bookings_details_model.dart';
+import 'package:panun_kaergar_provider/feature/location/model/address_format.dart';
+import 'package:panun_kaergar_provider/helper/plus_code_helper.dart';
 
 class AddressParseHelper {
   static bool _isPlusCode(String value) {
-    return RegExp(r'^[A-Z0-9]{4}\+[A-Z0-9]{2,3}$', caseSensitive: false).hasMatch(value.trim());
+    return RegExp(r'^[A-Z0-9]{4,8}\+[A-Z0-9]{2,7}$', caseSensitive: false)
+        .hasMatch(value.trim());
   }
+
+  /// Removes Plus Codes so only the human-readable address parts remain.
+  static String stripPlusCodes(String? address) => PlusCodeHelper.strip(address);
 
   static void applyComponents(ServiceAddress address, List<AddressComponents>? components) {
     if (components == null) return;
@@ -101,7 +106,7 @@ class AddressParseHelper {
     required ServiceAddress address,
     required void Function(String town, String city, String pincode, String formatted) onApply,
   }) {
-    final formatted = address.address?.trim() ?? '';
+    final formatted = stripPlusCodes(address.address);
     var town = resolveTown(address);
     var city = address.city?.trim() ?? '';
     var pincode = address.zipCode?.trim() ?? '';

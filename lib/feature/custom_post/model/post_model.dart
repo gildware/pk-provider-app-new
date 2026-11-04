@@ -1,5 +1,6 @@
-import 'package:demandium_provider/feature/booking_details/model/bookings_details_model.dart';
-import 'package:demandium_provider/feature/service_details/model/service_details_model.dart';
+import 'package:panun_kaergar_provider/feature/booking_details/model/bookings_details_model.dart';
+import 'package:panun_kaergar_provider/feature/service_details/model/service_details_model.dart';
+import 'package:panun_kaergar_provider/helper/string_case_extension.dart';
 
 class PostModel {
   String? responseCode;
@@ -239,7 +240,7 @@ class Service {
 
   Service.fromJson(Map<String, dynamic> json) {
     id = json['id'];
-    name = json['name'];
+    name = titleCaseFromJson(json['name']);
     shortDescription = json['short_description'];
     description = json['description'];
     coverImage = json['cover_image'];
@@ -433,7 +434,7 @@ class Category {
   Category.fromJson(Map<String, dynamic> json) {
     id = json['id'];
     parentId = json['parent_id'];
-    name = json['name'];
+    name = titleCaseFromJson(json['name']);
     image = json['image'];
     position = int.tryParse(json['position'].toString());
     description = json['description'];
@@ -486,7 +487,7 @@ class SubCategory {
   SubCategory.fromJson(Map<String, dynamic> json) {
     id = json['id'];
     parentId = json['parent_id'];
-    name = json['name'];
+    name = titleCaseFromJson(json['name']);
     image = json['image'];
     position = int.tryParse(json['position'].toString());
     description = json['description'];

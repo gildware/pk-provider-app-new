@@ -1,9 +1,9 @@
-import 'package:demandium_provider/common/widgets/app_bar.dart';
-import 'package:demandium_provider/feature/splash/controller/splash_controller.dart';
-import 'package:demandium_provider/helper/extension_helper.dart';
-import 'package:demandium_provider/util/dimensions.dart';
-import 'package:demandium_provider/util/images.dart';
-import 'package:demandium_provider/util/styles.dart';
+import 'package:panun_kaergar_provider/common/widgets/app_bar.dart';
+import 'package:panun_kaergar_provider/feature/splash/controller/splash_controller.dart';
+import 'package:panun_kaergar_provider/helper/extension_helper.dart';
+import 'package:panun_kaergar_provider/util/dimensions.dart';
+import 'package:panun_kaergar_provider/util/images.dart';
+import 'package:panun_kaergar_provider/util/styles.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:url_launcher/url_launcher.dart';

@@ -1,6 +1,6 @@
-import 'package:demandium_provider/feature/tutorial/controller/tutorial_controller.dart';
+import 'package:panun_kaergar_provider/feature/tutorial/controller/tutorial_controller.dart';
 import 'package:get/get.dart';
-import 'package:demandium_provider/util/core_export.dart';
+import 'package:panun_kaergar_provider/util/core_export.dart';
 import 'package:showcaseview/showcaseview.dart';
 
 
@@ -113,7 +113,9 @@ class _AllServicesScreenState extends State<AllServicesScreen> {
                                 children: [
                                   CategoryItem(
                                     index: index,
-                                    image: allServiceController.serviceCategoryList?[index].imageFullPath.toString() ?? "",
+                                    cacheKey: allServiceController.serviceCategoryList?[index].id ?? '$index',
+                                    resolveImageUrl: () =>
+                                        allServiceController.serviceCategoryList?[index].resolvedImageUrl ?? '',
                                     title: allServiceController.serviceCategoryList?[index].name.toString() ??"",
                                     selectedCategory:  allServiceController.serviceCategoryList?[allServiceController
                                         .selectedCategory].name.toString() ??"",

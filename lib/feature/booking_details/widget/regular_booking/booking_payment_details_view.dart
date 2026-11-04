@@ -1,8 +1,8 @@
-import 'package:demandium_provider/feature/booking_details/widget/regular_booking/booking_overview_kv_row.dart';
-import 'package:demandium_provider/feature/booking_details/widget/regular_booking/booking_payment_history_view.dart';
-import 'package:demandium_provider/feature/booking_details/widget/regular_booking/record_payment_bottom_sheet.dart';
-import 'package:demandium_provider/helper/booking_helper.dart';
-import 'package:demandium_provider/util/core_export.dart';
+import 'package:panun_kaergar_provider/feature/booking_details/widget/regular_booking/booking_overview_kv_row.dart';
+import 'package:panun_kaergar_provider/feature/booking_details/widget/regular_booking/booking_payment_history_view.dart';
+import 'package:panun_kaergar_provider/feature/booking_details/widget/regular_booking/record_payment_bottom_sheet.dart';
+import 'package:panun_kaergar_provider/helper/booking_helper.dart';
+import 'package:panun_kaergar_provider/util/core_export.dart';
 import 'package:get/get.dart';
 
 /// Payment summary for the Payments tab on booking details.
@@ -72,6 +72,12 @@ class BookingPaymentDetailsView extends StatelessWidget {
                       value: PriceConverter.convertPrice(pendingRefund, isShowLongPrice: true),
                       valueStyle: robotoMedium.copyWith(color: Colors.orange.shade800),
                     ),
+                  if ((payment.compensatedAmount ?? 0) > 0.009)
+                    BookingOverviewKvRow(
+                      title: 'compensation'.tr,
+                      value: PriceConverter.convertPrice(payment.compensatedAmount ?? 0, isShowLongPrice: true),
+                      valueStyle: robotoMedium.copyWith(color: Theme.of(context).colorScheme.primary),
+                    ),
                   BookingOverviewKvRow(
                     title: 'final_booking_amount'.tr,
                     value: PriceConverter.convertPrice(finalAmount, isShowLongPrice: true),
@@ -106,6 +112,12 @@ class BookingPaymentDetailsView extends StatelessWidget {
                       title: 'pending_refund'.tr,
                       value: PriceConverter.convertPrice(pendingRefund, isShowLongPrice: true),
                       valueStyle: robotoMedium.copyWith(color: Colors.orange.shade800),
+                    ),
+                  if ((payment.compensatedAmount ?? 0) > 0.009)
+                    BookingOverviewKvRow(
+                      title: 'compensation'.tr,
+                      value: PriceConverter.convertPrice(payment.compensatedAmount ?? 0, isShowLongPrice: true),
+                      valueStyle: robotoMedium.copyWith(color: Theme.of(context).colorScheme.primary),
                     ),
                   BookingOverviewKvRow(
                     title: 'due_balance'.tr,

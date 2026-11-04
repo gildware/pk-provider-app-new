@@ -1,3 +1,38 @@
+import 'dart:convert';
+
+import 'package:panun_kaergar_provider/feature/service_details/model/service_overview_content_model.dart';
+import 'package:panun_kaergar_provider/helper/string_case_extension.dart';
+
+ServiceOverviewContent? parseServiceOverviewContent(dynamic raw) {
+  if (raw == null) {
+    return null;
+  }
+
+  Map<String, dynamic>? map;
+  if (raw is Map) {
+    map = Map<String, dynamic>.from(raw);
+  } else if (raw is String && raw.trim().isNotEmpty) {
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is Map) {
+        map = Map<String, dynamic>.from(decoded);
+      }
+    } catch (_) {
+      return null;
+    }
+  }
+
+  if (map == null || map.isEmpty) {
+    return null;
+  }
+
+  try {
+    return ServiceOverviewContent.fromJson(map);
+  } catch (_) {
+    return null;
+  }
+}
+
 class ServiceDetailsModel {
   String? responseCode;
   String? message;
@@ -47,9 +82,13 @@ class ServiceModel {
   String? createdAt;
   String? updatedAt;
   List<VariationsReactFormat>? variationsReactFormat;
+  VariationsAppFormat? variationsAppFormat;
   List<Variations>? variations;
+  List<ServiceCatalogVariant>? serviceVariants;
+  Map<String, dynamic>? variationPricing;
   List<ServiceDiscount>? serviceDiscount;
   List<ServiceDiscount>? campaignDiscount;
+  ServiceOverviewContent? overviewContent;
 
   ServiceModel(
       {this.id,
@@ -72,13 +111,17 @@ class ServiceModel {
         this.createdAt,
         this.updatedAt,
         this.variationsReactFormat,
+        this.variationsAppFormat,
         this.variations,
+        this.serviceVariants,
+        this.variationPricing,
         this.serviceDiscount,
-        this.campaignDiscount});
+        this.campaignDiscount,
+        this.overviewContent});
 
   ServiceModel.fromJson(Map<String, dynamic> json) {
     id = json['id'];
-    name = json['name'];
+    name = titleCaseFromJson(json['name']);
     shortDescription = json['short_description'];
     description = json['description'];
     coverImage = json['cover_image'];
@@ -98,15 +141,39 @@ class ServiceModel {
     updatedAt = json['updated_at'];
     if (json['variations_react_format'] != null) {
       variationsReactFormat = <VariationsReactFormat>[];
-      json['variations_react_format'].forEach((v) {
-        variationsReactFormat!.add(VariationsReactFormat.fromJson(v));
-      });
+      for (final v in json['variations_react_format']) {
+        if (v is Map) {
+          variationsReactFormat!.add(
+            VariationsReactFormat.fromJson(Map<String, dynamic>.from(v)),
+          );
+        }
+      }
     }
     if (json['variations'] != null) {
       variations = <Variations>[];
-      json['variations'].forEach((v) {
-        variations!.add(Variations.fromJson(v));
-      });
+      for (final v in json['variations']) {
+        if (v is Map) {
+          variations!.add(Variations.fromJson(Map<String, dynamic>.from(v)));
+        }
+      }
+    }
+    if (json['variations_app_format'] != null && json['variations_app_format'] is Map) {
+      variationsAppFormat = VariationsAppFormat.fromJson(
+        Map<String, dynamic>.from(json['variations_app_format'] as Map),
+      );
+    }
+    if (json['service_variants'] != null) {
+      serviceVariants = <ServiceCatalogVariant>[];
+      for (final v in json['service_variants']) {
+        if (v is Map) {
+          serviceVariants!.add(
+            ServiceCatalogVariant.fromJson(Map<String, dynamic>.from(v)),
+          );
+        }
+      }
+    }
+    if (json['variation_pricing'] != null && json['variation_pricing'] is Map) {
+      variationPricing = Map<String, dynamic>.from(json['variation_pricing'] as Map);
     }
     if (json['service_discount'] != null) {
       serviceDiscount = <ServiceDiscount>[];
@@ -120,6 +187,46 @@ class ServiceModel {
         campaignDiscount!.add(ServiceDiscount.fromJson(v));
       });
     }
+    if (json['overview_content'] != null) {
+      overviewContent = parseServiceOverviewContent(json['overview_content']);
+    }
+  }
+
+  num resolveLowestPrice() {
+    final prices = variantListFromModel;
+    if (prices.isEmpty) {
+      return 0;
+    }
+    return prices.first;
+  }
+
+  List<num> get variantListFromModel {
+    final prices = <num>[];
+    final reactFormats = variationsReactFormat;
+    if (reactFormats != null && reactFormats.isNotEmpty) {
+      for (final element in reactFormats) {
+        if (element.variationPrice != null) {
+          prices.add(element.variationPrice!);
+        }
+      }
+    }
+    final zoneWise = variationsAppFormat?.zoneWiseVariations;
+    if (zoneWise != null) {
+      for (final element in zoneWise) {
+        if (element.price != null) {
+          prices.add(element.price!);
+        }
+      }
+    }
+    if (variations != null) {
+      for (final element in variations!) {
+        if (element.price != null) {
+          prices.add(element.price!);
+        }
+      }
+    }
+    prices.sort();
+    return prices;
   }
 
   Map<String, dynamic> toJson() {
@@ -160,6 +267,92 @@ class ServiceModel {
   }
 }
 
+class VariationsAppFormat {
+  String? zoneId;
+  double? defaultPrice;
+  List<ProviderBookableVariation>? zoneWiseVariations;
+
+  VariationsAppFormat({this.zoneId, this.defaultPrice, this.zoneWiseVariations});
+
+  VariationsAppFormat.fromJson(Map<String, dynamic> json) {
+    zoneId = json['zone_id']?.toString();
+    defaultPrice = double.tryParse('${json['default_price']}');
+    if (json['zone_wise_variations'] is List) {
+      zoneWiseVariations = <ProviderBookableVariation>[];
+      for (final raw in json['zone_wise_variations'] as List) {
+        if (raw is Map) {
+          zoneWiseVariations!.add(
+            ProviderBookableVariation.fromJson(Map<String, dynamic>.from(raw)),
+          );
+        }
+      }
+    }
+  }
+}
+
+class ProviderBookableVariation {
+  String? variantKey;
+  String? variantName;
+  String? description;
+  String? note;
+  String? image;
+  String? imageFullPath;
+  String? icon;
+  double? price;
+
+  ProviderBookableVariation({
+    this.variantKey,
+    this.variantName,
+    this.description,
+    this.note,
+    this.image,
+    this.imageFullPath,
+    this.icon,
+    this.price,
+  });
+
+  ProviderBookableVariation.fromJson(Map<String, dynamic> json) {
+    variantKey = json['variant_key']?.toString();
+    variantName = titleCaseFromJson(json['variant_name']);
+    description = json['description']?.toString();
+    note = json['note']?.toString();
+    image = json['image']?.toString();
+    imageFullPath = json['image_full_path']?.toString() ?? json['imageFullPath']?.toString();
+    if ((imageFullPath ?? '').isEmpty) {
+      imageFullPath = image;
+    }
+    icon = json['icon']?.toString();
+    price = double.tryParse('${json['price']}');
+  }
+}
+
+class ServiceCatalogVariant {
+  String? variantKey;
+  String? title;
+  String? description;
+  String? image;
+  String? imageFullPath;
+
+  ServiceCatalogVariant({
+    this.variantKey,
+    this.title,
+    this.description,
+    this.image,
+    this.imageFullPath,
+  });
+
+  ServiceCatalogVariant.fromJson(Map<String, dynamic> json) {
+    variantKey = json['variant_key']?.toString();
+    title = titleCaseFromJson(json['title']);
+    description = json['description']?.toString();
+    image = json['image']?.toString();
+    imageFullPath = json['image_full_path']?.toString() ?? json['imageFullPath']?.toString();
+    if ((imageFullPath ?? '').isEmpty) {
+      imageFullPath = image;
+    }
+  }
+}
+
 class VariationsReactFormat {
   String? variationName;
   double? variationPrice;
@@ -178,21 +371,25 @@ class VariationsReactFormat {
   });
 
   VariationsReactFormat.fromJson(Map<String, dynamic> json) {
-    variationName = json['variationName'] ?? json['variation_name'];
-    variationPrice = double.tryParse(
-      (json['variationPrice'] ?? json['variation_price']).toString(),
-    );
+    variationName = titleCaseFromJson(json['variationName'] ?? json['variation_name']);
+    final rawPrice = json['variationPrice'] ?? json['variation_price'];
+    variationPrice = rawPrice == null ? null : double.tryParse(rawPrice.toString());
     description = json['description'];
     image = json['image'];
     imageFullPath = json['image_full_path'] ?? json['imageFullPath'];
     if ((imageFullPath ?? '').isEmpty) {
       imageFullPath = image;
     }
-    if (json['zoneWiseVariations'] != null) {
+    if (json['zoneWiseVariations'] != null || json['zone_wise_variations'] != null) {
       zoneWiseVariations = <ZoneWiseVariations>[];
-      json['zoneWiseVariations'].forEach((v) {
-        zoneWiseVariations!.add(ZoneWiseVariations.fromJson(v));
-      });
+      final raw = json['zoneWiseVariations'] ?? json['zone_wise_variations'];
+      if (raw is List) {
+        for (final v in raw) {
+          if (v is Map) {
+            zoneWiseVariations!.add(ZoneWiseVariations.fromJson(Map<String, dynamic>.from(v)));
+          }
+        }
+      }
     }
   }
 
@@ -258,7 +455,7 @@ class Children {
   Children.fromJson(Map<String, dynamic> json) {
     id = json['id'];
     parentId = json['parent_id'];
-    name = json['name'];
+    name = titleCaseFromJson(json['name']);
     image = json['image'];
     position = int.tryParse(json['position'].toString());
     description = json['description'];
@@ -309,7 +506,7 @@ class Variations {
 
   Variations.fromJson(Map<String, dynamic> json) {
     id = json['id'];
-    variant = json['variant'];
+    variant = titleCaseFromJson(json['variant']);
     variantKey = json['variant_key'];
     serviceId = json['service_id'];
     zoneId = json['zone_id'];

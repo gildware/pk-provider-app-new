@@ -1,30 +1,19 @@
-import 'package:demandium_provider/feature/nav/widgets/cash_overflow_dialog.dart';
-import 'package:demandium_provider/util/core_export.dart';
+import 'package:panun_kaergar_provider/feature/nav/widgets/cash_overflow_dialog.dart';
+import 'package:panun_kaergar_provider/feature/payments/helper/provider_net_balance_helper.dart';
+import 'package:panun_kaergar_provider/util/core_export.dart';
 import 'package:get/get.dart';
 
-/// Cash-in-hand overflow banner; isolated from [GetMaterialApp] so profile
-/// updates do not rebuild the main navigation tree.
+/// Net-balance cash-limit overflow banner.
 class CashOverflowOverlay extends StatelessWidget {
   const CashOverflowOverlay({super.key});
 
   @override
   Widget build(BuildContext context) {
     return GetBuilder<UserProfileController>(builder: (userProfileController) {
-      final receivableAmount = double.tryParse(
-            userProfileController.providerModel?.content?.providerInfo?.owner?.account?.accountReceivable ?? '0',
-          ) ??
-          0;
-      final payableAmount = double.tryParse(
-            userProfileController.providerModel?.content?.providerInfo?.owner?.account?.accountPayable ?? '0',
-          ) ??
-          0;
-
-      final transactionType = userProfileController.getTransactionType(payableAmount, receivableAmount);
-      final transactionAmount = userProfileController.getTransactionAmountAmount(payableAmount, receivableAmount);
-      final maxCashLimit = Get.find<SplashController>().configModel.content?.maxCashInHandLimit ?? 0;
-      final payablePercent = userProfileController.providerModel != null
-          ? userProfileController.getOverflowPercent(payableAmount, receivableAmount, maxCashLimit)
-          : 0.0;
+      final cashLimitStatus =
+          userProfileController.providerModel?.content?.providerInfo?.cashLimitStatus ?? 'available';
+      final payablePercent = userProfileController.getNetBalanceCashLimitPercent();
+      final netDueAmount = ProviderNetBalanceHelper.payableDisplayAmount;
 
       final config = Get.find<SplashController>().configModel.content;
       final overFlowDialogStatus = userProfileController.showOverflowDialog &&
@@ -32,10 +21,10 @@ class CashOverflowOverlay extends StatelessWidget {
           config?.suspendOnCashInHandLimit == 1 &&
           config?.digitalPayment == 1;
 
-      final shouldShow = (transactionType == TransactionType.payable ||
-              transactionType == TransactionType.adjustAndPayable ||
-              transactionType == TransactionType.adjust) &&
-          payablePercent >= 80 &&
+      final shouldShow = (cashLimitStatus == '80_percent' ||
+              cashLimitStatus == '100_percent' ||
+              payablePercent >= 80) &&
+          netDueAmount > 0 &&
           overFlowDialogStatus &&
           !userProfileController.trialWidgetNotShow;
 
@@ -49,8 +38,8 @@ class CashOverflowOverlay extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.only(bottom: 90),
             child: CashOverflowDialog(
-              payablePercent: payablePercent,
-              amount: transactionAmount,
+              payablePercent: payablePercent >= 100 ? payablePercent : (payablePercent >= 80 ? payablePercent : 80),
+              amount: netDueAmount,
             ),
           ),
         ),

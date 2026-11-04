@@ -2,12 +2,13 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
 import 'package:audioplayers/audioplayers.dart';
-import 'package:demandium_provider/common/widgets/demo_reset_dialog_widget.dart';
-import 'package:demandium_provider/firebase_options.dart';
-import 'package:demandium_provider/helper/booking_notification_constants.dart';
-import 'package:demandium_provider/helper/error_logger.dart';
-import 'package:demandium_provider/util/core_export.dart';
-import 'package:demandium_provider/helper/notification_sound_util.dart';
+import 'package:panun_kaergar_provider/common/widgets/demo_reset_dialog_widget.dart';
+import 'package:panun_kaergar_provider/firebase_options.dart';
+import 'package:panun_kaergar_provider/helper/booking_notification_constants.dart';
+import 'package:panun_kaergar_provider/helper/error_logger.dart';
+import 'package:panun_kaergar_provider/helper/inbox_notification_watcher.dart';
+import 'package:panun_kaergar_provider/util/core_export.dart';
+import 'package:panun_kaergar_provider/helper/notification_sound_util.dart';
 import 'package:get/get.dart';
 import 'package:http/http.dart' as http;
 
@@ -34,7 +35,8 @@ class NotificationHelper {
     await FirebaseMessaging.instance.setForegroundNotificationPresentationOptions(
       alert: enabled,
       badge: true,
-      sound: enabled,
+      // Foreground custom sounds are played via AudioPlayer in showNotification.
+      sound: false,
     );
   }
 
@@ -127,6 +129,9 @@ class NotificationHelper {
           else if(notificationBody.notificationType == 'showcase'){
             Get.to(() => const ShowcaseListScreen());
           }
+          else if(notificationBody.notificationType == 'open_request'){
+            showOpenRequestNotificationDialog(notificationBody);
+          }
           else if(notificationBody.notificationType == 'maintenance'){
             Get.toNamed(RouteHelper.getSplashRoute());
           }
@@ -171,6 +176,7 @@ class NotificationHelper {
     _foregroundMessagingRegistered = true;
 
     FirebaseMessaging.onMessage.listen((RemoteMessage message) {
+      markInboxPushSeen(message.data['push_notification_id']?.toString());
 
       if (kDebugMode) {
         print("onMessage: Notification Type => ${message.data["type"]}/ Title => ${message.data['title']} ${message.notification?.title}/${message.notification?.body}/${message.notification?.titleLocKey}");
@@ -272,6 +278,9 @@ class NotificationHelper {
           else if(notificationBody.notificationType == 'showcase'){
             Get.to(() => const ShowcaseListScreen());
           }
+          else if(notificationBody.notificationType == 'open_request'){
+            showOpenRequestNotificationDialog(notificationBody);
+          }
           else if(notificationBody.notificationType == 'suspend'){
             Get.offAllNamed(RouteHelper.getInitialRoute());
           }
@@ -319,6 +328,16 @@ class NotificationHelper {
   static void _refreshInAppNotificationList() {
     if (Get.isRegistered<NotificationController>()) {
       Get.find<NotificationController>().refreshInboxFromPush();
+    }
+  }
+
+  static void markInboxPushSeen(String? id) {
+    final pushId = id?.trim() ?? '';
+    if (pushId.isEmpty) {
+      return;
+    }
+    if (Get.isRegistered<InboxNotificationWatcher>()) {
+      Get.find<InboxNotificationWatcher>().markSeen(pushId);
     }
   }
 
@@ -585,13 +604,16 @@ class NotificationHelper {
     final playLoad = jsonEncode(message.data);
     if (title == null || title.isEmpty) return;
 
-    // iOS foreground: APNS banner is shown via setForegroundNotificationPresentationOptions.
-    // A local notification here would duplicate it. Android uses data-only FCM + local banner.
+    final notificationType = message.data['type']?.toString();
+
+    // iOS foreground: APNS banner via setForegroundNotificationPresentationOptions.
+    // Custom sounds are played in-app because data-only FCM does not reliably
+    // trigger APNS foreground audio.
     if (GetPlatform.isIOS && !fromBackgroundHandler && !forceLocalBanner) {
+      await _playForegroundNotificationSound(notificationType, message.data);
       return;
     }
 
-    final notificationType = message.data['type']?.toString();
     final notificationId = _notificationIdForMessage(message);
 
     final soundEnabled = _notificationSoundEnabled();
@@ -645,7 +667,27 @@ class NotificationHelper {
   }
 
   static void openReviewNotificationTarget() {
-    Get.to(() => const ProviderReviewScreen());
+    Get.to(() => const ProviderReviewScreen(forceRefresh: true));
+  }
+
+  static void openOpenJobsTab() {
+    Get.offAllNamed(RouteHelper.getInitialRoute(pageIndex: 2));
+  }
+
+  static void showOpenRequestNotificationDialog(NotificationBody notificationBody) {
+    final title = notificationBody.title?.trim() ?? '';
+    final body = notificationBody.body?.trim() ?? '';
+
+    Get.dialog(
+      ImageDialog(
+        imageUrl: notificationBody.notificationImage ?? '',
+        title: title.isNotEmpty ? title : 'open_request'.tr,
+        subTitle: body,
+        actionButtonText: 'view_jobs'.tr,
+        onActionPressed: openOpenJobsTab,
+      ),
+      barrierDismissible: true,
+    );
   }
 
   static bool isReviewNotification(NotificationBody? body) {

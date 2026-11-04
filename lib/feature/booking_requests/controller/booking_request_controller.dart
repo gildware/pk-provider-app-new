@@ -1,6 +1,6 @@
 import 'package:get/get.dart';
-import 'package:demandium_provider/helper/booking_list_filter_tabs.dart';
-import 'package:demandium_provider/util/core_export.dart';
+import 'package:panun_kaergar_provider/helper/booking_list_filter_tabs.dart';
+import 'package:panun_kaergar_provider/util/core_export.dart';
 
 
 class BookingRequestController extends GetxController implements GetxService {
@@ -85,7 +85,10 @@ class BookingRequestController extends GetxController implements GetxService {
 
 
   Future<void> getBookingRequestList(String requestType,int offset, {bool reload = false, int index = 0, bool isFirst = false,bool paginationLoading = false, bool tabSwitch = false}) async {
-    if (Get.find<UserProfileController>().isPendingAdminVerification) {
+    final isPendingVerification = Get.find<UserProfileController>().isPendingAdminVerification;
+    final requestTypeLower = requestType.toLowerCase();
+
+    if (isPendingVerification && requestTypeLower != 'all') {
       _bookingRequestList = [];
       _bookingCount = BookingCount(
         all: 0,

@@ -1,6 +1,6 @@
 import 'package:get/get.dart';
-import 'package:demandium_provider/util/core_export.dart';
-import 'package:demandium_provider/feature/notifications/model/notofication_model.dart';
+import 'package:panun_kaergar_provider/util/core_export.dart';
+import 'package:panun_kaergar_provider/feature/notifications/model/notofication_model.dart';
 
 
 class NotificationController extends GetxController implements GetxService{
@@ -317,6 +317,11 @@ class NotificationController extends GetxController implements GetxService{
         return _InboxNotificationAction(
           labelKey: 'see_transaction_history',
           onPressed: () => Get.toNamed(RouteHelper.getTransactionListRoute(fromPage: 'fromNotification')),
+        );
+      case 'open_request':
+        return _InboxNotificationAction(
+          labelKey: 'view_jobs',
+          onPressed: NotificationHelper.openOpenJobsTab,
         );
     }
 

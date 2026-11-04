@@ -1,4 +1,4 @@
-import 'package:demandium_provider/util/dimensions.dart';
+import 'package:panun_kaergar_provider/util/dimensions.dart';
 import 'package:flutter/material.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 

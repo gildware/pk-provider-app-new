@@ -1,11 +1,17 @@
-import 'package:demandium_provider/feature/service_details/model/service_details_model.dart';
+import 'package:panun_kaergar_provider/feature/service_details/model/service_details_model.dart';
+import 'package:panun_kaergar_provider/helper/category_image_helper.dart';
+import 'package:panun_kaergar_provider/helper/string_case_extension.dart';
+import 'package:panun_kaergar_provider/helper/sub_category_image_registry.dart';
 
 class ServiceSubCategoryModel {
   String? id;
   String? parentId;
   String? name;
+  String? slug;
   String? image;
   String? imageFullPath;
+  String? imageDark;
+  String? imageDarkFullPath;
   int? position;
   String? description;
   int? isActive;
@@ -21,8 +27,11 @@ class ServiceSubCategoryModel {
       {String? id,
         String? parentId,
         String? name,
+        String? slug,
         String? image,
         String? imageFullPath,
+        String? imageDark,
+        String? imageDarkFullPath,
         int? position,
         String? description,
         int? isActive,
@@ -43,11 +52,20 @@ class ServiceSubCategoryModel {
     if (name != null) {
       name = name;
     }
+    if (slug != null) {
+      slug = slug;
+    }
     if (image != null) {
       image = image;
     }
     if (imageFullPath != null) {
       imageFullPath = imageFullPath;
+    }
+    if (imageDark != null) {
+      imageDark = imageDark;
+    }
+    if (imageDarkFullPath != null) {
+      imageDarkFullPath = imageDarkFullPath;
     }
     if (position != null) {
       position = position;
@@ -84,9 +102,12 @@ class ServiceSubCategoryModel {
   ServiceSubCategoryModel.fromJson(Map<String, dynamic> json, {bool parseEmbeddedServices = false}) {
     id = json['id'];
     parentId = json['parent_id'];
-    name = json['name'];
+    name = titleCaseFromJson(json['name']);
+    slug = json['slug']?.toString();
     image = json['image'];
     imageFullPath = json['image_full_path'];
+    imageDark = json['image_dark'];
+    imageDarkFullPath = json['image_dark_full_path'];
     position = int.tryParse(json['position']?.toString() ?? '0') ?? 0;
     description = json['description'];
     isActive = int.tryParse(json['is_active']?.toString() ?? '1') ?? 1;
@@ -125,8 +146,11 @@ class ServiceSubCategoryModel {
     data['id'] = id;
     data['parent_id'] = parentId;
     data['name'] = name;
+    data['slug'] = slug;
     data['image'] = image;
     data['image_full_path'] = imageFullPath;
+    data['image_dark'] = imageDark;
+    data['image_dark_full_path'] = imageDarkFullPath;
     data['position'] = position;
     data['description'] = description;
     data['is_active'] = isActive;
@@ -140,5 +164,18 @@ class ServiceSubCategoryModel {
     }
     data['services_count'] = servicesCount;
     return data;
+  }
+
+  String get resolvedImageUrl {
+    final cached = SubCategoryImageRegistry.find(id);
+    return resolveCategoryImageUrl(
+      slug: SubCategoryImageRegistry.firstNonEmpty(slug, cached?.slug, id),
+      id: id,
+      name: name ?? cached?.name,
+      image: image ?? cached?.image,
+      imageFullPath: imageFullPath ?? cached?.imageFullPath,
+      imageDark: imageDark ?? cached?.imageDark,
+      imageDarkFullPath: imageDarkFullPath ?? cached?.imageDarkFullPath,
+    );
   }
 }

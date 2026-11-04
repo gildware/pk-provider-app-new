@@ -1,5 +1,5 @@
 import 'package:get/get.dart';
-import 'package:demandium_provider/util/core_export.dart';
+import 'package:panun_kaergar_provider/util/core_export.dart';
 
 class ServiceDetailsReview extends StatelessWidget {
   const ServiceDetailsReview({
@@ -33,11 +33,9 @@ class ServiceDetailsReview extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const SizedBox(height: Dimensions.paddingSizeSmall),
-                  ReviewHeading(rating: rating),
-        
-                  const SizedBox(height: Dimensions.paddingSizeExtraLarge,),
-                  if(rating !=null) ReviewLinearChart(rating:rating!),
-        
+                  ReviewSummarySection(rating: rating),
+
+                  const SizedBox(height: Dimensions.paddingSizeDefault,),
                   const Divider(),
 
                   const SizedBox(height: Dimensions.paddingSizeSmall,),

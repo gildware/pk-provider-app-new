@@ -1,3 +1,4 @@
+import 'package:panun_kaergar_provider/helper/string_case_extension.dart';
 class ConversationUserModel {
   String? id;
   String? channelId;
@@ -101,8 +102,8 @@ class ConversationUser {
   ConversationUser.fromJson(Map<String, dynamic> json) {
     id = json['id'];
     roleId = json['role_id'];
-    firstName = json['first_name'];
-    lastName = json['last_name'];
+    firstName = titleCaseFromJson(json['first_name']);
+    lastName = titleCaseFromJson(json['last_name']);
     email = json['email'];
     phone = json['phone'];
     identificationNumber = json['identification_number'];

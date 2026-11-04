@@ -1,8 +1,8 @@
 import 'dart:async';
 
-import 'package:demandium_provider/feature/conversation/helper/conversation_download_port.dart';
+import 'package:panun_kaergar_provider/feature/conversation/helper/conversation_download_port.dart';
 import 'package:get/get.dart';
-import 'package:demandium_provider/util/core_export.dart';
+import 'package:panun_kaergar_provider/util/core_export.dart';
 
 class ConversationDetailsScreen extends StatefulWidget {
   final String channelID;

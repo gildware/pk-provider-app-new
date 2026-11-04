@@ -9,12 +9,15 @@ enum RegistrationStep {
   currentAddress,
   serviceCategories,
   serviceSubcategories,
+  agreement,
   review,
 }
 
 extension RegistrationStepExtension on RegistrationStep {
   String get titleKey {
     switch (this) {
+      case RegistrationStep.agreement:
+        return 'service_provider_agreement';
       case RegistrationStep.providerType:
         return 'choose_provider_type';
       case RegistrationStep.contactInfo:
@@ -45,6 +48,8 @@ extension RegistrationStepExtension on RegistrationStep {
 extension RegistrationStepApi on RegistrationStep {
   String get apiStepKey {
     switch (this) {
+      case RegistrationStep.agreement:
+        return 'agreement';
       case RegistrationStep.providerType:
         return 'provider_type';
       case RegistrationStep.contactInfo:
@@ -89,6 +94,7 @@ List<RegistrationStep> registrationStepFlow({required bool isCompany}) {
   const afterAddress = [
     RegistrationStep.serviceCategories,
     RegistrationStep.serviceSubcategories,
+    RegistrationStep.agreement,
     RegistrationStep.review,
   ];
   if (isCompany) {

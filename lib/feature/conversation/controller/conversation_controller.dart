@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'package:file_picker/file_picker.dart';
 import 'package:get/get.dart';
-import 'package:demandium_provider/util/core_export.dart';
+import 'package:panun_kaergar_provider/util/core_export.dart';
 
 class _ConversationChannelCache {
   const _ConversationChannelCache({
@@ -109,6 +109,8 @@ class ConversationController extends GetxController with GetSingleTickerProvider
 
   final Map<String, _ConversationChannelCache> _conversationCache = {};
   int _conversationFetchGeneration = 0;
+  static const String _pendingMessageIdPrefix = 'pending:';
+  DateTime? _pollSuppressUntil;
   bool _isAppendingIncomingMessages = false;
   bool _isLoadingOlderMessages = false;
   bool get isLoadingOlderMessages => _isLoadingOlderMessages;
@@ -593,6 +595,43 @@ class ConversationController extends GetxController with GetSingleTickerProvider
     return '${message.userId ?? ''}|${message.message?.trim() ?? ''}';
   }
 
+  bool _isPendingMessageId(String? id) {
+    return id?.startsWith(_pendingMessageIdPrefix) ?? false;
+  }
+
+  bool _isServerConfirmationOfPending(
+    ConversationData pending,
+    ConversationData server,
+  ) {
+    if (pending.userId != null &&
+        server.userId != null &&
+        pending.userId != server.userId) {
+      return false;
+    }
+    if (_messageContentKey(pending) != _messageContentKey(server)) {
+      return false;
+    }
+
+    final pendingTime = DateTime.tryParse(pending.createdAt ?? '');
+    final serverTime = DateTime.tryParse(server.createdAt ?? '');
+    if (pendingTime != null && serverTime != null) {
+      return !serverTime.isBefore(
+        pendingTime.subtract(const Duration(seconds: 5)),
+      );
+    }
+
+    return true;
+  }
+
+  bool _pendingMessageConfirmedOnServer(
+    ConversationData pending,
+    List<ConversationData> serverPage,
+  ) {
+    return serverPage.any(
+      (server) => _isServerConfirmationOfPending(pending, server),
+    );
+  }
+
   bool _conversationListsEqual(
     List<ConversationData> current,
     List<ConversationData> next,
@@ -613,12 +652,14 @@ class ConversationController extends GetxController with GetSingleTickerProvider
     List<ConversationData> serverPage,
   ) {
     final serverIds = serverPage.map((message) => message.id).whereType<String>().toSet();
-    final serverContentKeys = serverPage.map(_messageContentKey).toSet();
     final optimistic = current.where((message) {
       if (message.id != null && serverIds.contains(message.id)) {
         return false;
       }
-      return !serverContentKeys.contains(_messageContentKey(message));
+      if (_isPendingMessageId(message.id)) {
+        return !_pendingMessageConfirmedOnServer(message, serverPage);
+      }
+      return true;
     }).toList();
     return [...optimistic, ...serverPage];
   }
@@ -893,12 +934,22 @@ class ConversationController extends GetxController with GetSingleTickerProvider
       return;
     }
 
+    if (_pollSuppressUntil != null && DateTime.now().isBefore(_pollSuppressUntil!)) {
+      return;
+    }
+
     _isAppendingIncomingMessages = true;
+    final generationAtStart = _conversationFetchGeneration;
+    final channelIdAtStart = normalizedChannelId;
     try {
       _conversationList ??= [];
       _isFirst = false;
 
       final response = await conversationRepo.getConversation(normalizedChannelId, 1);
+      if (generationAtStart != _conversationFetchGeneration ||
+          channelIdAtStart != _channelId) {
+        return;
+      }
       if (response.statusCode != 200) {
         return;
       }
@@ -928,9 +979,9 @@ class ConversationController extends GetxController with GetSingleTickerProvider
             continue;
           }
 
-          final contentKey = _messageContentKey(message);
           final optimisticIndex = _conversationList!.indexWhere((item) =>
-              item.id != messageId && _messageContentKey(item) == contentKey);
+              _isPendingMessageId(item.id) &&
+              _isServerConfirmationOfPending(item, message));
           if (optimisticIndex >= 0) {
             _conversationList![optimisticIndex] = message;
             existingIds.add(messageId);
@@ -938,6 +989,7 @@ class ConversationController extends GetxController with GetSingleTickerProvider
             continue;
           }
 
+          final contentKey = _messageContentKey(message);
           if (!existingContentKeys.contains(contentKey)) {
             newMessages.add(message);
             existingIds.add(messageId);
@@ -975,7 +1027,8 @@ class ConversationController extends GetxController with GetSingleTickerProvider
 
     _conversationList ??= [];
     _isFirst = false;
-    final resolvedId = conversationId ?? DateTime.now().microsecondsSinceEpoch.toString();
+    final resolvedId = conversationId ??
+        '$_pendingMessageIdPrefix${DateTime.now().microsecondsSinceEpoch}';
     if (_conversationList!.any((item) => item.id == resolvedId)) {
       return;
     }
@@ -1040,14 +1093,21 @@ class ConversationController extends GetxController with GetSingleTickerProvider
     Response response = await conversationRepo.sendMessage(sentText,channelID ,_selectedImageList, objFile);
     if(response.statusCode == 200){
       _cancelInFlightConversationFetch();
+      _pollSuppressUntil = DateTime.now().add(const Duration(seconds: 4));
       final senderUserId = Get.find<UserProfileController>().providerModel?.content?.providerInfo?.userId;
       final senderDisplayName = _currentUserDisplayName;
       final channelListType = _channelListTypeForPeer(_activeChannelPeerUser?.userType);
+      String? createdConversationId;
+      final content = response.body['content'];
+      if (content is Map && content['id'] != null) {
+        createdConversationId = content['id'].toString();
+      }
       if (sentText.trim().isNotEmpty && senderUserId != null) {
         appendSentMessage(
           channelId: channelID,
           message: sentText,
           senderUserId: senderUserId,
+          conversationId: createdConversationId,
         );
         _updateChannelListPreviewAfterSend(
           channelId: channelID,

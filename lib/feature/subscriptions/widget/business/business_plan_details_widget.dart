@@ -1,7 +1,7 @@
-import 'package:demandium_provider/common/widgets/custom_bottom_sheet_widget.dart';
-import 'package:demandium_provider/helper/extension_helper.dart';
-import 'package:demandium_provider/util/core_export.dart';
-import 'package:demandium_provider/feature/profile/model/provider_model.dart';
+import 'package:panun_kaergar_provider/common/widgets/custom_bottom_sheet_widget.dart';
+import 'package:panun_kaergar_provider/helper/extension_helper.dart';
+import 'package:panun_kaergar_provider/util/core_export.dart';
+import 'package:panun_kaergar_provider/feature/profile/model/provider_model.dart';
 import 'package:get/get.dart';
 
 

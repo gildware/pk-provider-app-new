@@ -1,16 +1,16 @@
-import 'package:demandium_provider/common/model/language_model.dart';
-import 'package:demandium_provider/common/enums/enums.dart';
-import 'package:demandium_provider/util/images.dart';
+import 'package:panun_kaergar_provider/common/model/language_model.dart';
+import 'package:panun_kaergar_provider/common/enums/enums.dart';
+import 'package:panun_kaergar_provider/util/images.dart';
 
 class AppConstants {
 
   static const String appName = 'Panun Kaergar';
-  static const String appUser = 'Provider';
+  static const String appUser = 'Partner';
   static const String appVersion = '3.8'; /// Flutter SDK: 3.41.5
-  /// Override at build time: `--dart-define=BASE_URL=https://panunkaergar.com`
+  /// Override at build time: `--dart-define=BASE_URL=https://dev.panunkaergar.com`
   static const String baseUrl = String.fromEnvironment(
     'BASE_URL',
-    defaultValue: 'http://127.0.0.1:8000',
+    defaultValue: 'https://live.panunkaergar.com',
   );
   /// Release-only SHA-256 cert fingerprint (hex). Set via `--dart-define=SSL_PIN_SHA256=...`
   static const String sslPinSha256 = String.fromEnvironment('SSL_PIN_SHA256', defaultValue: '');
@@ -89,7 +89,7 @@ class AppConstants {
   static const String inAppCallHistory = '/api/v1/provider/in-app-call/history';
   static const String inAppCallBase = '/api/v1/provider/in-app-call';
   static const String getServiceReviewList = '/api/v1/provider/service/review';
-  static const String getProviderReviewList = '/api/v1/provider/review';
+  static const String getProviderReviewList = '/api/v1/provider/review/list';
   static const String reviewReply = '/api/v1/provider/review-reply';
   static const String customerReview = '/api/v1/provider/customer-review';
   static const String submitCustomerReview = '/api/v1/provider/customer-review/submit';
@@ -115,6 +115,11 @@ class AppConstants {
   static const String placeDetailsUri = '/api/v1/customer/config/place-api-details';
 
   static const String getCustomerPostList = '/api/v1/provider/post';
+  static const String openRequestListUrl = '/api/v1/provider/open-request';
+  static const String openRequestPendingCountUrl = '/api/v1/provider/open-request/pending-count';
+  static const String openRequestInterestUrl = '/api/v1/provider/open-request/interest';
+  static const String openRequestRejectUrl = '/api/v1/provider/open-request/reject';
+  static const String openRequestWithdrawUrl = '/api/v1/provider/open-request/withdraw';
   static const String bidCustomerPost = '/api/v1/provider/post/bid';
   static const String declineCustomerPost = '/api/v1/provider/post';
   static const String withdrawBidRequest = '/api/v1/provider/post/bid/withdraw';
@@ -160,6 +165,12 @@ class AppConstants {
   static const String updateShowcaseItem = '/api/v1/provider/showcase/update';
   static const String deleteShowcaseItem = '/api/v1/provider/showcase/delete';
 
+  static const String providerQuestionnaireUri = '/api/v1/provider/questionnaire';
+  static const String questionnairePromptDismissed = 'provider_questionnaire_prompt_dismissed';
+
+  static const String providerAgreementUri = '/api/v1/provider/agreement';
+  static const String providerAgreementSignUri = '/api/v1/provider/agreement/sign';
+
 
 
   static const String storePaymentMethod = '/api/v1/provider/payment-information/store';
@@ -184,6 +195,7 @@ class AppConstants {
   static const String isRememberActive = 'is_remember_active';
   static const String notificationCount = 'notification_count';
   static const String initialLanguage = 'initial-language';
+  static const String onboardingScreen = 'provider_onboarding_screen';
   static const String topic = 'provider-admin';
   static const String localizationKey = 'X-localization';
 

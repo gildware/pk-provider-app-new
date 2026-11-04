@@ -1,10 +1,10 @@
-name: demandium_provider
+name: panun_kaergar_provider
 description: A new Flutter project.
 
 
 publish_to: 'none' #
 
-version: 2.7.2+272
+version: 2.7.4+387
 
 environment:
   sdk: ^3.10.0
@@ -103,6 +103,7 @@ flutter:
   assets:
     - assets/images/
     - assets/language/
+    - assets/json/
     - assets/
 
   fonts:

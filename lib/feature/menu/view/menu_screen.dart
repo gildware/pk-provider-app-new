@@ -1,5 +1,5 @@
 import 'package:get/get.dart';
-import 'package:demandium_provider/util/core_export.dart';
+import 'package:panun_kaergar_provider/util/core_export.dart';
 
 
 class MenuScreen extends StatelessWidget {
@@ -81,8 +81,8 @@ class MenuScreen extends StatelessWidget {
                 physics: const NeverScrollableScrollPhysics(),
                 shrinkWrap: true,
                 gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: ResponsiveHelper.isDesktop(context) ? 8 : ResponsiveHelper.isTab(context) ? 7 : 4,
-                    mainAxisExtent: 120,
+                    crossAxisCount: MenuButton.crossAxisCount(context),
+                    mainAxisExtent: MenuButton.gridExtent(context),
                     crossAxisSpacing: Dimensions.paddingSizeExtraSmall
                 ),
                 itemCount: menuList.length,

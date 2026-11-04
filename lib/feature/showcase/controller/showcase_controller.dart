@@ -1,4 +1,4 @@
-import 'package:demandium_provider/util/core_export.dart';
+import 'package:panun_kaergar_provider/util/core_export.dart';
 import 'package:get/get.dart';
 
 class ShowcaseController extends GetxController implements GetxService {
@@ -11,8 +11,17 @@ class ShowcaseController extends GetxController implements GetxService {
   String _approvalFilter = 'all';
   String get approvalFilter => _approvalFilter;
 
-  bool _isLoading = false;
-  bool get isLoading => _isLoading;
+  bool _isListLoading = false;
+  bool get isListLoading => _isListLoading;
+
+  bool _isSaving = false;
+  bool get isSaving => _isSaving;
+
+  bool _isDeleting = false;
+  bool get isDeleting => _isDeleting;
+
+  bool _videoInitFailed = false;
+  bool get videoInitFailed => _videoInitFailed;
 
   String _selectedMediaType = 'image';
   String get selectedMediaType => _selectedMediaType;
@@ -37,37 +46,63 @@ class ShowcaseController extends GetxController implements GetxService {
     getShowcaseList(reload: true);
   }
 
-  Future<void> getShowcaseList({bool reload = false}) async {
+  Future<void> getShowcaseList({bool reload = false, bool silent = false}) async {
     if (_items != null && !reload) return;
-    _isLoading = true;
-    update();
-    final statusParam = _approvalFilter == 'all' ? null : _approvalFilter;
-    Response response = await showcaseRepo.getShowcaseList(approvalStatus: statusParam);
-    if (response.statusCode == 200) {
-      _items = [];
-      if (response.body['content'] != null) {
-        response.body['content'].forEach((item) {
-          _items!.add(ProviderShowcaseItem.fromJson(item));
-        });
-      }
-    } else {
-      ApiChecker.checkApi(response);
+    final showLoader = !silent || _items == null;
+    if (showLoader) {
+      _isListLoading = true;
+      update();
     }
-    _isLoading = false;
-    update();
+    try {
+      final statusParam = _approvalFilter == 'all' ? null : _approvalFilter;
+      Response response = await showcaseRepo.getShowcaseList(approvalStatus: statusParam);
+      if (response.statusCode == 200 && response.body is Map) {
+        _items = [];
+        final content = response.body['content'];
+        if (content is List) {
+          for (final item in content) {
+            if (item is Map) {
+              _items!.add(ProviderShowcaseItem.fromJson(Map<String, dynamic>.from(item)));
+            }
+          }
+        }
+      } else {
+        ApiChecker.checkApi(response);
+      }
+    } finally {
+      if (showLoader) {
+        _isListLoading = false;
+        update();
+      } else {
+        update();
+      }
+    }
+  }
+
+  void openItemForEdit(ProviderShowcaseItem item) {
+    initForm(item: item);
+    Get.to(() => const ShowcaseFormScreen());
   }
 
   void initForm({ProviderShowcaseItem? item}) {
     _editingItem = item;
+    _videoInitFailed = false;
     titleController.text = item?.title ?? '';
     descriptionController.text = item?.description ?? '';
     _selectedMediaType = item?.mediaType ?? 'image';
     _pickedMedia = null;
     _networkMediaUrl = item?.displayMediaUrl;
-    if (item?.isVideo == true && _networkMediaUrl != null && _networkMediaUrl!.isNotEmpty) {
-      initializeVideoPlayerForNetwork();
+    if (videoPlayerController != null) {
+      videoPlayerController!.dispose();
+      videoPlayerController = null;
     }
     update();
+  }
+
+  void loadEditingVideoPreview() {
+    if (_editingItem?.isVideo != true) return;
+    if (_networkMediaUrl == null || _networkMediaUrl!.isEmpty) return;
+    initializeVideoPlayerForNetwork();
   }
 
   void resetForm() {
@@ -89,7 +124,8 @@ class ShowcaseController extends GetxController implements GetxService {
   void clearMedia() {
     _pickedMedia = null;
     _networkMediaUrl = null;
-    if (videoPlayerController != null && videoPlayerController!.value.isInitialized) {
+    _videoInitFailed = false;
+    if (videoPlayerController != null) {
       videoPlayerController!.dispose();
       videoPlayerController = null;
     }
@@ -115,20 +151,38 @@ class ShowcaseController extends GetxController implements GetxService {
 
   void initializeVideoPlayerForPicked() {
     if (_pickedMedia == null) return;
-    if (videoPlayerController != null && videoPlayerController!.value.isInitialized) {
+    _videoInitFailed = false;
+    if (videoPlayerController != null) {
       videoPlayerController!.dispose();
     }
     videoPlayerController = VideoPlayerController.file(File(_pickedMedia!.path))
-      ..initialize().then((_) => update());
+      ..initialize().then((_) {
+        _videoInitFailed = false;
+        update();
+      }).catchError((_) {
+        _videoInitFailed = true;
+        videoPlayerController?.dispose();
+        videoPlayerController = null;
+        update();
+      });
   }
 
   void initializeVideoPlayerForNetwork() {
     if (_networkMediaUrl == null || _networkMediaUrl!.isEmpty) return;
-    if (videoPlayerController != null && videoPlayerController!.value.isInitialized) {
+    _videoInitFailed = false;
+    if (videoPlayerController != null) {
       videoPlayerController!.dispose();
     }
     videoPlayerController = VideoPlayerController.networkUrl(Uri.parse(_networkMediaUrl!))
-      ..initialize().then((_) => update());
+      ..initialize().then((_) {
+        _videoInitFailed = false;
+        update();
+      }).catchError((_) {
+        _videoInitFailed = true;
+        videoPlayerController?.dispose();
+        videoPlayerController = null;
+        update();
+      });
   }
 
   @override
@@ -148,58 +202,64 @@ class ShowcaseController extends GetxController implements GetxService {
       return false;
     }
 
-    _isLoading = true;
+    _isSaving = true;
     update();
+    try {
+      final body = <String, String>{
+        'title': titleController.text.trim(),
+        'description': descriptionController.text.trim(),
+        'media_type': _selectedMediaType,
+      };
 
-    final body = <String, String>{
-      'title': titleController.text.trim(),
-      'description': descriptionController.text.trim(),
-      'media_type': _selectedMediaType,
-    };
+      Response response;
+      if (_editingItem != null) {
+        response = await showcaseRepo.updateShowcaseItem(
+          _editingItem!.id!,
+          body,
+          media: _pickedMedia != null ? MultipartBody('media', _pickedMedia!) : null,
+        );
+      } else {
+        response = await showcaseRepo.addShowcaseItem(
+          body,
+          MultipartBody('media', _pickedMedia!),
+        );
+      }
 
-    Response response;
-    if (_editingItem != null) {
-      response = await showcaseRepo.updateShowcaseItem(
-        _editingItem!.id!,
-        body,
-        media: _pickedMedia != null ? MultipartBody('media', _pickedMedia!) : null,
-      );
-    } else {
-      response = await showcaseRepo.addShowcaseItem(
-        body,
-        MultipartBody('media', _pickedMedia!),
-      );
+      bool success = false;
+      if (response.statusCode == 200) {
+        success = true;
+        showCustomSnackBar(
+          'showcase_submitted_for_review'.tr,
+          type: ToasterMessageType.success,
+        );
+        await getShowcaseList(reload: true);
+        resetForm();
+        Get.back();
+      } else {
+        ApiChecker.checkApi(response);
+      }
+      update();
+      return success;
+    } finally {
+      _isSaving = false;
+      update();
     }
-
-    _isLoading = false;
-    bool success = false;
-    if (response.statusCode == 200) {
-      success = true;
-      showCustomSnackBar(
-        'showcase_submitted_for_review'.tr,
-        type: ToasterMessageType.success,
-      );
-      await getShowcaseList(reload: true);
-      resetForm();
-      Get.back();
-    } else {
-      ApiChecker.checkApi(response);
-    }
-    update();
-    return success;
   }
 
   Future<void> deleteItem(String id) async {
-    _isLoading = true;
+    _isDeleting = true;
     update();
-    Response response = await showcaseRepo.deleteShowcaseItem(id);
-    _isLoading = false;
-    if (response.statusCode == 200) {
-      showCustomSnackBar('showcase_deleted_successfully'.tr, type: ToasterMessageType.success);
-      await getShowcaseList(reload: true);
-    } else {
-      ApiChecker.checkApi(response);
+    try {
+      Response response = await showcaseRepo.deleteShowcaseItem(id);
+      if (response.statusCode == 200) {
+        showCustomSnackBar('showcase_deleted_successfully'.tr, type: ToasterMessageType.success);
+        await getShowcaseList(reload: true);
+      } else {
+        ApiChecker.checkApi(response);
+      }
+    } finally {
+      _isDeleting = false;
+      update();
     }
-    update();
   }
 }

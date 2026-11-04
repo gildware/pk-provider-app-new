@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:demandium_provider/util/app_constants.dart';
+import 'package:panun_kaergar_provider/util/app_constants.dart';
 import 'package:flutter/foundation.dart';
 import 'package:image/image.dart' as img;
 import 'package:image_picker/image_picker.dart';

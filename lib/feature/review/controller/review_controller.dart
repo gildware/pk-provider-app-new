@@ -1,11 +1,12 @@
 import 'dart:async';
 import 'dart:convert' show jsonDecode;
 
-import 'package:demandium_provider/common/enums/enums.dart';
-import 'package:demandium_provider/helper/data_sync_helper.dart';
-import 'package:demandium_provider/helper/error_logger.dart';
+import 'package:panun_kaergar_provider/common/enums/enums.dart';
+import 'package:panun_kaergar_provider/helper/data_sync_helper.dart';
+import 'package:panun_kaergar_provider/helper/error_logger.dart';
+import 'package:panun_kaergar_provider/helper/silent_api_context.dart';
 import 'package:get/get.dart';
-import 'package:demandium_provider/util/core_export.dart';
+import 'package:panun_kaergar_provider/util/core_export.dart';
 
 class ReviewController extends GetxController implements GetxService {
   final ReviewRepo reviewRepo;
@@ -24,6 +25,7 @@ class ReviewController extends GetxController implements GetxService {
   bool get isLoadingServiceReviews => _isLoadingServiceReviews;
 
   String? _loadedServiceReviewId;
+  String? _loadingServiceReviewId;
 
   List<Review>? _providerReviewList;
   List<Review>? get providerReviewList => _providerReviewList;
@@ -44,36 +46,215 @@ class ReviewController extends GetxController implements GetxService {
     super.onInit();
     scrollController.addListener(() {
       if (scrollController.position.maxScrollExtent == scrollController.position.pixels) {
-        if (_offset < _pageSize!) {
+        if (_pageSize != null && _offset < _pageSize!) {
           getProviderReview(offset + 1, isLoading: true);
         }
       }
     });
   }
 
-  Future<void> getProviderReview(int offset, {bool isLoading = false}) async {
+  Future<void> getProviderReview(
+    int offset, {
+    bool isLoading = false,
+    bool forceRefresh = false,
+  }) async {
     _offset = offset;
+    if (offset == 1) {
+      if (forceRefresh) {
+        await reviewRepo.clearProviderReviewCache();
+        _providerReviewList = null;
+        _providerRating = null;
+      }
+      update();
+      await _loadProviderReviewFirstPage(
+        isLoading: isLoading,
+        forceRefresh: forceRefresh,
+      );
+      return;
+    }
+
     if (isLoading) {
       _isLoading = true;
       update();
     }
-    Response response = await reviewRepo.getProviderReviewList(offset);
-    if (response.statusCode == 200 && response.body['response_code'] == 'default_200') {
-      _pageSize = response.body['content']['reviews']['last_page'];
-      if (offset == 1) {
-        _providerReviewList = [];
-        _providerRating = null;
-      }
-      response.body['content']['reviews']['data'].forEach((review) {
-        _providerReviewList!.add(Review.fromJson(review));
-      });
-      _providerRating = Rating.fromJson(response.body['content']['rating']);
-    } else {
-      _providerReviewList = [];
-      _providerRating = null;
-    }
+    final response = await reviewRepo.getProviderReviewList(offset);
+    _applyProviderReviewResponse(response, offset);
     _isLoading = false;
     update();
+  }
+
+  Future<void> _loadProviderReviewFirstPage({
+    bool isLoading = false,
+    bool forceRefresh = false,
+  }) async {
+    if (isLoading || forceRefresh || _providerReviewList == null) {
+      _isLoading = true;
+      update();
+    }
+
+    if (!forceRefresh) {
+      var appliedFromCache = false;
+      try {
+        final localResponse = await reviewRepo.getProviderReviewListCached(
+          offset: 1,
+          source: DataSourceEnum.local,
+        );
+        if (localResponse.isSuccess && localResponse.response?.body != null) {
+          if (_applyProviderReviewBody(localResponse.response!.body, offset: 1) &&
+              (_providerReviewList?.isNotEmpty ?? false)) {
+            appliedFromCache = true;
+            update();
+            unawaited(_refreshProviderReviewInBackground());
+          }
+        }
+      } catch (error, stack) {
+        ErrorLogger.record(error, stack, reason: 'getProviderReview local');
+      }
+
+      if (appliedFromCache) {
+        _isLoading = false;
+        update();
+        return;
+      }
+    }
+
+    await _refreshProviderReviewFromNetwork(isLoading: isLoading || forceRefresh);
+  }
+
+  Future<void> _refreshProviderReviewInBackground() async {
+    try {
+      await SilentApiContext.run(() async {
+        final clientResponse = await reviewRepo.getProviderReviewListCached(
+          offset: 1,
+          source: DataSourceEnum.client,
+        );
+        if (clientResponse.isSuccess &&
+            clientResponse.response?.statusCode == 200 &&
+            clientResponse.response?.body != null) {
+          if (_applyProviderReviewBody(clientResponse.response!.body, offset: 1)) {
+            update();
+          }
+        }
+      });
+    } catch (error, stack) {
+      ErrorLogger.record(error, stack, reason: 'refreshProviderReviewInBackground');
+    }
+  }
+
+  Future<void> _refreshProviderReviewFromNetwork({bool isLoading = false}) async {
+    final hadExistingData = _providerReviewList != null && _providerReviewList!.isNotEmpty;
+    try {
+      final clientResponse = await reviewRepo.getProviderReviewListCached(
+        offset: 1,
+        source: DataSourceEnum.client,
+      );
+      if (clientResponse.isSuccess &&
+          clientResponse.response?.statusCode == 200 &&
+          clientResponse.response?.body != null) {
+        if (!_applyProviderReviewBody(clientResponse.response!.body, offset: 1) &&
+            !hadExistingData) {
+          _setEmptyProviderReviewsUnlessProfileHasRatings();
+        }
+      } else if (!hadExistingData) {
+        _setEmptyProviderReviewsUnlessProfileHasRatings();
+      }
+    } catch (error, stack) {
+      ErrorLogger.record(error, stack, reason: 'refreshProviderReviewFromNetwork');
+      if (!hadExistingData) {
+        _setEmptyProviderReviewsUnlessProfileHasRatings();
+      }
+    } finally {
+      _isLoading = false;
+      _providerReviewList ??= [];
+      update();
+    }
+  }
+
+  void _applyProviderReviewResponse(Response response, int offset) {
+    if (response.statusCode == 200 && response.body['response_code'] == 'default_200') {
+      _applyProviderReviewBody(response.body, offset: offset);
+    } else if (offset == 1 && (_providerReviewList == null || _providerReviewList!.isEmpty)) {
+      _setEmptyProviderReviewsUnlessProfileHasRatings();
+    }
+  }
+
+  void _setEmptyProviderReviewsUnlessProfileHasRatings() {
+    _providerReviewList = [];
+    if (!_applyProfileRatingFallback()) {
+      _providerRating = Rating(ratingCount: 0, averageRating: 0, ratingGroupCount: []);
+    }
+  }
+
+  bool _applyProfileRatingFallback({bool onlyIfUnset = false}) {
+    if (!Get.isRegistered<UserProfileController>()) {
+      return false;
+    }
+
+    final providerInfo =
+        Get.find<UserProfileController>().providerModel?.content?.providerInfo;
+    if (providerInfo == null ||
+        (providerInfo.ratingCount ?? 0) <= 0 ||
+        providerInfo.avgRating == null) {
+      return false;
+    }
+
+    if (onlyIfUnset && _providerRating != null) {
+      return true;
+    }
+
+    _providerRating = Rating(
+      ratingCount: providerInfo.ratingCount,
+      averageRating: providerInfo.avgRating,
+      ratingGroupCount: _providerRating?.ratingGroupCount ?? [],
+    );
+    return true;
+  }
+
+  bool _applyProviderReviewBody(dynamic body, {required int offset}) {
+    if (body is! Map || body['response_code'] != 'default_200') {
+      return false;
+    }
+
+    final reviewsContent = body['content']?['reviews'];
+    final reviewData = reviewsContent?['data'];
+    if (reviewsContent is! Map || reviewData is! List) {
+      return false;
+    }
+
+    final parsedReviews = <Review>[];
+    for (final review in reviewData) {
+      if (review is! Map) {
+        continue;
+      }
+      try {
+        parsedReviews.add(Review.fromJson(Map<String, dynamic>.from(review)));
+      } catch (error, stack) {
+        ErrorLogger.record(error, stack, reason: 'parseProviderReviewItem');
+      }
+    }
+
+    var applied = false;
+
+    try {
+      _providerRating = Rating.fromJson(Map<String, dynamic>.from(body['content']['rating']));
+      applied = true;
+    } catch (error, stack) {
+      ErrorLogger.record(error, stack, reason: 'parseProviderReviewRating');
+    }
+
+    final lastPage = reviewsContent['last_page'];
+    if (lastPage != null) {
+      _pageSize = int.tryParse(lastPage.toString());
+    }
+
+    if (offset == 1) {
+      _providerReviewList = parsedReviews;
+    } else {
+      _providerReviewList ??= [];
+      _providerReviewList!.addAll(parsedReviews);
+    }
+
+    return applied || parsedReviews.isNotEmpty;
   }
 
   bool isServiceReviewsLoadedFor(String serviceId) {
@@ -89,6 +270,10 @@ class ReviewController extends GetxController implements GetxService {
       return;
     }
 
+    _loadedServiceReviewId = null;
+    _loadingServiceReviewId = serviceId;
+    _serviceReviewList = [];
+    _serviceRating = null;
     _isLoadingServiceReviews = true;
     update();
 
@@ -100,7 +285,7 @@ class ReviewController extends GetxController implements GetxService {
         source: DataSourceEnum.local,
       );
       if (localResponse.isSuccess && localResponse.response?.body != null) {
-        if (_applyServiceReviewBody(localResponse.response!.body)) {
+        if (_loadingServiceReviewId == serviceId && _applyServiceReviewBody(localResponse.response!.body)) {
           appliedFromCache = true;
           _loadedServiceReviewId = serviceId;
           update();
@@ -112,6 +297,9 @@ class ReviewController extends GetxController implements GetxService {
     }
 
     if (appliedFromCache) {
+      if (_loadingServiceReviewId == serviceId) {
+        _loadingServiceReviewId = null;
+      }
       _isLoadingServiceReviews = false;
       update();
       return;
@@ -132,8 +320,10 @@ class ReviewController extends GetxController implements GetxService {
         source: DataSourceEnum.client,
       );
       if (clientResponse.isSuccess && clientResponse.response?.statusCode == 200) {
+        if (_loadedServiceReviewId != serviceId) {
+          return;
+        }
         if (_applyServiceReviewBody(clientResponse.response!.body)) {
-          _loadedServiceReviewId = serviceId;
           update();
         }
       }
@@ -149,6 +339,9 @@ class ReviewController extends GetxController implements GetxService {
         offset: 1,
         source: DataSourceEnum.client,
       );
+      if (_loadingServiceReviewId != serviceId) {
+        return;
+      }
       if (clientResponse.isSuccess && clientResponse.response?.statusCode == 200) {
         _applyServiceReviewBody(clientResponse.response!.body);
         _loadedServiceReviewId = serviceId;
@@ -156,8 +349,11 @@ class ReviewController extends GetxController implements GetxService {
     } catch (error, stack) {
       ErrorLogger.record(error, stack, reason: 'refreshServiceReviewFromNetwork');
     } finally {
-      _isLoadingServiceReviews = false;
-      update();
+      if (_loadingServiceReviewId == serviceId) {
+        _loadingServiceReviewId = null;
+        _isLoadingServiceReviews = false;
+        update();
+      }
     }
   }
 

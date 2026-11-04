@@ -1,7 +1,7 @@
-import 'package:demandium_provider/helper/extension_helper.dart';
+import 'package:panun_kaergar_provider/helper/extension_helper.dart';
 import 'package:get/get.dart';
-import 'package:demandium_provider/util/core_export.dart';
-import 'package:demandium_provider/feature/category/helper/subscription_status_helper.dart';
+import 'package:panun_kaergar_provider/util/core_export.dart';
+import 'package:panun_kaergar_provider/feature/category/helper/subscription_status_helper.dart';
 
 class SubscriptionItem extends StatelessWidget {
    final int index;
@@ -11,14 +11,12 @@ class SubscriptionItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
 
-    int totalNumberOfServices = 0;
-    if(subscriptionModelData.subCategory!=null) {
-      for (var element in subscriptionModelData.subCategory!.services!) {
-        if(element.isActive==1){
-          totalNumberOfServices++;
-        }
-      }
-    }
+    final services = subscriptionModelData.subCategory?.services;
+    final int totalNumberOfServices = services != null
+        ? services.where((service) => service.isActive == 1).length
+        : (subscriptionModelData.servicesCount
+            ?? subscriptionModelData.subCategory?.servicesCount
+            ?? 0);
 
     final isPending = SubscriptionStatusHelper.isPending(
       subscriptionPending: subscriptionModelData.subscriptionPending,
@@ -45,9 +43,11 @@ class SubscriptionItem extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(10),
-                  child: CustomImage(
-                    image: "${subscriptionModelData.subCategory?.imageFullPath}",
-                    height: 50, width: 50,
+                  child: CategoryIconImage(
+                    cacheKey: subscriptionModelData.subCategory?.id ?? '$index',
+                    resolveImageUrl: () => subscriptionModelData.subCategory?.resolvedImageUrl ?? '',
+                    height: 50,
+                    width: 50,
                   ),
                 ),
               ),
@@ -70,9 +70,10 @@ class SubscriptionItem extends StatelessWidget {
                           ),
                         ),
 
-                        Text(DateConverter.isoStringToLocalDateOnly(subscriptionModelData.createdAt!),
-                          style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall,),
-                        ),
+                        if (subscriptionModelData.createdAt != null)
+                          Text(DateConverter.isoStringToLocalDateOnly(subscriptionModelData.createdAt!),
+                            style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall,),
+                          ),
 
                       ],
                     ),
@@ -176,35 +177,40 @@ class SubscriptionItem extends StatelessWidget {
             ]
           ),
           const SizedBox(height: Dimensions.paddingSizeSmall),
-          
+
           Padding(
-            padding: EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
-            child: Row(
-              children: [
-                Expanded(
-                  child: InfoCard(
-                    color: context.adaptivePrimaryColor,
-                    title: 'ongoing'.tr,
-                    count: subscriptionModelData.ongoingBookingCount,
-                  ),
+            padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
+            child: SubscriptionBookingStatsGrid(
+              stats: [
+                SubscriptionBookingStat(
+                  title: 'pending'.tr,
+                  count: subscriptionModelData.pendingBookingCount,
+                  color: context.customThemeColors.warning,
                 ),
-                const SizedBox(width: Dimensions.paddingSizeSmall),
-
-                Expanded(
-                  child: InfoCard(
-                    color: Theme.of(context).colorScheme.onSecondaryContainer,
-                    title: 'completed'.tr,
-                    count: subscriptionModelData.completedBookingCount ,
-                  ),
+                SubscriptionBookingStat(
+                  title: 'accepted'.tr,
+                  count: subscriptionModelData.acceptedBookingCount,
+                  color: Theme.of(context).colorScheme.tertiary,
                 ),
-                const SizedBox(width: Dimensions.paddingSizeSmall),
-
-                Expanded(
-                  child: InfoCard(
-                    color: Theme.of(context).colorScheme.error,
-                    title: 'cancelled'.tr,
-                    count: subscriptionModelData.canceledBookingCount,
-                  ),
+                SubscriptionBookingStat(
+                  title: 'on_hold'.tr,
+                  count: subscriptionModelData.onHoldBookingCount,
+                  color: Theme.of(context).colorScheme.outline,
+                ),
+                SubscriptionBookingStat(
+                  title: 'ongoing'.tr,
+                  count: subscriptionModelData.ongoingBookingCount,
+                  color: context.adaptivePrimaryColor,
+                ),
+                SubscriptionBookingStat(
+                  title: 'completed'.tr,
+                  count: subscriptionModelData.completedBookingCount,
+                  color: Theme.of(context).colorScheme.onSecondaryContainer,
+                ),
+                SubscriptionBookingStat(
+                  title: 'cancelled'.tr,
+                  count: subscriptionModelData.canceledBookingCount,
+                  color: Theme.of(context).colorScheme.error,
                 ),
               ],
             ),
@@ -215,6 +221,57 @@ class SubscriptionItem extends StatelessWidget {
       ),
     );
 
+  }
+}
+
+
+class SubscriptionBookingStat {
+  final String title;
+  final int? count;
+  final Color color;
+
+  const SubscriptionBookingStat({
+    required this.title,
+    required this.count,
+    required this.color,
+  });
+}
+
+class SubscriptionBookingStatsGrid extends StatelessWidget {
+  final List<SubscriptionBookingStat> stats;
+
+  const SubscriptionBookingStatsGrid({super.key, required this.stats});
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        for (int index = 0; index < stats.length; index += 2) ...[
+          if (index > 0) const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+          Row(
+            children: [
+              Expanded(
+                child: InfoCard(
+                  color: stats[index].color,
+                  title: stats[index].title,
+                  count: stats[index].count,
+                ),
+              ),
+              const SizedBox(width: Dimensions.paddingSizeExtraSmall),
+              Expanded(
+                child: index + 1 < stats.length
+                    ? InfoCard(
+                        color: stats[index + 1].color,
+                        title: stats[index + 1].title,
+                        count: stats[index + 1].count,
+                      )
+                    : const SizedBox.shrink(),
+              ),
+            ],
+          ),
+        ],
+      ],
+    );
   }
 }
 
@@ -234,22 +291,28 @@ class InfoCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: EdgeInsets.all(Dimensions.paddingSizeSmall),
+      padding: const EdgeInsets.symmetric(
+        horizontal: Dimensions.paddingSizeSmall,
+        vertical: Dimensions.paddingSizeExtraSmall,
+      ),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+        borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
         color: color.withValues(alpha: 0.07),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: Row(
         children: [
-          Text( "${count ?? ""}",
-            style: robotoBold.copyWith(fontSize: Dimensions.fontSizeDefault),
-            maxLines: 2,
+          Text(
+            '${count ?? 0}',
+            style: robotoBold.copyWith(fontSize: Dimensions.fontSizeSmall),
           ),
-          const SizedBox(height: 10), // Adjust height as needed
-          Text( title,
-            style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault),
-            maxLines: 2,
+          const SizedBox(width: Dimensions.paddingSizeExtraSmall),
+          Expanded(
+            child: Text(
+              title,
+              style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeExtraSmall),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
           ),
         ],
       ),

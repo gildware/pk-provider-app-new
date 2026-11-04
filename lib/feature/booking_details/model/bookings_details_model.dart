@@ -1,7 +1,10 @@
-import 'package:demandium_provider/common/model/booking_status_ui_model.dart';
-import 'package:demandium_provider/feature/dashboard/model/dashboard_serviceman_model.dart';
-import 'package:demandium_provider/feature/review/model/review_model.dart';
-import 'package:demandium_provider/feature/serviceman/model/service_man_model.dart';
+import 'package:panun_kaergar_provider/common/model/booking_status_ui_model.dart';
+import 'package:panun_kaergar_provider/feature/dashboard/model/dashboard_serviceman_model.dart';
+import 'package:panun_kaergar_provider/feature/review/model/review_model.dart';
+import 'package:panun_kaergar_provider/feature/serviceman/model/service_man_model.dart';
+import 'package:panun_kaergar_provider/helper/plus_code_helper.dart';
+import 'package:panun_kaergar_provider/helper/string_case_extension.dart';
+import 'package:get/get.dart';
 
 class BookingDetailsModel {
   String? responseCode;
@@ -343,7 +346,14 @@ class BookingDetailsContent {
     }
 
     if (paymentLedger == null || (paymentLedger!.installments?.isEmpty ?? true)) {
-      paymentLedger = buildPaymentLedgerFallback() ?? paymentLedger;
+      final fallback = buildPaymentLedgerFallback();
+      if (fallback != null) {
+        paymentLedger = BookingPaymentLedger(
+          installments: fallback.installments,
+          refunds: paymentLedger?.refunds ?? fallback.refunds,
+          compensations: paymentLedger?.compensations ?? fallback.compensations,
+        );
+      }
     }
 
     if (transactionId != null && transactionId!.isNotEmpty) {
@@ -459,7 +469,7 @@ class ItemService {
     id = json['id']?.toString();
     bookingId = json['booking_id'];
     serviceId = json['service_id'];
-    serviceName = json['service_name'];
+    serviceName = titleCaseFromJson(json['service_name']);
     variantKey = json['variant_key'];
     serviceCost = double.tryParse(json['service_cost'].toString());
     quantity = int.tryParse(json['quantity'].toString());
@@ -532,7 +542,7 @@ class BookingDetailsService {
 
   BookingDetailsService.fromJson(Map<String, dynamic> json) {
     id = json['id'];
-    name = json['name'];
+    name = titleCaseFromJson(json['name']);
     shortDescription = json['short_description'];
     description = json['description'];
     coverImage = json['cover_image'];
@@ -788,7 +798,8 @@ class ServiceAddress {
     street = json['street'];
     zipCode = json['zip_code'];
     country = json['country'];
-    address = json['address'];
+    final rawAddress = json['address'] as String?;
+    address = rawAddress == null ? null : PlusCodeHelper.strip(rawAddress);
     createdAt = json['created_at'];
     updatedAt = json['updated_at'];
     addressType = json['address_type'];
@@ -860,8 +871,8 @@ class Customer {
 
   Customer.fromJson(Map<String, dynamic> json) {
     id = json['id'];
-    firstName = json['first_name'];
-    lastName = json['last_name'];
+    firstName = titleCaseFromJson(json['first_name']);
+    lastName = titleCaseFromJson(json['last_name']);
     email = json['email'];
     phone = json['phone'];
     identificationType = json['identification_type'];
@@ -971,6 +982,7 @@ class PaymentDetailsSummary {
   double? refundableAmount;
   double? refundableRemaining;
   double? pendingRefund;
+  double? compensatedAmount;
 
   PaymentDetailsSummary({
     this.total,
@@ -997,6 +1009,7 @@ class PaymentDetailsSummary {
     this.refundableAmount,
     this.refundableRemaining,
     this.pendingRefund,
+    this.compensatedAmount,
   });
 
   PaymentDetailsSummary.fromJson(Map<String, dynamic> json) {
@@ -1024,6 +1037,7 @@ class PaymentDetailsSummary {
     refundableAmount = double.tryParse(json['refundable_amount']?.toString() ?? '');
     refundableRemaining = double.tryParse(json['refundable_remaining']?.toString() ?? '');
     pendingRefund = double.tryParse(json['pending_refund']?.toString() ?? '');
+    compensatedAmount = double.tryParse(json['compensated_amount']?.toString() ?? '');
   }
 
   static bool? _parseNullableBool(dynamic value) {
@@ -1042,8 +1056,9 @@ class PaymentDetailsSummary {
 class BookingPaymentLedger {
   List<BookingPaymentLedgerEntry>? installments;
   List<BookingRefundLedgerEntry>? refunds;
+  List<BookingCompensationLedgerEntry>? compensations;
 
-  BookingPaymentLedger({this.installments, this.refunds});
+  BookingPaymentLedger({this.installments, this.refunds, this.compensations});
 
   BookingPaymentLedger.fromJson(Map<String, dynamic> json) {
     if (json['installments'] != null) {
@@ -1056,6 +1071,12 @@ class BookingPaymentLedger {
       refunds = <BookingRefundLedgerEntry>[];
       json['refunds'].forEach((v) {
         refunds!.add(BookingRefundLedgerEntry.fromJson(v));
+      });
+    }
+    if (json['compensations'] != null) {
+      compensations = <BookingCompensationLedgerEntry>[];
+      json['compensations'].forEach((v) {
+        compensations!.add(BookingCompensationLedgerEntry.fromJson(v));
       });
     }
   }
@@ -1115,6 +1136,49 @@ class BookingRefundLedgerEntry {
   }
 }
 
+class BookingCompensationLedgerEntry {
+  int? serial;
+  String? type;
+  String? typeLabelKey;
+  String? fromParty;
+  String? toParty;
+  double? amount;
+  String? date;
+  String? transactionId;
+  String? referenceNote;
+
+  BookingCompensationLedgerEntry({
+    this.serial,
+    this.type,
+    this.typeLabelKey,
+    this.fromParty,
+    this.toParty,
+    this.amount,
+    this.date,
+    this.transactionId,
+    this.referenceNote,
+  });
+
+  BookingCompensationLedgerEntry.fromJson(Map<String, dynamic> json) {
+    serial = int.tryParse(json['serial']?.toString() ?? '');
+    type = json['type']?.toString();
+    typeLabelKey = json['type_label_key']?.toString();
+    fromParty = json['from_party']?.toString();
+    toParty = json['to_party']?.toString();
+    amount = double.tryParse(json['amount']?.toString() ?? '');
+    date = json['date']?.toString();
+    transactionId = json['transaction_id']?.toString();
+    referenceNote = json['reference_note']?.toString();
+  }
+
+  String get displayTypeLabel {
+    final key = (typeLabelKey != null && typeLabelKey!.trim().isNotEmpty)
+        ? typeLabelKey!.trim()
+        : (type ?? 'booking_tag_compensated');
+    return key.tr;
+  }
+}
+
 extension BookingDetailsContentPaymentLedger on BookingDetailsContent {
   BookingPaymentLedger? buildPaymentLedgerFallback() {
     if (partialPayments == null || partialPayments!.isEmpty) {
@@ -1153,7 +1217,7 @@ extension BookingDetailsContentPaymentLedger on BookingDetailsContent {
       return null;
     }
 
-    return BookingPaymentLedger(installments: installments, refunds: []);
+    return BookingPaymentLedger(installments: installments, refunds: [], compensations: []);
   }
 }
 
@@ -1587,7 +1651,7 @@ class RepeatHistoryLog {
     serviceId = json['service_id'];
     quantity = json['quantity'];
     variantKey = json['variant_key'].toString();
-    serviceName = json['service_name'];
+    serviceName = titleCaseFromJson(json['service_name']);
     serviceCost = double.tryParse(json['service_cost'].toString());
     discountAmount = double.tryParse(json['discount_amount'].toString());
     taxAmount = double.tryParse(json['tax_amount'].toString());
@@ -1732,7 +1796,7 @@ class BookingCategoryInfo {
 
   BookingCategoryInfo.fromJson(Map<String, dynamic> json) {
     id = json['id'];
-    name = json['name'];
+    name = titleCaseFromJson(json['name']);
   }
 
   Map<String, dynamic> toJson() {

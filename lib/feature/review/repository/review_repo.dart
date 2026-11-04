@@ -1,15 +1,35 @@
-import 'package:demandium_provider/common/enums/enums.dart';
-import 'package:demandium_provider/common/model/api_response_model.dart';
-import 'package:demandium_provider/common/repo/provider_cache_repo.dart';
-import 'package:demandium_provider/util/app_constants.dart';
-import 'package:demandium_provider/util/core_export.dart';
+import 'package:panun_kaergar_provider/common/enums/enums.dart';
+import 'package:panun_kaergar_provider/common/model/api_response_model.dart';
+import 'package:panun_kaergar_provider/common/repo/provider_cache_repo.dart';
+import 'package:panun_kaergar_provider/util/app_constants.dart';
+import 'package:panun_kaergar_provider/util/core_export.dart';
 import 'package:get/get_connect/http/src/response/response.dart';
 
 class ReviewRepo extends ProviderCacheRepo {
   ReviewRepo({required super.apiClient, required super.sharedPreferences});
 
   Future<Response> getProviderReviewList(int offset) async {
-    return await apiClient.getData('${AppConstants.getProviderReviewList}?offset=$offset&limit=10');
+    return await apiClient.getData(_providerReviewUri(offset));
+  }
+
+  Future<ApiResponseModel<Response>> getProviderReviewListCached({
+    required int offset,
+    required DataSourceEnum source,
+  }) {
+    return fetchData(_providerReviewUri(offset), source: source);
+  }
+
+  String _providerReviewUri(int offset) {
+    return '${AppConstants.getProviderReviewList}?offset=$offset&limit=10&status=all';
+  }
+
+  Future<void> clearProviderReviewCache() async {
+    final keys = sharedPreferences.getKeys().where(
+      (key) => key.contains(AppConstants.getProviderReviewList),
+    );
+    for (final key in keys) {
+      await sharedPreferences.remove(key);
+    }
   }
 
   Future<Response> getServiceReviewList(String serviceID, int offset) async {

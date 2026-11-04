@@ -1,9 +1,9 @@
-import 'package:demandium_provider/feature/reporting/widgets/business_report/business_report_earning_list.dart';
-import 'package:demandium_provider/feature/reporting/widgets/business_report/business_report_line_chart.dart';
-import 'package:demandium_provider/feature/reporting/widgets/business_report/business_report_shimmer.dart';
-import 'package:demandium_provider/feature/reporting/widgets/business_report/earning_report_net_card.dart';
-import 'package:demandium_provider/helper/get_di.dart' as di;
-import 'package:demandium_provider/util/core_export.dart';
+import 'package:panun_kaergar_provider/feature/reporting/widgets/business_report/business_report_earning_list.dart';
+import 'package:panun_kaergar_provider/feature/reporting/widgets/business_report/business_report_line_chart.dart';
+import 'package:panun_kaergar_provider/feature/reporting/widgets/business_report/business_report_shimmer.dart';
+import 'package:panun_kaergar_provider/feature/reporting/widgets/business_report/earning_report_net_card.dart';
+import 'package:panun_kaergar_provider/helper/get_di.dart' as di;
+import 'package:panun_kaergar_provider/util/core_export.dart';
 import 'package:get/get.dart';
 
 class BusinessReportView extends StatefulWidget {

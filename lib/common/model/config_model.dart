@@ -1,3 +1,4 @@
+import 'package:panun_kaergar_provider/helper/string_case_extension.dart';
 class ConfigModel {
   String? responseCode;
   String? message;
@@ -91,6 +92,7 @@ class ConfigContent {
   int? _providerCanReplyReview;
   ForgetPasswordVerificationMethod? _forgetPasswordVerificationMethod;
   String? _appEnvironment;
+  AppleReviewLogin? _appleReviewLogin;
   int? _serviceAtProviderPlace;
   List<BusinessPage>? _businessPages;
   bool? _canServiceManCancelBooking;
@@ -99,6 +101,7 @@ class ConfigContent {
   int? _maxVideoUploadSize;
   ProviderLoginSetup? _loginSetup;
   Map<String, Map<String, String?>>? _mobileAppIcons;
+  String? _providerAgreementPdfFullPath;
 
 
 
@@ -169,6 +172,7 @@ class ConfigContent {
     int? provideCanReplyReview,
     ForgetPasswordVerificationMethod? forgetPasswordVerificationMethod,
     String? appEnvironment,
+    AppleReviewLogin? appleReviewLogin,
     int? serviceAtProviderPlace,
     List<BusinessPage>? businessPages,
     bool? canServiceManCancelBooking,
@@ -391,6 +395,9 @@ class ConfigContent {
     if (appEnvironment != null) {
       _appEnvironment = appEnvironment;
     }
+    if (appleReviewLogin != null) {
+      _appleReviewLogin = appleReviewLogin;
+    }
     if (appEnvironment != null) {
       _serviceAtProviderPlace = serviceAtProviderPlace;
     }
@@ -478,6 +485,7 @@ class ConfigContent {
   int? get digitalPayment => _digitalPayment;
   int? get providerCanReplyReview => _providerCanReplyReview ?? 1;
   String? get appEnvironment => _appEnvironment;
+  AppleReviewLogin? get appleReviewLogin => _appleReviewLogin;
   int? get serviceAtProviderPlace => _serviceAtProviderPlace;
   List<BusinessPage>? get businessPages => _businessPages;
   bool get canServiceManCancelBooking => _canServiceManCancelBooking ?? false;
@@ -486,6 +494,7 @@ class ConfigContent {
   int? get maxVideoUploadSize => _maxVideoUploadSize;
   ProviderLoginSetup? get loginSetup => _loginSetup;
   Map<String, Map<String, String?>>? get mobileAppIcons => _mobileAppIcons;
+  String? get providerAgreementPdfFullPath => _providerAgreementPdfFullPath;
 
 
 
@@ -567,6 +576,9 @@ class ConfigContent {
     _digitalPayment = int.tryParse(json['digital_payment'].toString());
     _providerCanReplyReview = int.tryParse(json['provider_can_reply_review'].toString());
     _appEnvironment = json['app_environment'];
+    _appleReviewLogin = json['apple_review_login'] != null
+        ? AppleReviewLogin.fromJson(json['apple_review_login'])
+        : null;
     _serviceAtProviderPlace = int.tryParse(json['service_at_provider_place'].toString());
     _businessPages = _filterHiddenBusinessPages(
       json["business_pages"] == null
@@ -589,6 +601,11 @@ class ConfigContent {
         ? ProviderLoginSetup.fromJson(json['login_setup'])
         : null;
     _mobileAppIcons = _parseMobileAppIcons(json['mobile_app_icons']);
+    final agreementPdf = json['provider_agreement_pdf_full_path']?.toString().trim();
+    _providerAgreementPdfFullPath =
+        (agreementPdf != null && agreementPdf.isNotEmpty && agreementPdf != 'null')
+            ? agreementPdf
+            : null;
 
   }
 
@@ -760,8 +777,8 @@ class AdminDetails {
 
   AdminDetails.fromJson(Map<String, dynamic> json) {
     id = json['id'];
-    firstName = json['first_name'];
-    lastName = json['last_name'];
+    firstName = titleCaseFromJson(json['first_name']);
+    lastName = titleCaseFromJson(json['last_name']);
     profileImage = json['profile_image'];
   }
 
@@ -994,6 +1011,34 @@ class ForgetPasswordVerificationMethod {
     data['phone'] = phone;
     data['email'] = email;
     return data;
+  }
+}
+
+class AppleReviewLogin {
+  List<String> phones;
+  String? otp;
+
+  AppleReviewLogin({this.phones = const [], this.otp});
+
+  AppleReviewLogin.fromJson(Map<String, dynamic> json)
+      : phones = json['phones'] is List
+            ? (json['phones'] as List).map((e) => e.toString()).toList()
+            : const [],
+        otp = json['otp']?.toString();
+
+  bool matchesPhone(String? phone) {
+    final digits = (phone ?? '').replaceAll(RegExp(r'\D'), '');
+    if (digits.length < 10) return false;
+    final needle = digits.substring(digits.length - 10);
+    for (final allowed in phones) {
+      final allowedDigits = allowed.replaceAll(RegExp(r'\D'), '');
+      if (allowedDigits.isEmpty) continue;
+      final allowedNeedle = allowedDigits.length >= 10
+          ? allowedDigits.substring(allowedDigits.length - 10)
+          : allowedDigits;
+      if (digits == allowedDigits || needle == allowedNeedle) return true;
+    }
+    return false;
   }
 }
 

@@ -1,5 +1,5 @@
-import 'package:demandium_provider/feature/profile/model/provider_model.dart';
-import 'package:demandium_provider/util/core_export.dart';
+import 'package:panun_kaergar_provider/feature/profile/model/provider_model.dart';
+import 'package:panun_kaergar_provider/util/core_export.dart';
 import 'package:get/get.dart';
 
 class ProfileHeader extends StatelessWidget {
@@ -184,7 +184,7 @@ class ProfileHeader extends StatelessWidget {
               child: Row(
                 children: [
                   Text(
-                    'rating'.tr,
+                    'review'.tr,
                     style: robotoMedium.copyWith(
                       fontSize: Dimensions.fontSizeDefault,
                       color: Theme.of(context).textTheme.bodyMedium?.color,
@@ -214,7 +214,7 @@ class ProfileHeader extends StatelessWidget {
                             width: Dimensions.paddingSizeExtraSmall),
                         Flexible(
                           child: Text(
-                            '($ratingCount ${'ratings'.tr})',
+                            '($ratingCount ${'review'.tr})',
                             style: robotoRegular.copyWith(
                               fontSize: Dimensions.fontSizeSmall,
                               color: Theme.of(context).hintColor,

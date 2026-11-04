@@ -1,9 +1,9 @@
-import 'package:demandium_provider/feature/booking_details/widget/repeat_booking/repeat_booking_edit_history_widget.dart';
-import 'package:demandium_provider/feature/booking_details/widget/regular_booking/booking_summary_breakdown.dart';
-import 'package:demandium_provider/helper/booking_helper.dart';
-import 'package:demandium_provider/helper/extension_helper.dart';
+import 'package:panun_kaergar_provider/feature/booking_details/widget/repeat_booking/repeat_booking_edit_history_widget.dart';
+import 'package:panun_kaergar_provider/feature/booking_details/widget/regular_booking/booking_summary_breakdown.dart';
+import 'package:panun_kaergar_provider/helper/booking_helper.dart';
+import 'package:panun_kaergar_provider/helper/extension_helper.dart';
 import 'package:get/get.dart';
-import 'package:demandium_provider/util/core_export.dart';
+import 'package:panun_kaergar_provider/util/core_export.dart';
 
 class RepeatBookingSummeryWidget extends StatelessWidget{
   final BookingDetailsContent bookingDetails;
@@ -267,7 +267,7 @@ class _ServiceInfoItem extends StatelessWidget {
       if(bookingService?.variantKey!=null)
         Padding(padding: const EdgeInsets.only( bottom: Dimensions.paddingSizeTini),
           child: Row( crossAxisAlignment: CrossAxisAlignment.center, children: [
-            Text(bookingService?.variantKey?.replaceAll("-", " ").capitalizeFirst ?? "",
+            Text((bookingService?.variantKey).toVariationTitleCaseOrEmpty(),
               style: robotoLight.copyWith(fontSize: Dimensions.fontSizeSmall,),
             ),
             Container(

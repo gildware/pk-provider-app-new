@@ -1,6 +1,6 @@
 import 'package:country_code_picker/country_code_picker.dart';
-import 'package:demandium_provider/common/model/config_model.dart';
-import 'package:demandium_provider/feature/splash/controller/splash_controller.dart';
+import 'package:panun_kaergar_provider/common/model/config_model.dart';
+import 'package:panun_kaergar_provider/feature/splash/controller/splash_controller.dart';
 import 'package:get/get.dart';
 
 class ConfigHelper {

@@ -1,9 +1,9 @@
-import 'package:demandium_provider/feature/booking_details/widget/regular_booking/booking_disputed_settlement_view.dart';
-import 'package:demandium_provider/feature/booking_details/widget/regular_booking/booking_loss_making_settlement_view.dart';
-import 'package:demandium_provider/feature/booking_details/widget/regular_booking/booking_revenue_settlement_view.dart';
-import 'package:demandium_provider/feature/booking_details/widget/regular_booking/booking_special_financial_settlement_view.dart';
-import 'package:demandium_provider/helper/booking_helper.dart';
-import 'package:demandium_provider/util/core_export.dart';
+import 'package:panun_kaergar_provider/feature/booking_details/widget/regular_booking/booking_disputed_settlement_view.dart';
+import 'package:panun_kaergar_provider/feature/booking_details/widget/regular_booking/booking_loss_making_settlement_view.dart';
+import 'package:panun_kaergar_provider/feature/booking_details/widget/regular_booking/booking_revenue_settlement_view.dart';
+import 'package:panun_kaergar_provider/feature/booking_details/widget/regular_booking/booking_special_financial_settlement_view.dart';
+import 'package:panun_kaergar_provider/helper/booking_helper.dart';
+import 'package:panun_kaergar_provider/util/core_export.dart';
 import 'package:get/get.dart';
 
 class BookingRevenueTab extends StatefulWidget {

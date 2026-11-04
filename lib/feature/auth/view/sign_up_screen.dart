@@ -1,5 +1,5 @@
 import 'package:get/get.dart';
-import 'package:demandium_provider/util/core_export.dart';
+import 'package:panun_kaergar_provider/util/core_export.dart';
 
 class SignUpScreen extends StatefulWidget {
   const SignUpScreen({super.key});
@@ -39,9 +39,12 @@ class _SignUpScreenState extends State<SignUpScreen> {
                 Expanded(child: _buildStepContent(signUpController)),
                 if (!signUpController.isOnReviewStep)
                   RegistrationContinueButton(
-                    isLoading: signUpController.isLoading ?? false,
+                    isLoading: (signUpController.isLoading ?? false) ||
+                        signUpController.isStampingAgreementPdf,
                     labelKey: 'save_and_continue',
-                    onPressed: (signUpController.isLoading! || !signUpController.canProceedFromCurrentStep)
+                    onPressed: (signUpController.isLoading! ||
+                            signUpController.isStampingAgreementPdf ||
+                            !signUpController.canProceedFromCurrentStep)
                         ? null
                         : () => _onContinue(signUpController),
                   )
@@ -67,6 +70,8 @@ class _SignUpScreenState extends State<SignUpScreen> {
 
   Widget _buildStepContent(SignUpController controller) {
     switch (controller.currentRegistrationStep) {
+      case RegistrationStep.agreement:
+        return RegistrationAgreementStep(controller: controller);
       case RegistrationStep.providerType:
         return RegistrationProviderTypeStep(controller: controller);
       case RegistrationStep.contactInfo:
@@ -111,6 +116,16 @@ class _SignUpScreenState extends State<SignUpScreen> {
 
   Future<bool> _validateStep(SignUpController controller, RegistrationStep step) async {
     switch (step) {
+      case RegistrationStep.agreement:
+        if (controller.isStampingAgreementPdf) {
+          showCustomSnackBar(trLabel('applying_signature'));
+          return false;
+        }
+        if (!controller.hasAgreementAppliedToPdf) {
+          showCustomSnackBar(trLabel('draw_signature_to_continue'));
+          return false;
+        }
+        return true;
       case RegistrationStep.providerType:
         return true;
       case RegistrationStep.contactInfo:

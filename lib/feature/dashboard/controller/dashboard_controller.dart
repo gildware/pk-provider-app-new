@@ -1,8 +1,9 @@
-import 'package:demandium_provider/feature/custom_post/model/post_model.dart';
-import 'package:demandium_provider/feature/dashboard/model/additional_info_count.dart';
-import 'package:demandium_provider/feature/dashboard/model/earnig_data_model.dart';
+import 'package:panun_kaergar_provider/feature/custom_post/model/post_model.dart';
+import 'package:panun_kaergar_provider/feature/dashboard/model/additional_info_count.dart';
+import 'package:panun_kaergar_provider/feature/dashboard/model/earnig_data_model.dart';
+import 'package:panun_kaergar_provider/helper/sub_category_image_enricher.dart';
 import 'package:get/get.dart';
-import 'package:demandium_provider/util/core_export.dart';
+import 'package:panun_kaergar_provider/util/core_export.dart';
 
 enum EarningType{monthly, yearly}
 class  DashboardController extends GetxController with GetSingleTickerProviderStateMixin implements GetxService {
@@ -98,6 +99,9 @@ class  DashboardController extends GetxController with GetSingleTickerProviderSt
       final sections = response.body['content'];
       if (sections is List) {
         applyHomeBundleDashboard(sections);
+        if (await SubCategoryImageEnricher.warmForSubscriptions(dashboardSubscriptionList)) {
+          update();
+        }
       }
     }
     else{

@@ -1,7 +1,7 @@
-import 'package:demandium_provider/feature/transaction/widget/withdraw_list_shimmer.dart';
-import 'package:demandium_provider/helper/extension_helper.dart';
+import 'package:panun_kaergar_provider/feature/transaction/widget/withdraw_list_shimmer.dart';
+import 'package:panun_kaergar_provider/helper/extension_helper.dart';
 import 'package:get/get.dart';
-import 'package:demandium_provider/util/core_export.dart';
+import 'package:panun_kaergar_provider/util/core_export.dart';
 
 
 class TransactionScreen extends StatefulWidget {

@@ -1,5 +1,5 @@
-import 'package:demandium_provider/helper/extension_helper.dart';
-import 'package:demandium_provider/util/core_export.dart';
+import 'package:panun_kaergar_provider/helper/extension_helper.dart';
+import 'package:panun_kaergar_provider/util/core_export.dart';
 import 'package:get/get.dart';
 
 class RegistrationServicesStep extends StatefulWidget {
@@ -179,7 +179,7 @@ class _RegistrationSubCategoryCard extends StatelessWidget {
               height: 64,
               width: 64,
               fit: BoxFit.cover,
-              image: subCategory.imageFullPath ?? '',
+              image: subCategory.resolvedImageUrl,
               placeholder: Images.servicePlaceholder,
             ),
           ),
@@ -219,7 +219,7 @@ class _RegistrationSubCategoryCard extends StatelessWidget {
               minimumSize: Size.zero,
               backgroundColor: subscribed
                   ? Theme.of(context).colorScheme.onSecondaryContainer.withValues(alpha: 0.3)
-                  : context.tabSelectedColor,
+                  : context.filledActionButtonColor,
               disabledBackgroundColor: Theme.of(context).colorScheme.onSecondaryContainer.withValues(alpha: 0.3),
             ),
             onPressed: onToggle,

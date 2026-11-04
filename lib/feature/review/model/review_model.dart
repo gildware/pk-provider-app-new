@@ -1,4 +1,5 @@
-import 'package:demandium_provider/feature/booking_details/model/bookings_details_model.dart';
+import 'package:panun_kaergar_provider/feature/booking_details/model/bookings_details_model.dart';
+import 'package:panun_kaergar_provider/helper/string_case_extension.dart';
 
 class Review {
   String? id;
@@ -13,6 +14,7 @@ class Review {
   String? createdAt;
   String? updatedAt;
   Customer? customer;
+  String? bookingReadableId;
   Booking? booking;
   Provider? provider;
   BookingDetailsService? service;
@@ -30,6 +32,7 @@ class Review {
         this.createdAt,
         this.updatedAt,
         this.customer,
+        this.bookingReadableId,
         this.booking,
         this.provider,
         this.service,
@@ -42,18 +45,20 @@ class Review {
     bookingId = json['booking_id'];
     serviceId = json['service_id'];
     providerId = json['provider_id'];
-    reviewRating = double.parse(json['review_rating'].toString());
+    reviewRating = double.tryParse(json['review_rating']?.toString() ?? '');
     reviewComment = json['review_comment'];
     bookingDate = json['booking_date'];
     isActive = json['is_active'];
     createdAt = json['created_at'];
     updatedAt = json['updated_at'];
+    bookingReadableId = json['booking_readable_id']?.toString();
     customer = json['customer'] != null
         ? Customer.fromJson(json['customer'])
         : null;
     booking = json['booking'] != null
         ? Booking.fromJson(json['booking'])
         : null;
+    bookingReadableId ??= booking?.readableId;
     provider = json['provider'] != null
         ? Provider.fromJson(json['provider'])
         : null;
@@ -80,6 +85,9 @@ class Review {
     data['updated_at'] = updatedAt;
     if (customer != null) {
       data['customer'] = customer!.toJson();
+    }
+    if (bookingReadableId != null) {
+      data['booking_readable_id'] = bookingReadableId;
     }
     if (booking != null) {
       data['booking'] = booking!.toJson();
@@ -136,8 +144,8 @@ class RatingGroupCount {
   RatingGroupCount({this.reviewRating, this.total});
 
   RatingGroupCount.fromJson(Map<String, dynamic> json) {
-    reviewRating = double.parse(json['review_rating'].toString());
-    total = double.parse(json['total'].toString());
+    reviewRating = double.tryParse(json['review_rating']?.toString() ?? '');
+    total = double.tryParse(json['total']?.toString() ?? '');
   }
 
   Map<String, dynamic> toJson() {
@@ -150,7 +158,7 @@ class RatingGroupCount {
 
 class Booking {
   String? id;
-  int? readableId;
+  String? readableId;
   String? customerId;
   String? providerId;
   String? zoneId;
@@ -190,7 +198,8 @@ class Booking {
 
   Booking.fromJson(Map<String, dynamic> json) {
     id = json['id'];
-    readableId = json['readable_id'];
+    final rawReadableId = json['readable_id'];
+    readableId = rawReadableId == null ? null : rawReadableId.toString();
     customerId = json['customer_id'];
     providerId = json['provider_id'];
     zoneId = json['zone_id'];
@@ -209,7 +218,11 @@ class Booking {
     if (json['detail'] != null) {
       detail = <ServiceDetails>[];
       json['detail'].forEach((v) {
-        detail!.add(ServiceDetails.fromJson(v));
+        if (v is Map) {
+          try {
+            detail!.add(ServiceDetails.fromJson(Map<String, dynamic>.from(v)));
+          } catch (_) {}
+        }
       });
     }
   }
@@ -339,7 +352,7 @@ class Provider {
   Provider.fromJson(Map<String, dynamic> json) {
     id = json['id'];
     userId = json['user_id'];
-    companyName = json['company_name'];
+    companyName = titleCaseFromJson(json['company_name']);
     companyPhone = json['company_phone'];
     companyAddress = json['company_address'];
     companyEmail = json['company_email'];

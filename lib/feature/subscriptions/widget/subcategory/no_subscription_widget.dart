@@ -1,4 +1,4 @@
-import 'package:demandium_provider/util/core_export.dart';
+import 'package:panun_kaergar_provider/util/core_export.dart';
 import 'package:get/get.dart';
 
 
@@ -11,34 +11,6 @@ class NoSubscriptionWidget extends StatelessWidget {
     return Column(
       mainAxisAlignment: MainAxisAlignment.start,
       children: [
-        fromAll ? Align(
-          alignment: Alignment.topCenter,
-          child: Container(
-            decoration: BoxDecoration(
-              color: Theme.of(context).cardColor,
-              boxShadow:  [BoxShadow(
-                offset: const Offset(0, 2),
-                blurRadius: 10,
-                color: Get.isDarkMode ? Colors.grey.shade800 :  Colors.grey.shade200,
-              )],
-            ),
-            padding: EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall),
-            child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-              RichText(
-                text: TextSpan(
-                  text: 'you_have'.tr, style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).textTheme.bodySmall?.color),
-                  children: <TextSpan>[
-                    TextSpan(text: '0' , style: robotoBold.copyWith(color: context.adaptivePrimaryColor, fontSize: Dimensions.fontSizeDefault)),
-                    TextSpan(text: 'subscription'.tr , style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault)),
-                  ],
-                ),
-              )
-              ],
-            ),
-          ),
-        ) : const SizedBox(),
-
-
         Expanded(
           child: Column(mainAxisAlignment: MainAxisAlignment.start,
             children: [

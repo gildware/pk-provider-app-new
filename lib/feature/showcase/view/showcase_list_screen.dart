@@ -1,4 +1,4 @@
-import 'package:demandium_provider/util/core_export.dart';
+import 'package:panun_kaergar_provider/util/core_export.dart';
 import 'package:get/get.dart';
 
 class ShowcaseListScreen extends StatefulWidget {
@@ -14,7 +14,10 @@ class _ShowcaseListScreenState extends State<ShowcaseListScreen> {
     super.initState();
     final controller = Get.find<ShowcaseController>();
     controller.setApprovalFilter('all');
-    controller.getShowcaseList(reload: true);
+    controller.getShowcaseList(
+      reload: true,
+      silent: controller.items != null && controller.items!.isNotEmpty,
+    );
   }
 
   @override
@@ -40,23 +43,26 @@ class _ShowcaseListScreenState extends State<ShowcaseListScreen> {
                   Dimensions.paddingSizeDefault,
                   0,
                 ),
-                child: Row(
+                child: Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
                   children: [
                     _FilterChip(
                       label: 'all'.tr,
                       selected: controller.approvalFilter == 'all',
+                      accentColor: Theme.of(context).primaryColor,
                       onTap: () => controller.setApprovalFilter('all'),
                     ),
-                    const SizedBox(width: 8),
                     _FilterChip(
                       label: 'pending'.tr,
                       selected: controller.approvalFilter == 'pending',
+                      accentColor: Colors.orange,
                       onTap: () => controller.setApprovalFilter('pending'),
                     ),
-                    const SizedBox(width: 8),
                     _FilterChip(
                       label: 'approved'.tr,
                       selected: controller.approvalFilter == 'approved',
+                      accentColor: Colors.green,
                       onTap: () => controller.setApprovalFilter('approved'),
                     ),
                   ],
@@ -67,7 +73,7 @@ class _ShowcaseListScreenState extends State<ShowcaseListScreen> {
           Expanded(
             child: GetBuilder<ShowcaseController>(
               builder: (controller) {
-                if (controller.isLoading && controller.items == null) {
+                if (controller.isListLoading && controller.items == null) {
                   return const Center(child: CircularProgressIndicator());
                 }
                 if (controller.items == null || controller.items!.isEmpty) {
@@ -89,10 +95,7 @@ class _ShowcaseListScreenState extends State<ShowcaseListScreen> {
                     final item = controller.items![index];
                     return ShowcaseGridItem(
                       item: item,
-                      onTap: () {
-                        controller.initForm(item: item);
-                        Get.to(() => const ShowcaseFormScreen());
-                      },
+                      onTap: () => controller.openItemForEdit(item),
                       onDelete: () => _confirmDelete(controller, item.id!),
                     );
                   },
@@ -123,11 +126,13 @@ class _ShowcaseListScreenState extends State<ShowcaseListScreen> {
 class _FilterChip extends StatelessWidget {
   final String label;
   final bool selected;
+  final Color accentColor;
   final VoidCallback onTap;
 
   const _FilterChip({
     required this.label,
     required this.selected,
+    required this.accentColor,
     required this.onTap,
   });
 
@@ -140,16 +145,23 @@ class _FilterChip extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         decoration: BoxDecoration(
           color: selected
-              ? Theme.of(context).primaryColor
-              : Theme.of(context).primaryColor.withValues(alpha: 0.1),
+              ? accentColor
+              : accentColor.withValues(alpha: 0.12),
           borderRadius: BorderRadius.circular(Dimensions.radiusExtraLarge),
+          border: Border.all(
+            color: selected
+                ? accentColor
+                : accentColor.withValues(alpha: 0.35),
+          ),
         ),
         child: Text(
           label,
           style: robotoMedium.copyWith(
-            color: selected ? Colors.white : Theme.of(context).textTheme.bodyLarge?.color,
+            color: selected ? Colors.white : accentColor.withValues(alpha: 0.95),
             fontSize: Dimensions.fontSizeSmall,
           ),
+          maxLines: 1,
+          softWrap: false,
         ),
       ),
     );
@@ -170,10 +182,12 @@ class ShowcaseGridItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-      child: Container(
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+        child: Container(
         decoration: BoxDecoration(
           color: Theme.of(context).cardColor,
           borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
@@ -235,8 +249,9 @@ class ShowcaseGridItem extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
-                  InkWell(
+                  GestureDetector(
                     onTap: onDelete,
+                    behavior: HitTestBehavior.opaque,
                     child: Icon(Icons.delete_outline, size: 20, color: Theme.of(context).colorScheme.error),
                   ),
                 ],
@@ -244,6 +259,7 @@ class ShowcaseGridItem extends StatelessWidget {
             ),
           ],
         ),
+      ),
       ),
     );
   }

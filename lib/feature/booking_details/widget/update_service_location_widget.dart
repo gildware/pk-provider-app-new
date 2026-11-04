@@ -1,5 +1,5 @@
-import 'package:demandium_provider/feature/location/view/update_customer_address.dart';
-import 'package:demandium_provider/util/core_export.dart';
+import 'package:panun_kaergar_provider/feature/location/view/update_customer_address.dart';
+import 'package:panun_kaergar_provider/util/core_export.dart';
 import 'package:get/get.dart';
 
 class UpdateServiceLocationWidget extends StatefulWidget {

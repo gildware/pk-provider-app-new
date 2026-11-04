@@ -4,15 +4,21 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
 class NotificationSoundUtil {
   static const String defaultRawSound = 'notification';
-  static const String withoutSoundChannelId = 'demandium_silent_v3';
+  static const String withoutSoundChannelId = 'panun_kaergar_silent_v3';
 
   static const List<String> legacyAndroidChannelIds = [
     'demandium',
     'demandium_v2',
+    'demandium_v3',
     'demandium_booking_v2',
+    'demandium_booking_v3',
     'demandium_chat_v2',
+    'demandium_chat_v3',
     'demandium_wallet_v2',
+    'demandium_wallet_v3',
     'demandium_bidding_v2',
+    'demandium_bidding_v3',
+    'demandium_silent_v3',
     'demandiumWithoutsound',
   ];
 
@@ -33,6 +39,14 @@ class NotificationSoundUtil {
       case 'bidding':
       case 'bid-withdraw':
         return 'bidding';
+      case 'incoming_call':
+        return 'call_incoming';
+      case 'call_accepted':
+      case 'call_declined':
+      case 'call_ended':
+      case 'call_cancelled':
+      case 'call_missed':
+        return 'notification';
       default:
         return defaultRawSound;
     }
@@ -45,41 +59,43 @@ class NotificationSoundUtil {
       case 'booking':
       case 'booking_ignored':
       case 'offline-payment':
-        return 'demandium_booking_v3';
+        return 'panun_kaergar_booking_v3';
       case 'chatting':
-        return 'demandium_chat_v3';
+        return 'panun_kaergar_chat_v3';
       case 'wallet':
       case 'loyalty_point':
       case 'admin_pay':
       case 'withdraw':
       case 'refund':
-        return 'demandium_wallet_v3';
+        return 'panun_kaergar_wallet_v3';
       case 'bidding':
       case 'bid-withdraw':
-        return 'demandium_bidding_v3';
+        return 'panun_kaergar_bidding_v3';
       default:
-        return 'demandium_v3';
+        return 'panun_kaergar_v3';
     }
   }
 
   static String androidChannelNameForId(String channelId) {
+    return androidChannelNameForIdNormalized(normalizeAndroidChannelId(channelId));
+  }
+
+  static String androidChannelNameForIdNormalized(String channelId) {
     switch (channelId) {
-      case 'demandium_booking_v3':
-      case 'demandium_booking_v2':
+      case 'panun_kaergar_booking_v3':
+      case 'panun_kaergar_booking_v2':
         return 'Booking notifications';
-      case 'demandium_chat_v3':
-      case 'demandium_chat_v2':
+      case 'panun_kaergar_chat_v3':
+      case 'panun_kaergar_chat_v2':
         return 'Chat notifications';
-      case 'demandium_wallet_v3':
-      case 'demandium_wallet_v2':
+      case 'panun_kaergar_wallet_v3':
+      case 'panun_kaergar_wallet_v2':
         return 'Wallet notifications';
-      case 'demandium_bidding_v3':
-      case 'demandium_bidding_v2':
+      case 'panun_kaergar_bidding_v3':
+      case 'panun_kaergar_bidding_v2':
         return 'Bidding notifications';
-      case 'demandium_v3':
-      case 'demandium_v2':
-        return 'General notifications';
-      case 'demandium':
+      case 'panun_kaergar_v3':
+      case 'panun_kaergar_v2':
         return 'General notifications';
       case withoutSoundChannelId:
         return 'Notifications without sound';
@@ -115,18 +131,35 @@ class NotificationSoundUtil {
 
   static String normalizeAndroidChannelId(String channelId) {
     switch (channelId) {
+      case 'demandium':
       case 'demandium_v2':
-        return 'demandium_v3';
+      case 'demandium_v3':
+        return 'panun_kaergar_v3';
       case 'demandium_booking_v2':
-        return 'demandium_booking_v3';
+      case 'demandium_booking_v3':
+        return 'panun_kaergar_booking_v3';
       case 'demandium_chat_v2':
-        return 'demandium_chat_v3';
+      case 'demandium_chat_v3':
+        return 'panun_kaergar_chat_v3';
       case 'demandium_wallet_v2':
-        return 'demandium_wallet_v3';
+      case 'demandium_wallet_v3':
+        return 'panun_kaergar_wallet_v3';
       case 'demandium_bidding_v2':
-        return 'demandium_bidding_v3';
+      case 'demandium_bidding_v3':
+        return 'panun_kaergar_bidding_v3';
+      case 'demandium_silent_v3':
       case 'demandiumWithoutsound':
         return withoutSoundChannelId;
+      case 'panun_kaergar_v2':
+        return 'panun_kaergar_v3';
+      case 'panun_kaergar_booking_v2':
+        return 'panun_kaergar_booking_v3';
+      case 'panun_kaergar_chat_v2':
+        return 'panun_kaergar_chat_v3';
+      case 'panun_kaergar_wallet_v2':
+        return 'panun_kaergar_wallet_v3';
+      case 'panun_kaergar_bidding_v2':
+        return 'panun_kaergar_bidding_v3';
       default:
         return channelId;
     }
@@ -151,11 +184,11 @@ class NotificationSoundUtil {
 
   static List<AndroidNotificationChannel> buildAndroidChannels() {
     const channelDefinitions = <(String, String, String)>[
-      ('demandium_v3', 'notification', 'General notifications'),
-      ('demandium_booking_v3', 'booking', 'Booking notifications'),
-      ('demandium_chat_v3', 'chat', 'Chat notifications'),
-      ('demandium_wallet_v3', 'wallet', 'Wallet notifications'),
-      ('demandium_bidding_v3', 'bidding', 'Bidding notifications'),
+      ('panun_kaergar_v3', 'notification', 'General notifications'),
+      ('panun_kaergar_booking_v3', 'booking', 'Booking notifications'),
+      ('panun_kaergar_chat_v3', 'chat', 'Chat notifications'),
+      ('panun_kaergar_wallet_v3', 'wallet', 'Wallet notifications'),
+      ('panun_kaergar_bidding_v3', 'bidding', 'Bidding notifications'),
     ];
 
     return [
@@ -184,8 +217,6 @@ class NotificationSoundUtil {
     bool withSound = true,
     StyleInformation? styleInformation,
     AndroidBitmap<Object>? largeIcon,
-    List<AndroidNotificationAction>? actions,
-    bool urgentBooking = false,
     String? channelIdOverride,
     String? rawSoundOverride,
   }) {
@@ -204,12 +235,6 @@ class NotificationSoundUtil {
         priority: Priority.max,
         styleInformation: styleInformation,
         largeIcon: largeIcon,
-        actions: actions,
-        fullScreenIntent: urgentBooking,
-        ongoing: urgentBooking,
-        autoCancel: !urgentBooking,
-        category: urgentBooking ? AndroidNotificationCategory.call : null,
-        visibility: urgentBooking ? NotificationVisibility.public : null,
       );
     }
 
@@ -226,12 +251,6 @@ class NotificationSoundUtil {
       priority: Priority.max,
       styleInformation: styleInformation,
       largeIcon: largeIcon,
-      actions: actions,
-      fullScreenIntent: urgentBooking,
-      ongoing: false,
-      autoCancel: true,
-      category: urgentBooking ? AndroidNotificationCategory.call : null,
-      visibility: urgentBooking ? NotificationVisibility.public : null,
     );
   }
 
@@ -240,8 +259,6 @@ class NotificationSoundUtil {
     bool withSound = true,
     StyleInformation? styleInformation,
     AndroidBitmap<Object>? largeIcon,
-    List<AndroidNotificationAction>? actions,
-    bool urgentBooking = false,
   }) {
     final type = data['type']?.toString();
     return androidDetailsForType(
@@ -249,8 +266,6 @@ class NotificationSoundUtil {
       withSound: withSound,
       styleInformation: styleInformation,
       largeIcon: largeIcon,
-      actions: actions,
-      urgentBooking: urgentBooking,
       channelIdOverride: withSound ? channelIdFromData(data) : null,
       rawSoundOverride: withSound ? rawSoundFromData(data, type: type) : null,
     );
@@ -259,16 +274,12 @@ class NotificationSoundUtil {
   static DarwinNotificationDetails darwinDetailsForType(
     String? type, {
     bool withSound = true,
-    bool urgentBooking = false,
   }) {
     return DarwinNotificationDetails(
       presentAlert: true,
       presentBadge: true,
       presentSound: withSound,
       sound: withSound ? iosSoundForType(type) : null,
-      interruptionLevel:
-          urgentBooking ? InterruptionLevel.timeSensitive : null,
-      categoryIdentifier: urgentBooking ? 'booking_alert' : null,
     );
   }
 }

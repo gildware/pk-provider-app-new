@@ -1,6 +1,6 @@
-import 'package:demandium_provider/feature/service_details/widget/variation_detail_card.dart';
+import 'package:panun_kaergar_provider/feature/service_details/widget/variation_detail_card.dart';
 import 'package:get/get.dart';
-import 'package:demandium_provider/util/core_export.dart';
+import 'package:panun_kaergar_provider/util/core_export.dart';
 
 class VariantBottomSheet extends StatefulWidget {
   const VariantBottomSheet({super.key});

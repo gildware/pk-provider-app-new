@@ -1,6 +1,6 @@
 import 'package:get/get.dart';
-import 'package:demandium_provider/feature/payments/controller/payments_controller.dart';
-import 'package:demandium_provider/util/core_export.dart';
+import 'package:panun_kaergar_provider/feature/payments/controller/payments_controller.dart';
+import 'package:panun_kaergar_provider/util/core_export.dart';
 import 'package:intl/intl.dart';
 
 class PaymentsListCard extends StatelessWidget {

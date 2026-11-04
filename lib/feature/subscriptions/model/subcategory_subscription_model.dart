@@ -1,4 +1,4 @@
-import 'package:demandium_provider/feature/category/model/sub_category_model.dart';
+import 'package:panun_kaergar_provider/feature/category/model/sub_category_model.dart';
 
 class MySubscriptionModel {
   String? responseCode;
@@ -106,6 +106,9 @@ class SubscriptionModelData {
   String? createdAt;
   String? updatedAt;
   int? servicesCount;
+  int? pendingBookingCount;
+  int? acceptedBookingCount;
+  int? onHoldBookingCount;
   int? ongoingBookingCount;
   int? completedBookingCount;
   int? canceledBookingCount;
@@ -124,6 +127,9 @@ class SubscriptionModelData {
         this.updatedAt,
         this.subCategory,
         this.servicesCount,
+        this.pendingBookingCount,
+        this.acceptedBookingCount,
+        this.onHoldBookingCount,
         this.ongoingBookingCount,
         this.completedBookingCount,
         this.canceledBookingCount,
@@ -141,6 +147,9 @@ class SubscriptionModelData {
     createdAt = json['created_at'];
     updatedAt = json['updated_at'];
     servicesCount = int.tryParse(json['services_count'].toString());
+    pendingBookingCount = int.tryParse(json['pending_booking_count']?.toString() ?? '');
+    acceptedBookingCount = int.tryParse(json['accepted_booking_count']?.toString() ?? '');
+    onHoldBookingCount = int.tryParse(json['on_hold_booking_count']?.toString() ?? '');
     ongoingBookingCount = int.tryParse(json['ongoing_booking_count'].toString());
     completedBookingCount = int.tryParse(json['completed_booking_count'].toString());
     canceledBookingCount = int.tryParse(json['canceled_booking_count'].toString());
@@ -168,6 +177,9 @@ class SubscriptionModelData {
     data['created_at'] = createdAt;
     data['updated_at'] = updatedAt;
     data['services_count'] = servicesCount;
+    data['pending_booking_count'] = pendingBookingCount;
+    data['accepted_booking_count'] = acceptedBookingCount;
+    data['on_hold_booking_count'] = onHoldBookingCount;
     data['ongoing_booking_count'] = ongoingBookingCount;
     data['completed_booking_count'] = completedBookingCount;
     data['canceled_booking_count'] = canceledBookingCount;

@@ -1,5 +1,5 @@
-import 'package:demandium_provider/feature/service_details/model/variant_model.dart';
-import 'package:demandium_provider/util/core_export.dart';
+import 'package:panun_kaergar_provider/feature/service_details/model/variant_model.dart';
+import 'package:panun_kaergar_provider/util/core_export.dart';
 import 'package:get/get.dart';
 
 class VariationDetailCard extends StatelessWidget {
@@ -48,7 +48,7 @@ class VariationDetailCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      variant.variantName.replaceAll('-', ' ').capitalizeFirst!,
+                      variant.variantName.toTitleCase(),
                       style: robotoMedium.copyWith(
                         fontSize: Dimensions.fontSizeDefault,
                         height: 1.2,

@@ -1,5 +1,5 @@
 import 'package:get/get.dart';
-import 'package:demandium_provider/util/core_export.dart';
+import 'package:panun_kaergar_provider/util/core_export.dart';
 
 /// Keeps [SecureTokenStorage], [ApiClient.token], and request headers aligned.
 class AuthSessionHelper {
@@ -7,6 +7,7 @@ class AuthSessionHelper {
 
   static const _publicRoutes = {
     RouteHelper.splash,
+    RouteHelper.onBoardScreen,
     RouteHelper.signIn,
     RouteHelper.signUp,
     RouteHelper.language,

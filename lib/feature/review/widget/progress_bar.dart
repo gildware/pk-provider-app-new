@@ -1,36 +1,40 @@
-import 'package:demandium_provider/util/core_export.dart';
+import 'package:panun_kaergar_provider/util/core_export.dart';
 
 class ProgressBar extends StatelessWidget {
   final String title;
   final double percent;
   final Color color;
+  final bool compact;
   const ProgressBar({
     super.key,
     required this.title,
     required this.percent,
-    required this.color
+    required this.color,
+    this.compact = false,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Padding(padding: const EdgeInsets.only(bottom: 3),
+    return Padding(
+      padding: EdgeInsets.only(bottom: compact ? 2 : 3),
       child: Row(
         children: [
           SizedBox(
-            width: 120,
-            child: Text(title,
-              style:  robotoLight.copyWith(fontSize: Dimensions.fontSizeDefault),
+            width: compact ? 88 : 120,
+            child: Text(
+              title,
+              style: robotoLight.copyWith(
+                fontSize: compact ? Dimensions.fontSizeSmall : Dimensions.fontSizeDefault,
+              ),
               overflow: TextOverflow.ellipsis,
             ),
           ),
-          const SizedBox(width: Dimensions.paddingSizeLarge,),
+          SizedBox(width: compact ? Dimensions.paddingSizeSmall : Dimensions.paddingSizeLarge),
           Expanded(
             child: ClipRRect(
-              borderRadius: const BorderRadius.all(
-                Radius.circular(15),
-              ),
+              borderRadius: const BorderRadius.all(Radius.circular(15)),
               child: LinearProgressIndicator(
-                minHeight: 6,
+                minHeight: compact ? 4 : 6,
                 value: percent,
                 valueColor: AlwaysStoppedAnimation<Color>(color),
                 backgroundColor: const Color(0xFFEAEAEA),

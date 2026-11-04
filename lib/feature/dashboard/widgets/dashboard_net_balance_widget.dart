@@ -1,7 +1,7 @@
-import 'package:demandium_provider/feature/payments/controller/payments_controller.dart';
-import 'package:demandium_provider/feature/payments/widget/net_balance_card_widget.dart';
+import 'package:panun_kaergar_provider/feature/payments/controller/payments_controller.dart';
+import 'package:panun_kaergar_provider/feature/payments/widget/net_balance_card_widget.dart';
 import 'package:get/get.dart';
-import 'package:demandium_provider/util/core_export.dart';
+import 'package:panun_kaergar_provider/util/core_export.dart';
 
 class DashboardNetBalanceWidget extends StatelessWidget {
   const DashboardNetBalanceWidget({super.key});

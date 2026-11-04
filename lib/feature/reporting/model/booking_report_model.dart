@@ -1,7 +1,8 @@
 
 import 'dart:core';
-import 'package:demandium_provider/common/model/booking_status_ui_model.dart';
-import 'package:demandium_provider/feature/booking_details/model/bookings_details_model.dart';
+import 'package:panun_kaergar_provider/common/model/booking_status_ui_model.dart';
+import 'package:panun_kaergar_provider/feature/booking_details/model/bookings_details_model.dart';
+import 'package:panun_kaergar_provider/helper/string_case_extension.dart';
 
 class BookingReportModel {
   BookingReportContent? content;
@@ -138,7 +139,7 @@ class ZonesList {
 
   ZonesList.fromJson(Map<String, dynamic> json) {
     id = json['id'];
-    name = json['name'];
+    name = titleCaseFromJson(json['name']);
   }
 
   Map<String, dynamic> toJson() {
@@ -159,7 +160,7 @@ class SubCategories {
   SubCategories.fromJson(Map<String, dynamic> json) {
     id = json['id'];
     parentId = json['parent_id'];
-    name = json['name'];
+    name = titleCaseFromJson(json['name']);
   }
 
   Map<String, dynamic> toJson() {
@@ -220,7 +221,7 @@ class Categories {
 
   Categories.fromJson(Map<String, dynamic> json) {
     id = json['id'];
-    name = json['name'];
+    name = titleCaseFromJson(json['name']);
   }
 
   Map<String, dynamic> toJson() {
@@ -542,8 +543,8 @@ class Customer {
 
   Customer.fromJson(Map<String, dynamic> json) {
     id = json['id'];
-    firstName = json['first_name'];
-    lastName = json['last_name'];
+    firstName = titleCaseFromJson(json['first_name']);
+    lastName = titleCaseFromJson(json['last_name']);
     email = json['email'];
     phone = json['phone'];
     identificationType = json['identification_type'];
@@ -632,7 +633,7 @@ class Provider {
   Provider.fromJson(Map<String, dynamic> json) {
     id = json['id'];
     userId = json['user_id'];
-    companyName = json['company_name'];
+    companyName = titleCaseFromJson(json['company_name']);
     companyPhone = json['company_phone'];
     companyAddress = json['company_address'];
     companyEmail = json['company_email'];
@@ -726,8 +727,8 @@ class Owner {
 
   Owner.fromJson(Map<String, dynamic> json) {
     id = json['id'];
-    firstName = json['first_name'];
-    lastName = json['last_name'];
+    firstName = titleCaseFromJson(json['first_name']);
+    lastName = titleCaseFromJson(json['last_name']);
     email = json['email'];
     phone = json['phone'];
     identificationNumber = json['identification_number'];

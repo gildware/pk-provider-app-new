@@ -1,15 +1,15 @@
 import 'dart:convert';
-import 'package:demandium_provider/common/widgets/maintenance_screen.dart';
-import 'package:demandium_provider/feature/advertisement/view/advertisement_list_screen.dart';
-import 'package:demandium_provider/feature/booking_details/view/repeat_booking_details_screen.dart';
-import 'package:demandium_provider/feature/payement_information/view/add_payment_info_screen.dart';
-import 'package:demandium_provider/feature/payement_information/view/payment_information_screen.dart';
-import 'package:demandium_provider/feature/settings/notification/view/notification_settings_screen.dart';
-import 'package:demandium_provider/feature/subscriptions/view/business/business_plan_screen.dart';
-import 'package:demandium_provider/feature/support/support_screen.dart';
-import 'package:demandium_provider/feature/booking_requests/view/calendar_order_screen.dart';
-import 'package:demandium_provider/feature/payments/view/payments_screen.dart';
-import 'package:demandium_provider/util/core_export.dart';
+import 'package:panun_kaergar_provider/common/widgets/maintenance_screen.dart';
+import 'package:panun_kaergar_provider/feature/advertisement/view/advertisement_list_screen.dart';
+import 'package:panun_kaergar_provider/feature/booking_details/view/repeat_booking_details_screen.dart';
+import 'package:panun_kaergar_provider/feature/payement_information/view/add_payment_info_screen.dart';
+import 'package:panun_kaergar_provider/feature/payement_information/view/payment_information_screen.dart';
+import 'package:panun_kaergar_provider/feature/settings/notification/view/notification_settings_screen.dart';
+import 'package:panun_kaergar_provider/feature/subscriptions/view/business/business_plan_screen.dart';
+import 'package:panun_kaergar_provider/feature/support/support_screen.dart';
+import 'package:panun_kaergar_provider/feature/booking_requests/view/calendar_order_screen.dart';
+import 'package:panun_kaergar_provider/feature/payments/view/payments_screen.dart';
+import 'package:panun_kaergar_provider/util/core_export.dart';
 import 'package:get/get.dart';
 import 'package:showcaseview/showcaseview.dart';
 
@@ -19,6 +19,7 @@ class RouteHelper {
   static const String splash = '/splash';
   static const String language = '/language';
   static const String languageScreen = '/language-screen';
+  static const String onBoardScreen = '/onBoardScreen';
   static const String signIn = '/sign-in';
   static const String signUp = '/sign-up';
   static const String update = '/update';
@@ -55,6 +56,8 @@ class RouteHelper {
   static const String calendarOrder = '/calendar-order';
   static const String payments = '/payments';
   static const String allServices = '/all-services';
+  static const String questionnaire = '/questionnaire';
+  static const String agreement = '/agreement';
 
 
 
@@ -142,6 +145,8 @@ class RouteHelper {
   static String getCalendarOrderRoute() => calendarOrder;
   static String getPaymentsRoute() => payments;
   static String getAllServicesRoute({bool formTutorial = false}) => '$allServices?formTutorial=$formTutorial';
+  static String getQuestionnaireRoute() => questionnaire;
+  static String getAgreementRoute() => agreement;
 
 
   static List<GetPage> routes = [
@@ -225,6 +230,7 @@ class RouteHelper {
     )),
     GetPage(name: language, page: () => const ChooseLanguageBottomSheet()),
     GetPage(transition: Transition.fadeIn , name: languageScreen, page: () => const ChooseLanguageScreen()),
+    GetPage(binding: OnBoardBinding(), name: onBoardScreen, page: () => const OnBoardingScreen()),
     GetPage(name: reporting, page: () => const ReportNavigationView()),
     GetPage(name: bankInfo,binding: BankInfoBinding(), page: () => const BankInformation()),
     GetPage(name: sendOtpScreen, page:() =>  const ForgetPassScreen()),
@@ -300,6 +306,18 @@ class RouteHelper {
 
     GetPage(name: payments, page: () => const PaymentsScreen()),
 
+    GetPage(
+      name: questionnaire,
+      page: () => getRoute(const QuestionnaireScreen()),
+      middlewares: [AuthMiddleware()],
+    ),
+
+    GetPage(
+      name: agreement,
+      page: () => getRoute(const AgreementScreen()),
+      middlewares: [AuthMiddleware()],
+    ),
+
   ];
   static Widget getRoute(Widget navigateTo) {
     return CustomPopScopeWidget(
@@ -319,6 +337,9 @@ class AuthMiddleware extends GetMiddleware {
 
   @override
   RouteSettings? redirect(String? route) {
+    if (!Get.isRegistered<AuthController>()) {
+      return RouteSettings(name: RouteHelper.getSignInRoute('LogIn'));
+    }
     if (!Get.find<AuthController>().isLoggedIn()) {
       return RouteSettings(name: RouteHelper.getSignInRoute('LogIn'));
     }
@@ -332,8 +353,15 @@ class RedirectToHomeMiddleware extends GetMiddleware {
 
   @override
   RouteSettings? redirect(String? route) {
-    if (Get.find<AuthController>().isLoggedIn()) {
-      return RouteSettings(name: RouteHelper.getInitialRoute());
+    if (!Get.isRegistered<AuthRepo>() || !Get.isRegistered<AuthController>()) {
+      return null;
+    }
+    try {
+      if (Get.find<AuthController>().isLoggedIn()) {
+        return RouteSettings(name: RouteHelper.getInitialRoute());
+      }
+    } catch (_) {
+      return null;
     }
     return null;
   }

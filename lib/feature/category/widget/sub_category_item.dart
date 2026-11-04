@@ -1,7 +1,7 @@
-import 'package:demandium_provider/helper/extension_helper.dart';
+import 'package:panun_kaergar_provider/helper/extension_helper.dart';
 import 'package:get/get.dart';
-import 'package:demandium_provider/util/core_export.dart';
-import 'package:demandium_provider/feature/category/helper/subscription_status_helper.dart';
+import 'package:panun_kaergar_provider/util/core_export.dart';
+import 'package:panun_kaergar_provider/feature/category/helper/subscription_status_helper.dart';
 import 'package:showcaseview/showcaseview.dart';
 
 class SubCategoryView extends StatelessWidget {
@@ -51,12 +51,12 @@ class SubCategoryView extends StatelessWidget {
                               const SizedBox(width:Dimensions.paddingSizeDefault),
                               ClipRRect(
                                 borderRadius: BorderRadius.circular(10),
-                                child: CustomImage(
+                                child: CategoryIconImage(
+                                  cacheKey: subCategoryList[index].id ?? '$index',
+                                  resolveImageUrl: () => subCategoryList[index].resolvedImageUrl,
                                   height: 70,
                                   width: 70,
                                   fit: BoxFit.cover,
-                                  image: '${subCategoryList[index].imageFullPath}',
-                                  placeholder: Images.categoryPlaceholder,
                                 ),
                               ),
 
@@ -66,14 +66,20 @@ class SubCategoryView extends StatelessWidget {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Text(subCategoryList[index].name.toString(),
-                                      style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeSmall),
+                                      style: robotoMedium.copyWith(
+                                        fontSize: Dimensions.fontSizeDefault,
+                                        height: 1.2,
+                                      ),
                                       overflow: TextOverflow.ellipsis,
+                                      maxLines: 2,
                                     ),
-                                    const SizedBox(height:Dimensions.paddingSizeExtraSmall -2),
+                                    const SizedBox(height: Dimensions.paddingSizeExtraSmall - 2),
                                     Text(subCategoryList[index].description.toString(),
-                                      textAlign: TextAlign.justify,
-                                      style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall-1,
-                                        color: Theme.of(context).textTheme.bodySmall?.color?.withValues(alpha:0.5),
+                                      textAlign: TextAlign.left,
+                                      style: robotoRegular.copyWith(
+                                        fontSize: Dimensions.fontSizeSmall,
+                                        height: 1.25,
+                                        color: Theme.of(context).textTheme.bodySmall?.color?.withValues(alpha: 0.5),
                                       ),
                                       maxLines: 3,
                                       overflow: TextOverflow.ellipsis,
@@ -151,7 +157,7 @@ class SubCategoryView extends StatelessWidget {
                                                 ? context.customThemeColors.warning.withValues(alpha: 0.25)
                                                 : isSubscribed
                                                 ? Theme.of(context).colorScheme.onSecondaryContainer.withValues(alpha:0.3)
-                                                : context.tabSelectedColor,
+                                                : context.filledActionButtonColor,
                                           ),
                                           onPressed: !canChange || allService.isSubscriptionLoading ? null : isSubscribed ? null : () {
 

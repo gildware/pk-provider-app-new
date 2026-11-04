@@ -1,10 +1,9 @@
-import 'package:demandium_provider/feature/dashboard/widgets/caash_in_hand_widget.dart';
+import 'package:panun_kaergar_provider/feature/dashboard/widgets/caash_in_hand_widget.dart';
 import 'package:get/get.dart';
-import 'package:demandium_provider/util/core_export.dart';
+import 'package:panun_kaergar_provider/util/core_export.dart';
 
 class TopCardSection extends StatelessWidget {
-  final JustTheController? toolTip;
-  const TopCardSection({super.key, this.toolTip});
+  const TopCardSection({super.key});
 
   static const Color _monthEarning = Color(0xFF2A9D8F);
   static const Color _totalEarning = Color(0xFF3E9665);
@@ -14,16 +13,7 @@ class TopCardSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
 
-    return GetBuilder<UserProfileController>(builder: (userProfileController){
-
-
-      double receivableAmount = double.tryParse(userProfileController.providerModel?.content?.providerInfo?.owner?.account?.accountReceivable ?? "0" ) ?? 0;
-      double payableAmount = double.tryParse(userProfileController.providerModel?.content?.providerInfo?.owner?.account?.accountPayable ?? "0") ?? 0 ;
-
-      TransactionType transactionType =  userProfileController.getTransactionType(payableAmount, receivableAmount);
-
-
-      return GetBuilder<DashboardController>(
+    return GetBuilder<DashboardController>(
         builder: (dashboardController) =>  dashboardController.dashboardTopCards==null?
         const DashboardShimmer():
         Container(
@@ -106,8 +96,7 @@ class TopCardSection extends StatelessWidget {
                     const SizedBox(height: Dimensions.paddingSizeSmall),
 
 
-                    (transactionType == TransactionType.payable || transactionType == TransactionType.adjustAndPayable ) ?
-                    TotalCashInHandWidget(toolTip: toolTip,) : const SizedBox(),
+                    const TotalCashInHandWidget(),
 
                   ],
                 ),
@@ -116,6 +105,5 @@ class TopCardSection extends StatelessWidget {
           ),
         ),
       );
-    });
   }
 }

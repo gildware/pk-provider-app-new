@@ -1,8 +1,10 @@
 import 'dart:convert';
 
-import 'package:demandium_provider/util/core_export.dart';
 import 'package:get/get.dart';
 import 'package:http/http.dart' as http;
+import 'package:panun_kaergar_provider/helper/error_logger.dart';
+import 'package:panun_kaergar_provider/helper/pending_payment_helper.dart';
+import 'package:panun_kaergar_provider/util/core_export.dart';
 import 'package:razorpay_flutter/razorpay_flutter.dart';
 
 class DigitalPaymentLauncher {
@@ -11,6 +13,7 @@ class DigitalPaymentLauncher {
   static String? _activePaymentRequestId;
   static String? _activeAccessToken;
   static Completer<void>? _activeCompleter;
+  static bool _isVerifying = false;
 
   static bool isRazorpayEnabled() {
     if (GetPlatform.isWeb || kIsWeb) {
@@ -37,6 +40,8 @@ class DigitalPaymentLauncher {
     required String fromPage,
     String? gateway,
   }) async {
+    await tryResumePendingVerification();
+
     if (shouldUseNativeRazorpay(gateway: gateway, paymentUrl: paymentUrl)) {
       final launched = await _startNativePayment(
         paymentUrl: paymentUrl,
@@ -46,9 +51,46 @@ class DigitalPaymentLauncher {
         _activeCompleter = Completer<void>();
         return _activeCompleter!.future;
       }
+      return;
     }
 
     await Get.to(() => PaymentScreen(url: paymentUrl, fromPage: fromPage));
+  }
+
+  /// Retry a stored verify payload (e.g. after app was killed post-payment).
+  static Future<bool> tryResumePendingVerification() async {
+    if (_isVerifying) {
+      return false;
+    }
+
+    final payload = await PendingPaymentHelper.readVerifyPayload();
+    if (payload == null || payload.isEmpty) {
+      return false;
+    }
+
+    final fromPage = payload['from_page'] ?? '';
+    if (fromPage.isEmpty) {
+      return false;
+    }
+
+    _activeAccessToken = payload['access_token'];
+    _isVerifying = true;
+    try {
+      final result = await _verifyWithRetry(payload);
+      if (result == null) {
+        return false;
+      }
+
+      await PendingPaymentHelper.clear();
+      PaymentRedirectHandler.handlePaymentResult(
+        fromPage: fromPage,
+        flag: result['flag']?.toString() ?? 'fail',
+        token: result['token']?.toString(),
+      );
+      return result['flag']?.toString() == 'success';
+    } finally {
+      _isVerifying = false;
+    }
   }
 
   static Future<bool> _startNativePayment({
@@ -92,11 +134,9 @@ class DigitalPaymentLauncher {
       _razorpay!.open(options);
       return true;
     } catch (e, stack) {
-      if (kDebugMode) {
-        print('DigitalPaymentLauncher.startNative: $e\n$stack');
-      }
+      ErrorLogger.record(e, stack, reason: 'DigitalPaymentLauncher.startNative');
       _hideLoading();
-      showCustomSnackBar('transaction_failed'.tr);
+      showCustomSnackBar('transaction_failed'.tr, type: ToasterMessageType.error);
       return false;
     }
   }
@@ -117,7 +157,7 @@ class DigitalPaymentLauncher {
           if (accessToken != null && accessToken.isNotEmpty)
             'access_token': accessToken,
         });
-        final response = await http.get(prepareUri);
+        final response = await http.get(prepareUri).timeout(const Duration(seconds: 30));
         return _decodePrepareResponse(response);
       }
     }
@@ -129,7 +169,7 @@ class DigitalPaymentLauncher {
       },
     );
 
-    final response = await http.get(nativeUri);
+    final response = await http.get(nativeUri).timeout(const Duration(seconds: 30));
     return _decodePrepareResponse(response);
   }
 
@@ -141,34 +181,73 @@ class DigitalPaymentLauncher {
 
   static Map<String, dynamic>? _decodePrepareResponse(http.Response response) {
     if (response.statusCode != 200) {
+      final message = _extractErrorMessage(response.body);
+      showCustomSnackBar(
+        message.isNotEmpty ? message : 'transaction_failed'.tr,
+        type: ToasterMessageType.error,
+      );
       return null;
     }
 
     final body = jsonDecode(response.body);
     if (body is! Map<String, dynamic>) {
+      showCustomSnackBar('transaction_failed'.tr, type: ToasterMessageType.error);
       return null;
     }
 
     if (body['status'] != true) {
+      final message = body['message']?.toString() ?? '';
+      showCustomSnackBar(
+        message.isNotEmpty ? message : 'transaction_failed'.tr,
+        type: ToasterMessageType.error,
+      );
       return null;
     }
 
     return body;
   }
 
+  static String _extractErrorMessage(String body) {
+    try {
+      final decoded = jsonDecode(body);
+      if (decoded is Map) {
+        if (decoded['message'] != null && decoded['message'].toString().isNotEmpty) {
+          return decoded['message'].toString();
+        }
+        final errors = decoded['errors'];
+        if (errors is List && errors.isNotEmpty) {
+          final first = errors.first;
+          if (first is List && first.isNotEmpty) {
+            return first.first.toString();
+          }
+          return first.toString();
+        }
+      }
+    } catch (_) {
+      //
+    }
+    return '';
+  }
+
   static Future<void> _handlePaymentSuccess(PaymentSuccessResponse response) async {
     final fromPage = _activeFromPage ?? '';
     final paymentRequestId = _activePaymentRequestId ?? '';
 
+    final payload = {
+      'from_page': fromPage,
+      'payment_request_id': paymentRequestId,
+      'payment_id': response.paymentId ?? '',
+      'order_id': response.orderId ?? '',
+      'signature': response.signature ?? '',
+      'access_token': _activeAccessToken ?? '',
+    };
+
+    await PendingPaymentHelper.saveVerifyPayload(payload);
+
     _showLoading();
 
     try {
-      final result = await _verifyWithRetry(
-        paymentRequestId: paymentRequestId,
-        paymentId: response.paymentId ?? '',
-        orderId: response.orderId ?? '',
-        signature: response.signature ?? '',
-      );
+      final result = await _verifyWithRetry(payload);
       _hideLoading();
       _clearNativeSession();
 
@@ -181,6 +260,8 @@ class DigitalPaymentLauncher {
         return;
       }
 
+      await PendingPaymentHelper.clear();
+
       PaymentRedirectHandler.handlePaymentResult(
         fromPage: fromPage,
         flag: result['flag']?.toString() ?? 'fail',
@@ -188,9 +269,7 @@ class DigitalPaymentLauncher {
       );
       _completeNativeFlow();
     } catch (e, stack) {
-      if (kDebugMode) {
-        print('DigitalPaymentLauncher.verify: $e\n$stack');
-      }
+      ErrorLogger.record(e, stack, reason: 'DigitalPaymentLauncher.verify');
       _hideLoading();
       _clearNativeSession();
       PaymentRedirectHandler.handlePaymentResult(
@@ -201,13 +280,14 @@ class DigitalPaymentLauncher {
     }
   }
 
-  static Future<Map<String, dynamic>?> _verifyWithRetry({
-    required String paymentRequestId,
-    required String paymentId,
-    required String orderId,
-    required String signature,
+  static Future<Map<String, dynamic>?> _verifyWithRetry(
+    Map<String, String> payload, {
     int maxAttempts = 4,
   }) async {
+    final accessToken = ((_activeAccessToken ?? '').isNotEmpty)
+        ? _activeAccessToken
+        : payload['access_token'];
+
     for (var attempt = 0; attempt < maxAttempts; attempt++) {
       if (attempt > 0) {
         await Future<void>.delayed(Duration(milliseconds: 400 * attempt));
@@ -218,13 +298,13 @@ class DigitalPaymentLauncher {
           '${ApiUrlHelper.resolveBaseUrl()}/payment/razor-pay/verify-payment',
         ).replace(
           queryParameters: {
-            'payment_request_id': paymentRequestId,
-            'payment_id': paymentId,
-            'order_id': orderId,
-            'signature': signature,
+            'payment_request_id': payload['payment_request_id'] ?? '',
+            'payment_id': payload['payment_id'] ?? '',
+            'order_id': payload['order_id'] ?? '',
+            'signature': payload['signature'] ?? '',
             'native_sdk': '1',
-            if ((_activeAccessToken ?? '').isNotEmpty)
-              'access_token': _activeAccessToken!,
+            if ((accessToken ?? '').isNotEmpty)
+              'access_token': accessToken!,
           },
         );
 
@@ -245,6 +325,45 @@ class DigitalPaymentLauncher {
       } catch (_) {
         continue;
       }
+    }
+
+    return _fetchPaymentStatus(payload, accessToken: accessToken);
+  }
+
+  static Future<Map<String, dynamic>?> _fetchPaymentStatus(
+    Map<String, String> payload, {
+    String? accessToken,
+  }) async {
+    try {
+      final statusUri = Uri.parse(
+        '${ApiUrlHelper.resolveBaseUrl()}/payment/razor-pay/payment-status',
+      ).replace(
+        queryParameters: {
+          'payment_request_id': payload['payment_request_id'] ?? '',
+          'native_sdk': '1',
+          if ((accessToken ?? '').isNotEmpty) 'access_token': accessToken!,
+        },
+      );
+
+      final response = await http
+          .get(statusUri)
+          .timeout(const Duration(seconds: 15));
+
+      if (response.statusCode != 200) {
+        return null;
+      }
+
+      final body = jsonDecode(response.body);
+      if (body is! Map<String, dynamic>) {
+        return null;
+      }
+
+      final flag = body['flag']?.toString();
+      if (flag == 'success') {
+        return body;
+      }
+    } catch (_) {
+      //
     }
 
     return null;

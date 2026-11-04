@@ -1,5 +1,5 @@
-import 'package:demandium_provider/util/core_export.dart';
-import 'package:demandium_provider/feature/suggest_service/model/suggest_service_model.dart';
+import 'package:panun_kaergar_provider/util/core_export.dart';
+import 'package:panun_kaergar_provider/feature/suggest_service/model/suggest_service_model.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:get/get.dart';
 

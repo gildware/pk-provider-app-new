@@ -1,5 +1,5 @@
-import 'package:demandium_provider/util/core_export.dart';
-import 'package:demandium_provider/theme/theme_palette.dart';
+import 'package:panun_kaergar_provider/util/core_export.dart';
+import 'package:panun_kaergar_provider/theme/theme_palette.dart';
 import 'package:get/get.dart';
 
 extension ContextInfo on BuildContext {
@@ -27,6 +27,9 @@ extension ContextInfo on BuildContext {
   Color get tabSelectedColor => Get.isDarkMode
       ? ThemePalette.white
       : theme.primaryColor;
+
+  /// Filled CTA backgrounds (subscribe, primary actions) — brand color in both themes.
+  Color get filledActionButtonColor => theme.primaryColor;
 
   /// Selected tab indicator on surface backgrounds.
   Color get tabIndicatorColor => tabSelectedColor;

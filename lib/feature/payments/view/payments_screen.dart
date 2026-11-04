@@ -1,8 +1,8 @@
 import 'package:get/get.dart';
-import 'package:demandium_provider/feature/payments/controller/payments_controller.dart';
-import 'package:demandium_provider/feature/payments/widget/payments_list_card.dart';
-import 'package:demandium_provider/feature/payments/widget/payments_summary_section.dart';
-import 'package:demandium_provider/util/core_export.dart';
+import 'package:panun_kaergar_provider/feature/payments/controller/payments_controller.dart';
+import 'package:panun_kaergar_provider/feature/payments/widget/payments_list_card.dart';
+import 'package:panun_kaergar_provider/feature/payments/widget/payments_summary_section.dart';
+import 'package:panun_kaergar_provider/util/core_export.dart';
 
 class PaymentsScreen extends StatefulWidget {
   const PaymentsScreen({super.key});

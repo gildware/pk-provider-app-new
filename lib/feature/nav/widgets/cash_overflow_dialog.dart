@@ -1,4 +1,4 @@
-import 'package:demandium_provider/util/core_export.dart';
+import 'package:panun_kaergar_provider/util/core_export.dart';
 import 'package:get/get.dart';
 
 class CashOverflowDialog extends StatelessWidget {
@@ -56,12 +56,11 @@ class CashOverflowDialog extends StatelessWidget {
                     onTap: () {
                       Get.find<DashboardController>().updateIndex(-1, isUpdate: false);
                       userProfileController.hideOverflowDialog();
-                      showModalBottomSheet(
-                        context: Get.context!,
-                        useRootNavigator: true,
-                        isScrollControlled: true,
-                        backgroundColor: Colors.transparent,
-                        builder: (context) => PaymentMethodDialog(amount: amount),
+                      final minimumPayable =
+                          Get.find<SplashController>().configModel.content?.minimumPayableAmount ?? 0;
+                      ProviderPayAmountBottomSheet.show(
+                        maxAmount: amount,
+                        minimumAmount: minimumPayable,
                       );
                     },
                     child: Text("pay_the_due".tr,

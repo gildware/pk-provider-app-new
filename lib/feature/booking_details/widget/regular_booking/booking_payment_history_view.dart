@@ -1,6 +1,6 @@
-import 'package:demandium_provider/feature/booking_details/model/bookings_details_model.dart';
-import 'package:demandium_provider/feature/booking_details/widget/regular_booking/booking_overview_kv_row.dart';
-import 'package:demandium_provider/util/core_export.dart';
+import 'package:panun_kaergar_provider/feature/booking_details/model/bookings_details_model.dart';
+import 'package:panun_kaergar_provider/feature/booking_details/widget/regular_booking/booking_overview_kv_row.dart';
+import 'package:panun_kaergar_provider/util/core_export.dart';
 import 'package:get/get.dart';
 
 class BookingPaymentHistoryView extends StatelessWidget {
@@ -17,14 +17,22 @@ class BookingPaymentHistoryView extends StatelessWidget {
     if (installments.isEmpty) {
       final fallbackLedger = bookingDetails.buildPaymentLedgerFallback();
       if (fallbackLedger != null) {
-        ledger = fallbackLedger;
         installments = fallbackLedger.installments ?? [];
+        // Keep API compensations/refunds; only fill missing installments from partials.
+        ledger = BookingPaymentLedger(
+          installments: installments,
+          refunds: ledger?.refunds ?? fallbackLedger.refunds,
+          compensations: ledger?.compensations ?? fallbackLedger.compensations,
+        );
       }
     }
 
     final sortedInstallments = List<BookingPaymentLedgerEntry>.from(installments)
       ..sort((a, b) => (b.date ?? '').compareTo(a.date ?? ''));
     final sortedRefunds = List<BookingRefundLedgerEntry>.from(refunds)
+      ..sort((a, b) => (b.date ?? '').compareTo(a.date ?? ''));
+    final compensations = ledger?.compensations ?? [];
+    final sortedCompensations = List<BookingCompensationLedgerEntry>.from(compensations)
       ..sort((a, b) => (b.date ?? '').compareTo(a.date ?? ''));
 
     return Column(
@@ -48,6 +56,16 @@ class BookingPaymentHistoryView extends StatelessWidget {
             child: Column(
               children: sortedRefunds
                   .map((entry) => _RefundLedgerCard(entry: entry))
+                  .toList(),
+            ),
+          ),
+        if (sortedCompensations.isNotEmpty)
+          BookingOverviewSectionCard(
+            title: 'compensation'.tr,
+            icon: Icons.volunteer_activism_outlined,
+            child: Column(
+              children: sortedCompensations
+                  .map((entry) => _CompensationLedgerCard(entry: entry))
                   .toList(),
             ),
           ),
@@ -160,6 +178,65 @@ class _RefundLedgerCard extends StatelessWidget {
               ),
             ),
           ],
+          if (entry.referenceNote != null && entry.referenceNote!.isNotEmpty)
+            _LedgerDetailRow(title: 'reference_note'.tr, value: entry.referenceNote!),
+        ],
+      ),
+    );
+  }
+}
+
+class _CompensationLedgerCard extends StatelessWidget {
+  final BookingCompensationLedgerEntry entry;
+
+  const _CompensationLedgerCard({required this.entry});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.only(bottom: Dimensions.paddingSizeSmall),
+      padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.06),
+        borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
+        border: Border.all(color: Theme.of(context).hintColor.withValues(alpha: 0.15)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Expanded(
+                child: Text(
+                  entry.displayTypeLabel,
+                  style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeSmall),
+                ),
+              ),
+              Directionality(
+                textDirection: TextDirection.ltr,
+                child: Text(
+                  PriceConverter.convertPrice(entry.amount ?? 0, isShowLongPrice: true),
+                  style: robotoBold.copyWith(
+                    fontSize: Dimensions.fontSizeDefault,
+                    color: Theme.of(context).colorScheme.primary,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          if (entry.date != null) ...[
+            const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+            _LedgerDetailRow(
+              title: 'date'.tr,
+              value: DateConverter.dateMonthYearTime(
+                DateConverter.isoUtcStringToLocalDate(entry.date!),
+              ),
+            ),
+          ],
+          if (entry.transactionId != null && entry.transactionId!.isNotEmpty)
+            _LedgerDetailRow(title: 'transaction_id'.tr, value: entry.transactionId!),
           if (entry.referenceNote != null && entry.referenceNote!.isNotEmpty)
             _LedgerDetailRow(title: 'reference_note'.tr, value: entry.referenceNote!),
         ],

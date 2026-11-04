@@ -1,5 +1,5 @@
 import 'package:get/get.dart';
-import 'package:demandium_provider/util/core_export.dart';
+import 'package:panun_kaergar_provider/util/core_export.dart';
 
 class VerificationScreen extends StatefulWidget {
    final String? identity;
@@ -70,7 +70,9 @@ class VerificationScreenState extends State<VerificationScreen> {
               Image.asset(Images.otp, width: 140),
               const SizedBox(height: Dimensions.paddingSizeDefault,),
 
-              Get.find<SplashController>().configModel.content?.appEnvironment == "demo" ? Text(
+              Get.find<SplashController>().configModel.content?.appEnvironment == "demo"
+                  || Get.find<SplashController>().configModel.content?.appleReviewLogin?.matchesPhone(_identity) == true
+                  ? Text(
                 'for_demo_purpose'.tr, style: robotoRegular,
               ) : RichText(
                 textAlign: TextAlign.center,

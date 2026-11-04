@@ -42,7 +42,8 @@ class ApiChecker {
     }
 
     final onSignInRoute = Get.currentRoute == RouteHelper.getSignInRoute('splash') ||
-        Get.currentRoute == RouteHelper.getSignInRoute('LogIn');
+        Get.currentRoute == RouteHelper.getSignInRoute('LogIn') ||
+        Get.currentRoute == RouteHelper.onBoardScreen;
 
     if (!onSignInRoute) {
       Get.offAllNamed(RouteHelper.getSignInRoute('LogIn'));

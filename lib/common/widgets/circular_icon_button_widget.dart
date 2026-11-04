@@ -1,5 +1,5 @@
-import 'package:demandium_provider/util/dimensions.dart';
-import 'package:demandium_provider/helper/extension_helper.dart';
+import 'package:panun_kaergar_provider/util/dimensions.dart';
+import 'package:panun_kaergar_provider/helper/extension_helper.dart';
 import 'package:flutter/material.dart';
 
 /// A reusable circular icon button with optional indicator dot

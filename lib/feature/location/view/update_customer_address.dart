@@ -1,5 +1,5 @@
-import 'package:demandium_provider/feature/location/widget/address_label.dart';
-import 'package:demandium_provider/util/core_export.dart';
+import 'package:panun_kaergar_provider/feature/location/widget/address_label.dart';
+import 'package:panun_kaergar_provider/util/core_export.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:get/get.dart';
 
@@ -350,7 +350,8 @@ class _UpdateCustomerAddressState extends State<UpdateCustomerAddress> {
   void  _initializeData(){
 
     var location = Get.find<SplashController>().configModel.content?.defaultLocation?.defaultLocation;
-    _serviceAddressController.text = widget.address.address ?? "";
+    _serviceAddressController.text =
+        AddressParseHelper.stripPlusCodes(widget.address.address);
     _contactPersonNameController.text = widget.address.contactPersonName ?? '';
     _contactPersonNumberController.text =  ValidationHelper.getValidPhone(widget.address.contactPersonNumber ?? "") != ""
         ? ValidationHelper.getValidPhone(widget.address.contactPersonNumber ?? "" ) : "";

@@ -1,8 +1,8 @@
-import 'package:demandium_provider/common/enums/enums.dart';
-import 'package:demandium_provider/common/model/api_response_model.dart';
-import 'package:demandium_provider/common/repo/provider_cache_repo.dart';
-import 'package:demandium_provider/util/app_constants.dart';
-import 'package:demandium_provider/util/core_export.dart';
+import 'package:panun_kaergar_provider/common/enums/enums.dart';
+import 'package:panun_kaergar_provider/common/model/api_response_model.dart';
+import 'package:panun_kaergar_provider/common/repo/provider_cache_repo.dart';
+import 'package:panun_kaergar_provider/util/app_constants.dart';
+import 'package:panun_kaergar_provider/util/core_export.dart';
 import 'package:get/get_connect/http/src/response/response.dart';
 
 class SplashRepo {
@@ -22,36 +22,47 @@ class SplashRepo {
 
   Future<bool> initSharedData() async {
     if (!sharedPreferences.containsKey(AppConstants.theme)) {
-      sharedPreferences.setBool(AppConstants.theme, false);
+      await sharedPreferences.setBool(AppConstants.theme, false);
     }
     if (!sharedPreferences.containsKey(AppConstants.countryCode)) {
-      sharedPreferences.setString(
+      await sharedPreferences.setString(
         AppConstants.countryCode,
         AppConstants.languages[0].countryCode!,
       );
     }
     if (!sharedPreferences.containsKey(AppConstants.languageCode)) {
-      sharedPreferences.setString(
+      await sharedPreferences.setString(
         AppConstants.languageCode,
         AppConstants.languages[0].languageCode!,
       );
     }
     if (!sharedPreferences.containsKey(AppConstants.notification)) {
-      sharedPreferences.setBool(AppConstants.notification, true);
+      await sharedPreferences.setBool(AppConstants.notification, true);
     }
     if (!sharedPreferences.containsKey(AppConstants.notificationCount)) {
-      sharedPreferences.setInt(AppConstants.notificationCount, 0);
+      await sharedPreferences.setInt(AppConstants.notificationCount, 0);
     }
     if (!sharedPreferences.containsKey(AppConstants.initialLanguage)) {
-      sharedPreferences.setBool(AppConstants.initialLanguage, AppConstants.enableLanguageSelection);
+      await sharedPreferences.setBool(AppConstants.initialLanguage, AppConstants.enableLanguageSelection);
     }
     if (!AppConstants.enableLanguageSelection) {
-      sharedPreferences.setBool(AppConstants.initialLanguage, false);
-      sharedPreferences.setString(AppConstants.languageCode, AppConstants.languages[0].languageCode!);
-      sharedPreferences.setString(AppConstants.countryCode, AppConstants.languages[0].countryCode!);
+      await sharedPreferences.setBool(AppConstants.initialLanguage, false);
+      await sharedPreferences.setString(AppConstants.languageCode, AppConstants.languages[0].languageCode!);
+      await sharedPreferences.setString(AppConstants.countryCode, AppConstants.languages[0].countryCode!);
+    }
+    if (!sharedPreferences.containsKey(AppConstants.onboardingScreen)) {
+      await sharedPreferences.setBool(AppConstants.onboardingScreen, true);
     }
 
     return true;
+  }
+
+  Future<void> disableShowOnboardingScreen() async {
+    await sharedPreferences.setBool(AppConstants.onboardingScreen, false);
+  }
+
+  bool isShowOnboardingScreen() {
+    return sharedPreferences.getBool(AppConstants.onboardingScreen) ?? false;
   }
 
   bool showInitialLanguageScreen() {

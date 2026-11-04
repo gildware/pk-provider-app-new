@@ -1,9 +1,9 @@
-import 'package:demandium_provider/common/enums/enums.dart';
-import 'package:demandium_provider/common/widgets/custom_snackbar.dart';
-import 'package:demandium_provider/helper/file_validation_helper.dart';
-import 'package:demandium_provider/helper/image_compression_helper.dart';
-import 'package:demandium_provider/helper/localization_helper.dart';
-import 'package:demandium_provider/util/app_constants.dart';
+import 'package:panun_kaergar_provider/common/enums/enums.dart';
+import 'package:panun_kaergar_provider/common/widgets/custom_snackbar.dart';
+import 'package:panun_kaergar_provider/helper/file_validation_helper.dart';
+import 'package:panun_kaergar_provider/helper/image_compression_helper.dart';
+import 'package:panun_kaergar_provider/helper/localization_helper.dart';
+import 'package:panun_kaergar_provider/util/app_constants.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:image_cropper/image_cropper.dart';

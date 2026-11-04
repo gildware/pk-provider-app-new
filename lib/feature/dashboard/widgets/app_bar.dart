@@ -1,6 +1,6 @@
-import 'package:demandium_provider/common/widgets/circular_icon_button_widget.dart';
+import 'package:panun_kaergar_provider/common/widgets/circular_icon_button_widget.dart';
 import 'package:get/get.dart';
-import 'package:demandium_provider/util/core_export.dart';
+import 'package:panun_kaergar_provider/util/core_export.dart';
 
 class _AppBarHeaderIconButton extends StatelessWidget {
   final IconData icon;
@@ -101,15 +101,25 @@ class MainAppBar extends StatelessWidget implements PreferredSizeWidget {
                     fit: BoxFit.fitWidth,
                   ),
                 ),
-          title: title!=null?
-          Text(title!.tr,
-            overflow: TextOverflow.ellipsis,
-            maxLines: 1,
-            style: robotoBold.copyWith(
-              color: context.adaptivePrimaryColor,
-              fontSize: titleFontSize ?? Dimensions.fontSizeExtraLarge,
-            ),
-          ):MobileAppIconHelper.homeLogo(width: 110),
+          title: title != null
+              ? Text(
+                  title!.tr,
+                  overflow: TextOverflow.ellipsis,
+                  maxLines: 1,
+                  style: robotoBold.copyWith(
+                    color: context.adaptivePrimaryColor,
+                    fontSize: titleFontSize ?? Dimensions.fontSizeExtraLarge,
+                  ),
+                )
+              : Text(
+                  AppConstants.appName,
+                  overflow: TextOverflow.ellipsis,
+                  maxLines: 1,
+                  style: robotoBold.copyWith(
+                    color: context.adaptivePrimaryColor,
+                    fontSize: titleFontSize ?? Dimensions.fontSizeExtraLarge,
+                  ),
+                ),
           actions: [
             if (fromBookingRequest)
               IconButton(

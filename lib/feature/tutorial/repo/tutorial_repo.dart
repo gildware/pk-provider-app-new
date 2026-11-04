@@ -1,5 +1,5 @@
-import 'package:demandium_provider/api/api_client.dart';
-import 'package:demandium_provider/util/app_constants.dart';
+import 'package:panun_kaergar_provider/api/api_client.dart';
+import 'package:panun_kaergar_provider/util/app_constants.dart';
 import 'package:get/get_connect/http/src/response/response.dart';
 
 class TutorialRepo {
