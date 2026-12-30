@@ -70,17 +70,13 @@ class _RegistrationAgreementStepState extends State<RegistrationAgreementStep> {
     }
   }
 
-  Uint8List? get _displayPdfBytes =>
-      widget.controller.agreementSignedPdfBytes ?? _pdfBytes;
+  Uint8List? get _displayPdfBytes => _pdfBytes;
 
   Future<void> _openSignModal() async {
     if (_pdfBytes == null) return;
     final bytes = await showAgreementSignatureSheet(context);
     if (bytes == null || bytes.isEmpty || !mounted) return;
-    await widget.controller.setAgreementSignatureBytes(
-      signatureBytes: bytes,
-      originalPdfBytes: _pdfBytes!,
-    );
+    await widget.controller.setAgreementSignatureBytes(signatureBytes: bytes);
   }
 
   void _openFullPdfView() {
@@ -92,7 +88,7 @@ class _RegistrationAgreementStepState extends State<RegistrationAgreementStep> {
   @override
   Widget build(BuildContext context) {
     final controller = widget.controller;
-    final signed = controller.hasAgreementAppliedToPdf;
+    final signed = controller.hasAgreementSignature;
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(
@@ -140,7 +136,7 @@ class _RegistrationAgreementStepState extends State<RegistrationAgreementStep> {
                       borderRadius: BorderRadius.circular(20),
                       elevation: 2,
                       child: InkWell(
-                        onTap: controller.isStampingAgreementPdf ? null : _openFullPdfView,
+                        onTap: _openFullPdfView,
                         borderRadius: BorderRadius.circular(20),
                         child: Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
@@ -162,29 +158,6 @@ class _RegistrationAgreementStepState extends State<RegistrationAgreementStep> {
                       ),
                     ),
                   ),
-                if (controller.isStampingAgreementPdf)
-                  Positioned.fill(
-                    child: Container(
-                      decoration: BoxDecoration(
-                        color: Colors.black.withValues(alpha: 0.45),
-                        borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-                      ),
-                      child: Center(
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const CircularProgressIndicator(color: Colors.white),
-                            const SizedBox(height: 12),
-                            Text(
-                              trLabel('applying_signature'),
-                              style: robotoMedium.copyWith(color: Colors.white),
-                              textAlign: TextAlign.center,
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
               ],
             ),
           ),
@@ -193,10 +166,8 @@ class _RegistrationAgreementStepState extends State<RegistrationAgreementStep> {
             signed: signed,
             preview: controller.agreementSignaturePreview,
             draftUrl: controller.draftAgreementSignatureUrl,
-            onSign: controller.isStampingAgreementPdf ? () {} : _openSignModal,
-            onClear: signed && !controller.isStampingAgreementPdf
-                ? controller.clearAgreementSignature
-                : null,
+            onSign: _openSignModal,
+            onClear: signed ? controller.clearAgreementSignature : null,
           ),
           const SizedBox(height: Dimensions.paddingSizeSmall),
         ],
@@ -234,11 +205,10 @@ class _RegistrationAgreementStepState extends State<RegistrationAgreementStep> {
     if (pdf == null) {
       return const Center(child: CircularProgressIndicator());
     }
-    final isSigned = widget.controller.agreementSignedPdfBytes != null;
     return AgreementPdfPreview(
-      key: ValueKey(Object.hash(pdf.length, isSigned)),
+      key: ValueKey(pdf.length),
       pdfBytes: pdf,
-      fileName: isSigned ? 'Provider_Agreement_signed.pdf' : 'Provider_Agreement.pdf',
+      fileName: 'Provider_Agreement.pdf',
     );
   }
 }

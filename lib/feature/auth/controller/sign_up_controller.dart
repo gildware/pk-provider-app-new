@@ -1,5 +1,4 @@
 import 'package:get/get.dart';
-import 'package:panun_kaergar_provider/feature/auth/helper/agreement_pdf_stamp_helper.dart';
 import 'package:panun_kaergar_provider/util/core_export.dart';
 
 class SignUpController extends GetxController {
@@ -44,25 +43,17 @@ class SignUpController extends GetxController {
 
   XFile? _agreementSignatureFile;
   XFile? get agreementSignatureFile => _agreementSignatureFile;
-  XFile? _agreementSignedPdfFile;
-  XFile? get agreementSignedPdfFile => _agreementSignedPdfFile;
   Uint8List? agreementSignaturePreview;
-  /// PDF bytes with signature stamped on every page (bottom-right).
-  Uint8List? agreementSignedPdfBytes;
   String? draftAgreementSignatureUrl;
-  bool isStampingAgreementPdf = false;
 
+  /// Signature image is captured in-app; backend stamps it onto the PDF on submit.
   bool get hasAgreementSignature =>
       _agreementSignatureFile != null ||
       (draftAgreementSignatureUrl != null && draftAgreementSignatureUrl!.isNotEmpty) ||
-      (agreementSignaturePreview != null && agreementSignaturePreview!.isNotEmpty) ||
-      (agreementSignedPdfBytes != null && agreementSignedPdfBytes!.isNotEmpty);
+      (agreementSignaturePreview != null && agreementSignaturePreview!.isNotEmpty);
 
-  /// True only after signature has been stamped onto every PDF page.
-  bool get hasAgreementAppliedToPdf =>
-      !isStampingAgreementPdf &&
-      agreementSignedPdfBytes != null &&
-      agreementSignedPdfBytes!.isNotEmpty;
+  /// Kept for existing call sites — same as [hasAgreementSignature].
+  bool get hasAgreementAppliedToPdf => hasAgreementSignature;
 
   /// Show upload/photo errors only after the user tries to continue on that step.
   bool showRegistrationFieldErrors = false;
@@ -242,7 +233,7 @@ class SignUpController extends GetxController {
   bool get canProceedFromCurrentStep {
     switch (currentRegistrationStep) {
       case RegistrationStep.agreement:
-        return hasAgreementAppliedToPdf;
+        return hasAgreementSignature;
       case RegistrationStep.providerType:
         return true;
       case RegistrationStep.contactInfo:
@@ -307,7 +298,7 @@ class SignUpController extends GetxController {
       draftCompanyIdentityImageUrls.isNotEmpty;
 
   bool get isReadyForFinalSubmit {
-    if (!hasAgreementAppliedToPdf) return false;
+    if (!hasAgreementSignature) return false;
     if (contactPersonNameController.text.trim().isEmpty) return false;
     if (!hasContactPhotoForSubmit) return false;
     if (selectedZoneIds.isEmpty) return false;
@@ -811,12 +802,8 @@ class SignUpController extends GetxController {
     }
 
     if (step == RegistrationStep.agreement) {
-      if (!hasAgreementAppliedToPdf) {
-        showCustomSnackBar(
-          isStampingAgreementPdf
-              ? trLabel('applying_signature')
-              : trLabel('draw_signature_to_continue'),
-        );
+      if (!hasAgreementSignature) {
+        showCustomSnackBar(trLabel('draw_signature_to_continue'));
         return false;
       }
       final hasSession = (registrationToken != null && registrationToken!.isNotEmpty) ||
@@ -1074,57 +1061,39 @@ class SignUpController extends GetxController {
 
   Future<bool> setAgreementSignatureBytes({
     required Uint8List signatureBytes,
-    required Uint8List originalPdfBytes,
   }) async {
-    // Keep Save and Continue disabled until stamping finishes.
-    agreementSignaturePreview = signatureBytes;
-    draftAgreementSignatureUrl = null;
-    agreementSignedPdfBytes = null;
-    _agreementSignedPdfFile = null;
-    isStampingAgreementPdf = true;
-    update();
+    if (signatureBytes.isEmpty) {
+      showCustomSnackBar(trLabel('draw_signature_to_continue'));
+      return false;
+    }
 
     try {
       final dir = await getTemporaryDirectory();
       final stamp = DateTime.now().millisecondsSinceEpoch;
-
       final signaturePath = '${dir.path}/agreement_signature_$stamp.png';
       await File(signaturePath).writeAsBytes(signatureBytes, flush: true);
       _agreementSignatureFile =
           XFile(signaturePath, mimeType: 'image/png', name: 'agreement_signature.png');
-
-      // Local preview only — signed PDF is generated on the backend at submit.
-      final stampedPdf = await stampSignatureOnAgreementPdf(
-        pdfBytes: originalPdfBytes,
-        signaturePng: signatureBytes,
-      );
-      agreementSignedPdfBytes = stampedPdf;
-      _agreementSignedPdfFile = null;
-
+      agreementSignaturePreview = signatureBytes;
+      draftAgreementSignatureUrl = null;
+      update();
       return true;
     } catch (e) {
       if (kDebugMode) {
-        debugPrint('stampAgreementPdf error: $e');
+        debugPrint('setAgreementSignatureBytes error: $e');
       }
-      agreementSignedPdfBytes = null;
-      _agreementSignedPdfFile = null;
       _agreementSignatureFile = null;
       agreementSignaturePreview = null;
       showCustomSnackBar(trLabel('agreement_stamp_failed'));
-      return false;
-    } finally {
-      isStampingAgreementPdf = false;
       update();
+      return false;
     }
   }
 
   void clearAgreementSignature() {
     _agreementSignatureFile = null;
-    _agreementSignedPdfFile = null;
     agreementSignaturePreview = null;
-    agreementSignedPdfBytes = null;
     draftAgreementSignatureUrl = null;
-    isStampingAgreementPdf = false;
     update();
   }
 
@@ -1441,10 +1410,7 @@ class SignUpController extends GetxController {
     draftCompanyIdentityImageUrls.clear();
     draftAgreementSignatureUrl = null;
     _agreementSignatureFile = null;
-    _agreementSignedPdfFile = null;
     agreementSignaturePreview = null;
-    agreementSignedPdfBytes = null;
-    isStampingAgreementPdf = false;
     verifiedRegistrationPhone = null;
     providerType = ProviderType.individual;
     _profileImageFile = null;

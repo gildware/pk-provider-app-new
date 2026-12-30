@@ -84,7 +84,7 @@ class _AgreementScreenState extends State<AgreementScreen> {
 
   Uint8List? _displayPdfBytes(AgreementController c) {
     if (c.hasSigned) return _remoteSignedPdfBytes;
-    return c.localSignedPdfBytes ?? c.templatePdfBytes;
+    return c.templatePdfBytes;
   }
 
   void _openFullPdfView(AgreementController c) {
@@ -129,11 +129,10 @@ class _AgreementScreenState extends State<AgreementScreen> {
     if (pdf == null) {
       return const Center(child: CircularProgressIndicator());
     }
-    final isSigned = c.hasSigned || c.hasLocalSignature;
     return AgreementPdfPreview(
-      key: ValueKey(Object.hash(pdf.length, isSigned, c.hasSigned)),
+      key: ValueKey(Object.hash(pdf.length, c.hasSigned)),
       pdfBytes: pdf,
-      fileName: isSigned ? 'Provider_Agreement_signed.pdf' : 'Provider_Agreement.pdf',
+      fileName: c.hasSigned ? 'Provider_Agreement_signed.pdf' : 'Provider_Agreement.pdf',
     );
   }
 
@@ -206,7 +205,7 @@ class _AgreementScreenState extends State<AgreementScreen> {
                                   borderRadius: BorderRadius.circular(20),
                                   elevation: 2,
                                   child: InkWell(
-                                    onTap: controller.isStamping ? null : () => _openFullPdfView(controller),
+                                    onTap: () => _openFullPdfView(controller),
                                     borderRadius: BorderRadius.circular(20),
                                     child: Padding(
                                       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
@@ -228,29 +227,6 @@ class _AgreementScreenState extends State<AgreementScreen> {
                                   ),
                                 ),
                               ),
-                            if (controller.isStamping)
-                              Positioned.fill(
-                                child: Container(
-                                  decoration: BoxDecoration(
-                                    color: Colors.black.withValues(alpha: 0.45),
-                                    borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-                                  ),
-                                  child: Center(
-                                    child: Column(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        const CircularProgressIndicator(color: Colors.white),
-                                        const SizedBox(height: 12),
-                                        Text(
-                                          trLabel('applying_signature'),
-                                          style: robotoMedium.copyWith(color: Colors.white),
-                                          textAlign: TextAlign.center,
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                              ),
                           ],
                         ),
                       ),
@@ -259,10 +235,8 @@ class _AgreementScreenState extends State<AgreementScreen> {
                         signed: signed,
                         preview: controller.localSignaturePreview,
                         draftUrl: controller.signatureUrl,
-                        onSign: controller.isStamping ? () {} : _openSignModal,
-                        onClear: (!controller.hasSigned &&
-                                controller.hasLocalSignature &&
-                                !controller.isStamping)
+                        onSign: _openSignModal,
+                        onClear: (!controller.hasSigned && controller.hasLocalSignature)
                             ? controller.clearLocalSignature
                             : null,
                       ),
@@ -273,11 +247,9 @@ class _AgreementScreenState extends State<AgreementScreen> {
               ),
               if (!controller.hasSigned)
                 RegistrationContinueButton(
-                  isLoading: controller.isSubmitting || controller.isStamping,
+                  isLoading: controller.isSubmitting,
                   labelKey: 'submit_signed_agreement',
-                  onPressed: (!controller.hasLocalSignature ||
-                          controller.isStamping ||
-                          controller.isSubmitting)
+                  onPressed: (!controller.hasLocalSignature || controller.isSubmitting)
                       ? null
                       : () async {
                           final ok = await controller.submitSignature();

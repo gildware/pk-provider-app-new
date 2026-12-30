@@ -39,11 +39,9 @@ class _SignUpScreenState extends State<SignUpScreen> {
                 Expanded(child: _buildStepContent(signUpController)),
                 if (!signUpController.isOnReviewStep)
                   RegistrationContinueButton(
-                    isLoading: (signUpController.isLoading ?? false) ||
-                        signUpController.isStampingAgreementPdf,
+                    isLoading: signUpController.isLoading ?? false,
                     labelKey: 'save_and_continue',
                     onPressed: (signUpController.isLoading! ||
-                            signUpController.isStampingAgreementPdf ||
                             !signUpController.canProceedFromCurrentStep)
                         ? null
                         : () => _onContinue(signUpController),
@@ -117,11 +115,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
   Future<bool> _validateStep(SignUpController controller, RegistrationStep step) async {
     switch (step) {
       case RegistrationStep.agreement:
-        if (controller.isStampingAgreementPdf) {
-          showCustomSnackBar(trLabel('applying_signature'));
-          return false;
-        }
-        if (!controller.hasAgreementAppliedToPdf) {
+        if (!controller.hasAgreementSignature) {
           showCustomSnackBar(trLabel('draw_signature_to_continue'));
           return false;
         }

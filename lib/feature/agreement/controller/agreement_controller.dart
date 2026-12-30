@@ -1,6 +1,5 @@
 import 'package:get/get.dart';
 import 'package:http/http.dart' as http;
-import 'package:panun_kaergar_provider/feature/auth/helper/agreement_pdf_stamp_helper.dart';
 import 'package:panun_kaergar_provider/util/core_export.dart';
 
 class AgreementController extends GetxController implements GetxService {
@@ -14,9 +13,6 @@ class AgreementController extends GetxController implements GetxService {
   bool _submitting = false;
   bool get isSubmitting => _submitting;
 
-  bool _stamping = false;
-  bool get isStamping => _stamping;
-
   bool _hasSigned = false;
   bool get hasSigned => _hasSigned;
 
@@ -26,13 +22,13 @@ class AgreementController extends GetxController implements GetxService {
 
   Uint8List? templatePdfBytes;
   Uint8List? localSignaturePreview;
-  Uint8List? localSignedPdfBytes;
   XFile? _signatureFile;
 
+  /// Signature image is captured in-app; backend stamps it onto the PDF on submit.
   bool get hasLocalSignature =>
       _signatureFile != null &&
-      localSignedPdfBytes != null &&
-      localSignedPdfBytes!.isNotEmpty;
+      localSignaturePreview != null &&
+      localSignaturePreview!.isNotEmpty;
 
   bool get showDashboardPrompt => !_hasSigned;
 
@@ -105,19 +101,10 @@ class AgreementController extends GetxController implements GetxService {
   }
 
   Future<void> setSignatureBytes(Uint8List signatureBytes) async {
-    if (templatePdfBytes == null || templatePdfBytes!.isEmpty) {
-      await ensureTemplateLoaded();
-    }
-    if (templatePdfBytes == null || templatePdfBytes!.isEmpty) {
-      showCustomSnackBar(trLabel('agreement_pdf_load_failed'));
+    if (signatureBytes.isEmpty) {
+      showCustomSnackBar(trLabel('draw_signature_to_continue'));
       return;
     }
-
-    _stamping = true;
-    localSignaturePreview = signatureBytes;
-    localSignedPdfBytes = null;
-    _signatureFile = null;
-    update();
 
     try {
       final dir = await getTemporaryDirectory();
@@ -126,24 +113,18 @@ class AgreementController extends GetxController implements GetxService {
       final file = File(signaturePath);
       await file.writeAsBytes(signatureBytes, flush: true);
       _signatureFile = XFile(signaturePath, mimeType: 'image/png', name: 'agreement_signature.png');
-
-      localSignedPdfBytes = await stampSignatureOnAgreementPdf(
-        pdfBytes: templatePdfBytes!,
-        signaturePng: signatureBytes,
-      );
+      localSignaturePreview = signatureBytes;
+      update();
     } catch (_) {
-      localSignedPdfBytes = null;
+      localSignaturePreview = null;
       _signatureFile = null;
       showCustomSnackBar(trLabel('agreement_stamp_failed'));
+      update();
     }
-
-    _stamping = false;
-    update();
   }
 
   void clearLocalSignature() {
     localSignaturePreview = null;
-    localSignedPdfBytes = null;
     _signatureFile = null;
     update();
   }
